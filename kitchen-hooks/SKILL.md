@@ -7,8 +7,11 @@ disable-model-invocation: false
 
 # /kitchen-hooks — evidence-based hooks for The Toddler Kitchen
 
-Part of the `/kitchen` suite (with `/kitchen-post`): one creation, one
-artifact. Reachable as `/kitchen instagram …` or `/kitchen full …`.
+Part of the `/kitchen` suite. Hooks and `/kitchen-post` share one creation
+kit per shoot; `kitchen-pins` and `kitchen-email` have their own output.
+Reachable as `/kitchen instagram …` or `/kitchen full …`. Account analysis
+and study of other accounts are done by `kitchen-evidence`, which this skill
+hands them to; this skill writes the hooks.
 
 Learn from @thetoddlerkitchen's own reels which openings earn attention, then
 write hooks a registered dietitian would happily say on camera. Two hard
@@ -29,113 +32,79 @@ identities shape every output:
 
 Read-only on Instagram, always: never like, comment, follow, DM, or post.
 
+## Finding shared files
+
+Analysis files and the evidence-home rules live in a sibling skill folder,
+and a relative path does not always resolve from this skill's own folder.
+For every file outside this folder:
+
+1. Work out this skill's own folder first: from the base directory the host
+   gives when the skill loads, or by locating this `SKILL.md`.
+2. Build the absolute path from that folder (for example
+   `<this folder>/../kitchen-evidence/references/evidence-home.md`).
+3. If that fails, search the skills install location for the file by its
+   relative path, for example `kitchen-evidence/references/evidence-home.md`.
+
+If the writing floor or the voice profile cannot be loaded after both
+attempts, stop before writing any hook and name the missing path (H1).
+
 ## Modes (from args)
 
 | Args | Mode | What it does |
 |---|---|---|
-| *(none)* | full run | Analyze the account (below), then build/update the hook bank. If a recent snapshot exists (< 30 days), offer to reuse it instead of re-scraping. |
+| *(none)* | full run | Analysis by `kitchen-evidence` (as `analyze`), then this skill builds or updates the hook bank. If a snapshot under 30 days old exists in `../kitchen-evidence/data/`, offer to reuse it instead of re-pulling. |
 | `shoot <path or dish>` | tailored hooks | The main working mode once analysis exists: hooks for a specific piece of freshly shot content. See "Shoot mode". |
-| `analyze` | analysis only | Scrape + classify + pattern report, no hook bank. |
-| `study <@account …>` | inspiration study | Learn from accounts we like: pull their recent reels via the acquisition ladder in `references/instagram-data.md`, rank against that account's own median, transcribe the top hooks, extract mechanisms into the swipe file. See "Study mode". |
+| `analyze` | analysis only | Handed to `kitchen-evidence`: `results instagram-reel`, then `mine` on the snapshot. Snapshot and pattern report land in `../kitchen-evidence/data/`. No hook bank. |
+| `study <@account …>` | inspiration study | Handed to `kitchen-evidence`: `scan instagram-reel @account …`, then `teardown` on the top hooks. Inspiration files and swipe entries land in `../kitchen-evidence/data/`. |
 | `trends [ingredient/topic …]` | trend read | What to make next: cross-reference the account's own top-quartile topics, peer signal, and free external demand (Google Trends, Pinterest Trends, seasonality). See "Trends mode". |
-| `refresh` | drift report | Re-pull public numbers, diff against the last snapshot. See "Refresh is a drift report". |
+| `refresh` | drift report | New numbers through `kitchen-evidence results instagram-reel`, diffed against the previous snapshot. See "Refresh is a drift report". |
 | `help` | show the modes | Print this table with one-line examples and stop. Also the right response to any argument matching no mode: show the table and ask, never guess. |
 
-## Provenance grades (numbers are sourced, never invented)
+## Provenance grades
 
-Every number and every "why" claim carries its grade, and the grades render
-differently in output:
+Every number and every "why" claim carries its grade: Measured, Public or
+Inferred. The definitions live in `../kitchen-evidence/SKILL.md` ("Standing
+rules") and the Instagram mapping in `references/instagram-data.md`. Hooks
+with no backing pattern are labelled Inferred.
 
-1. **Measured** — from Instagram Insights the user provides (screenshots or
-   exports): reach, retention, saves, shares, follows-from-post. The only
-   source that can say *where viewers dropped off*.
-2. **Public** — scraped from the public profile: reel play counts, likes,
-   comments, post dates. Real but shallow; a play count can't distinguish a
-   great hook from a lucky share.
-3. **Inferred** — your judgment about WHY something worked. Always written as
-   hypothesis ("the three winners all open on the finished plate, which
-   suggests…"), never as fact. An inferred cause must never resurface later as
-   a measured one.
+## Analyze and study - handed to kitchen-evidence
 
-If a needed number can't be sourced, say so plainly — a gap is a finding, not
-a blank to fill.
+`analyze` and `study` keep working under these names, for anyone who types
+them. The work is done by `kitchen-evidence`, invoked with the Skill tool,
+which writes in its own `data/` folder (E1):
 
-## Phase 1 — gather evidence (scan first, ask second)
+- `analyze` runs `kitchen-evidence results instagram-reel` (own reels down
+  the ladder in `references/instagram-data.md`; snapshot written), then
+  `kitchen-evidence mine` on that snapshot (pattern report written).
+- `study <@account …>` runs `kitchen-evidence scan instagram-reel @account …`
+  (inspiration file per account), then `kitchen-evidence teardown` on the
+  top hooks (swipe entries).
 
-1. **Prior work first**: check `data/` in this skill directory for snapshots
-   and an existing `hook-bank.md`. If a snapshot exists, the default is to
-   build on it, not restart.
-2. **Pull the account's reels via the acquisition ladder** in
-   `references/instagram-data.md`: if the Graph API token exists
-   (`~/.config/ttk/ig-token`), use it — media list + per-reel insights
-   upgrades the whole run to Measured. Otherwise scrape with the `/browse`
-   skill (never Chrome MCP tools): open
-   `https://www.instagram.com/thetoddlerkitchen/reels/` and
-   collect, for the most recent ~30 reels: permalink, play count, post date,
-   cover text if legible. Then open the top and bottom performers individually
-   for likes, comments, caption first line, and a description of the first
-   1–3 seconds (the visual hook). Confirm on first run that this handle is
-   Alison's account before analyzing anything.
-   - **User-provided Insights are a first-class input, not a last resort.**
-     Screenshots or exports of the account's own Insights (reach, saves,
-     shares, follows, watch time) are the fastest route to Measured and are
-     often the ONLY working path — the Graph token may not be set up and the
-     public grid is frequently login-walled. Offer this up front. If scraping
-     is the only option and it hits a wall, suggest `/setup-browser-cookies`
-     once, then ask for screenshots. Never retry aggressively.
-3. **One round of questions** (AskUserQuestion), only for real gaps — the
-   standing ones: can the user export or screenshot Instagram Insights for the
-   top/bottom ~5 reels (upgrades the whole analysis to Measured), and is there
-   anything Alison has already decided about voice or topics that isn't
-   written down anywhere? Skip the round entirely if the user already provided
-   these; never block on it.
-4. **Snapshot everything** to `data/snapshot-YYYY-MM-DD.json` (date from
-   `date +%F`): one record per reel with url, date, the metrics (play count,
-   likes, comments, and — with the API token — saves, shares, reach,
-   follows, watch time), caption first line, hook description, and the
-   grade of each field. Also tag each record `{topic, primary_ingredients,
-   format, hook_pattern, season}` so trends can be sliced by one field at a
-   time (see `references/performance-and-trends.md`). Snapshots are what make
-   `refresh`, trend analysis, and longitudinal learning possible.
+The rules that moved with them, one pointer each, all in
+`../kitchen-evidence/SKILL.md`:
 
-## Phase 2 — analyze (the account is its own baseline)
+- Provenance grades - "Standing rules".
+- Ranking on the right metric, not likes - the `instagram-reel` metric rule
+  and `references/performance-and-trends.md`.
+- The account is its own baseline (own median, quartiles, recency) -
+  "Standing rules".
+- A pattern needs two examples - "Standing rules".
+- Underperformers are experiments, never failures - "Standing rules".
+- Mechanism-only use of other accounts (their words and visuals never
+  carry over; fear, shame and hype get re-engineered) - "Remix rule",
+  "Never their visuals", "Floor filter".
+- The first-run caption voice step (E6) - "results", step 5.
 
-- **Rank by the right metric, not by likes.** Load
-  `references/performance-and-trends.md` first. With the API token, rank on
-  shares + saves + follows (the growth signals); without it, rank on the best
-  public proxy available (usually plays, then likes) and say so. Likes are
-  never the target.
-- **Classify against the account's own median, never against other accounts.**
-  Top quartile = winners, bottom quartile = laggards on the chosen metric.
-  Recency-adjust: a 3-day-old reel at median is outperforming, not average.
-- **Transcribe the hook of every winner and laggard**: spoken first line,
-  on-screen text, first visual, caption first line. The hook is all four
-  together.
-- **Extract patterns, not posts.** Cluster into named hook patterns (e.g.
-  relatable-scene, curiosity-gap, direct-value, credential-led, gentle
-  myth-reframe) with the evidence refs (reel links) behind each. A pattern
-  needs ≥2 examples to be a pattern; one hit is an anecdote and is labeled as
-  one.
-- **Laggards are experiments, never failures.** Frame every underperformer as
-  discipline-plus-gap: what the post did deliberately, plus the specific gap
-  the numbers suggest ("the recipe is strong; the first two seconds show a
-  static pan, and nothing on screen says why to stay"). Never blame Alison,
-  never trash the food, never write a sentence about a laggard she would be
-  hurt to read — she may see this report.
-- **Separate content from hook.** A laggard might be a topic issue, a timing
-  issue, or a hook issue; only claim "hook problem" when the same topic
-  performed elsewhere with a different opening.
+After `kitchen-evidence` finishes a no-args run, this skill builds the hook
+bank (below).
 
-Output of this phase: a pattern report — winners' shared patterns, laggards'
-shared gaps, each claim carrying its provenance grade — plus `hook-bank.md`
-in `data/`: 12–20 ready hooks grouped by proven pattern, each tagged with the
-evidence refs that earned that pattern its place.
+## The hook bank
 
-Also on the first run: derive the **caption voice** from the account's own
-captions (emoji habits, typical length, hashtag conventions, CTA phrasing,
-how captions differ from the blog register) and add it to
-`references/ttk-voice.md` as a "Caption voice" section — the blog corpus
-can't supply this, only the account can.
+`data/hook-bank.md`: 12-20 ready hooks grouped by proven pattern, each tagged
+with the evidence refs that earned that pattern its place, built from the
+newest pattern report in `../kitchen-evidence/data/`. A header line notes the
+date it was last verified. Every hook passes the writing floor and voice
+profile like any other hook.
 
 ## Shoot mode — hooks tailored to fresh footage
 
@@ -165,9 +134,12 @@ camera. The first second of a reel must agree with its first frame.
    Note what is genuinely on screen: the dish, the setting, hands/kid
    presence, texture moments (pull-apart, steam, dip), the strongest single
    frame.
-2. **Load the evidence.** Read the latest pattern report and `hook-bank.md`.
-   No analysis yet? Say so, offer to run it, and if the user declines write
-   hooks from the writing floor's pattern list, labeled Inferred throughout.
+2. **Load the evidence.** Read this skill's newest `data/hook-bank.md`, and
+   from `../kitchen-evidence/data/` the newest pattern report, the newest
+   reel scan and the newest mined file (pulled first when the evidence home
+   holds newer ones; see "Record and hand back"). No analysis yet? Say so,
+   offer to run it, and if the user declines write hooks from the writing
+   floor's pattern list, labeled Inferred throughout.
 3. **Write 5–8 hook options**, each a complete package: spoken opening line,
    on-screen text overlay, caption first line, suggested cover frame (from the
    actual frames you saw), the proven pattern it draws from with its
@@ -177,34 +149,11 @@ camera. The first second of a reel must agree with its first frame.
    evidence best supports and say why in one sentence.
 4. **Gate the output** with the writing-floor greps before presenting.
 
-## Study mode — learning from accounts we like
+## Study mode
 
-Other accounts are pattern mines, never source material. For each named
-account (data via the acquisition ladder in `references/instagram-data.md`:
-Graph API Business Discovery when the token exists, `/browse` scraping as
-the restrained fallback, and **user-shared links/screenshots — often the only
-working path today, so ask for them up front**):
-
-1. Rank their recent ~30 posts against THAT account's own median (likes +
-   comments when view counts aren't available). Pick the top ~6 and two
-   laggards for contrast.
-2. Transcribe each top hook as a package: spoken line, on-screen text,
-   first visual, caption first line — and label its catch mechanism and
-   pattern.
-3. Write `data/inspiration/<handle>-<date>.md`, and distill what earns a
-   place into `data/swipe.md` — the growing swipe file: one entry per
-   mechanism-in-action, with the source permalink and a TTK-voiced
-   adaptation.
-
-Hard rules for using what we find:
-- **Steal the mechanism, never the words** — an adapted hook is rebuilt in
-  TTK voice, not paraphrased from theirs.
-- **Never their visuals** — patterns only; colours, fonts, and treatments
-  stay TTK (standing brand rule).
-- **Their fear/shame/hype hooks get re-engineered, not imported** — same
-  tension, kinder direction, through the writing floor like everything else.
-- Numbers from other accounts grade as Public (API or scraped, per the
-  ladder); why-it-works claims stay Inferred.
+Handed to `kitchen-evidence` (see "Analyze and study"). Its findings come
+back here through the swipe file and the inspiration files in
+`../kitchen-evidence/data/`, which shoot mode reads.
 
 ## Trends mode — what to make next
 
@@ -212,11 +161,13 @@ Answers "which ingredients/topics are worth content." Follow
 `references/performance-and-trends.md`; produce a ranked shortlist, not a
 data dump.
 
-1. **Own signal first** (most reliable): from the latest snapshot, which
+1. **Own signal first** (most reliable): from the newest snapshot in
+   `../kitchen-evidence/data/`, which
    `topic`/`primary_ingredients` tags keep landing in the top quartile on
    saves + shares (or the best available proxy)? That is *your* audience
    speaking, and it outranks any external source.
-2. **Peer signal**: what those topics look like on the study accounts.
+2. **Peer signal**: what those topics look like on the study accounts (the
+   inspiration files in `../kitchen-evidence/data/inspiration/`).
 3. **External demand (free, no token)**: Google Trends and Pinterest Trends
    for seasonality and rising queries; fetch via `/browse` or WebSearch.
    Layer the seasonality calendar (back-to-school, summer, fall).
@@ -231,10 +182,12 @@ out loud (small-account caveat). Write it to `data/trends-YYYY-MM-DD.md`.
 
 ## Refresh is a drift report
 
-Never silently rewrite the analysis. Re-pull public numbers, then report the
-delta first: reels that moved quartiles, new posts since the last snapshot and
+Never silently rewrite the analysis. Get new numbers through
+`kitchen-evidence results instagram-reel` (it writes the new snapshot in its
+own folder), diff against the previous snapshot in `../kitchen-evidence/data/`,
+then report the delta first: reels that moved quartiles, new posts since the last snapshot and
 how their hooks fit the known patterns, patterns whose recent examples stopped
-working. Then update the snapshot and hook bank — states and counts only, no
+working. Then update the hook bank here - states and counts only, no
 re-synthesis unless the drift is large enough that the user agrees the
 patterns themselves need a fresh pass. The delta since the last snapshot is
 often the most valuable output — surface it, don't bury it.
@@ -268,15 +221,26 @@ The Toddler Kitchen brand, never a borrowed look:
 
 ## Record and hand back
 
-- Keep `data/` current: snapshots accumulate (never overwrite an old one),
-  `hook-bank.md` and `pattern-report.md` are living documents that note their
-  last-verified date in a header line.
+- Keep `data/` current. This skill's folder holds shoot files, the hook bank
+  and trends files; `hook-bank.md` is a living document that notes its
+  last-verified date in a header line. Snapshots and pattern reports live in
+  `../kitchen-evidence/data/`, written by `kitchen-evidence`; this skill
+  reads them and never writes there.
+- **Evidence home.** Follow `../kitchen-evidence/references/evidence-home.md`:
+  at the start of a run, one lookup per kind of file needed, pulling a newer
+  one into the local copy and saying so; after a run, upload each new or
+  changed file in this skill's `data/` to the `kitchen-hooks` sub-folder as a
+  new dated file. Not reachable: "evidence saved locally only".
 - The shareable Artifact is the **creation kit** for the shoot (load
   `artifact-design` before building it): this skill owns its reel section
   (hooks, covers, captions), and `/kitchen-post` adds the companion blog
   post section to the SAME artifact — one page per creation that fleshes
   out Alison's idea end to end. Record the URL in the shoot's data file and
   always republish to it, never a sibling.
+- **Link the pins page.** When republishing a creation kit, look for a pins
+  record for that recipe (`../kitchen-pins/data/pins-<post-slug>-*.md`,
+  newest first) and add a link to its pins page in the kit. Pins pages are
+  owned by `kitchen-pins`; the kit only links to them.
 - **When performance data exists, put the evidence IN the artifact** (standing
   decision, Brandon 2026-09-02). Any real data we hold — an `analyze` run on
   our own account, or a `study`/inspiration read of peers — gets a compact
@@ -297,5 +261,7 @@ The Toddler Kitchen brand, never a borrowed look:
   hooks that were *built from* the data. The loop is
   research → new/revised hooks → evidence panel, every time.
 - Hand back: what the evidence says in two or three sentences, the top
-  recommended hook(s), and what would upgrade the analysis (usually: Insights
-  exports for the top/bottom five reels).
+  recommended hook(s), what would upgrade the analysis (usually: Insights
+  exports for the top/bottom five reels), where files were saved (evidence
+  home or local only) and anything pulled from it. Then rebuild the home
+  page (`/kitchen home`, in `../kitchen/SKILL.md`) and end with its link.

@@ -1,0 +1,571 @@
+<title>TTK Kitchen Home</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<!--
+  The Toddler Kitchen - kitchen home page template (kitchen-skills 0.3.0).
+
+  Filled by `/kitchen home` (see ../SKILL.md, "Home mode"). The page holds no
+  content of its own: replace ONLY the JSON inside
+  <script type="application/json" id="kitchen-data"> with the records read
+  at run time, keep everything else byte for byte, and publish.
+
+  Rules for the JSON:
+  - Shape: see the example in ../SKILL.md. Every key is optional; a missing
+    or empty section renders its designed empty state.
+  - Write "<\/" for every "</" inside a string, so text from a record can
+    never close the script tag.
+  - Links must start with https:// - anything else is shown as plain text.
+  - Text is put on the page with textContent, never as HTML, so record
+    contents stay data (H8).
+
+  Brand: TTK palette only (teal #72A6AF, pink #E4ACAD, text #32373C,
+  headings #555555, teal light #D5E4E7, pink light #FAEEEF, white). System
+  sans plus Georgia italic, no other family. Dark text on teal and pink,
+  never white. Teal and pink are fills, borders and labels, never text.
+  The fruit row and the logo are the site's own decor (fruit SVGs from the
+  theme's --tk-fruit-* tokens; logo downscaled from the site's
+  toddler-logo.png) and are inlined so the page is self-contained.
+  The scan, results and pins pages take their tokens from the :root block
+  below so the four pages read as one family.
+-->
+<style>
+/* Layout: a pale-teal header band with logo, fruit row and title; then
+   sections divided by rules, not cards. Mobile first; 640 px and 1024 px
+   breakpoints; page capped at 1200 px. */
+:root {
+  /* brand primitives */
+  --ttk-teal: #72A6AF;
+  --ttk-pink: #E4ACAD;
+  --ttk-ink: #32373C;
+  --ttk-heading: #555555;
+  --ttk-teal-light: #D5E4E7;
+  --ttk-pink-light: #FAEEEF;
+  --ttk-white: #FFFFFF;
+
+  /* semantic tokens (light) */
+  --bg: var(--ttk-white);
+  --fg: var(--ttk-ink);
+  --heading: var(--ttk-heading);
+  --band: var(--ttk-teal-light);
+  --band-fg: var(--ttk-ink);
+  --rule: var(--ttk-teal-light);
+  --link: var(--ttk-ink);
+  --focus: var(--ttk-ink);
+  --chip-bg: var(--ttk-teal-light);
+  --chip-fg: var(--ttk-ink);
+  --chip-border: var(--ttk-teal);
+  --nav-hover: var(--ttk-pink-light);
+  --pill-home-bg: var(--ttk-teal-light);
+  --pill-local-bg: var(--ttk-pink-light);
+  --pill-local-border: var(--ttk-pink);
+  --pill-fg: var(--ttk-ink);
+  --grade-border: var(--ttk-heading);
+  --grade-fg: var(--ttk-ink);
+  --seg-done: var(--ttk-teal);
+  --seg-now: var(--ttk-pink);
+  --seg-now-ring: var(--ttk-ink);
+  --seg-next: var(--ttk-white);
+  --seg-next-border: var(--ttk-teal);
+  --selection: var(--ttk-pink-light);
+
+  /* type */
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-accent: Georgia, "Times New Roman", serif;
+  --step-0: 1rem;      /* 16 px, body floor */
+  --step-1: 1.125rem;
+  --step-2: 1.375rem;
+  --step-3: 2rem;
+
+  /* space */
+  --gap-s: 0.5rem;
+  --gap-m: 1rem;
+  --gap-l: 1.75rem;
+  --gap-xl: 3rem;
+  --radius: 10px;
+
+  /* brand decor: the site's fruit row */
+  --tk-fruit-mango: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 16c-9 0-16 8-16 20s7 20 16 20 16-8 16-20-7-20-16-20z' fill='%23E8C47A'/%3E%3Cpath d='M32 16c-9 0-16 8-16 20s7 20 16 20' fill='%23DDB56B'/%3E%3Cpath d='M28 4c2 4 4 8 4 12M36 4c-2 4-4 8-4 12M24 6c3 3 6 7 8 10M40 6c-3 3-6 7-8 10' stroke='%236A8F63' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  --tk-fruit-peach: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='34' r='22' fill='%23E9B08D'/%3E%3Ccircle cx='32' cy='34' r='22' fill='none' stroke='%23D89A74' stroke-width='1'/%3E%3Cellipse cx='32' cy='12' rx='5' ry='4' fill='%236A8F63'/%3E%3C/svg%3E");
+  --tk-fruit-strawberry: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 56 C 18 56 12 44 12 32 C 12 22 20 18 32 18 C 44 18 52 22 52 32 C 52 44 46 56 32 56 Z' fill='%23E26B6B'/%3E%3Cpath d='M32 18 C 20 18 12 22 12 32 C 12 36 13 40 15 43 C 18 28 26 22 32 22 C 38 22 46 28 49 43 C 51 40 52 36 52 32 C 52 22 44 18 32 18 Z' fill='%23D85959' opacity='0.55'/%3E%3Cpath d='M32 8 L 26 18 L 22 14 L 20 20 L 14 18 L 18 24 L 32 22 L 46 24 L 50 18 L 44 20 L 42 14 L 38 18 Z' fill='%236A8F63'/%3E%3Cellipse cx='32' cy='14' rx='2.5' ry='3' fill='%237BA374'/%3E%3Ccircle cx='22' cy='32' r='1.2' fill='%23FBE8B8'/%3E%3Ccircle cx='30' cy='28' r='1.2' fill='%23FBE8B8'/%3E%3Ccircle cx='40' cy='32' r='1.2' fill='%23FBE8B8'/%3E%3Ccircle cx='26' cy='40' r='1.2' fill='%23FBE8B8'/%3E%3Ccircle cx='36' cy='42' r='1.2' fill='%23FBE8B8'/%3E%3Ccircle cx='32' cy='48' r='1.2' fill='%23FBE8B8'/%3E%3C/svg%3E");
+  --tk-fruit-avocado: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 6 C 20 6 12 18 12 36 C 12 50 20 58 32 58 C 44 58 52 50 52 36 C 52 18 44 6 32 6 Z' fill='%237B9A6E'/%3E%3Cpath d='M32 11 C 22 11 16 22 16 36 C 16 47 22 53 32 53 C 42 53 48 47 48 36 C 48 22 42 11 32 11 Z' fill='%23F2EAC8'/%3E%3Cellipse cx='32' cy='34' rx='9' ry='10' fill='%238B5A2B'/%3E%3Cellipse cx='29' cy='30' rx='2.5' ry='3' fill='%23A47246' opacity='0.75'/%3E%3C/svg%3E");
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: var(--ttk-ink);
+    --fg: var(--ttk-white);
+    --heading: var(--ttk-teal-light);
+    --band: var(--ttk-heading);
+    --band-fg: var(--ttk-white);
+    --rule: var(--ttk-heading);
+    --link: var(--ttk-white);
+    --focus: var(--ttk-white);
+    --nav-hover: var(--ttk-heading);
+    --grade-border: var(--ttk-teal-light);
+    --grade-fg: var(--ttk-white);
+    --seg-now-ring: var(--ttk-white);
+    --seg-next: var(--ttk-ink);
+    --seg-next-border: var(--ttk-teal-light);
+    --selection: var(--ttk-heading);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: var(--ttk-ink);
+  --fg: var(--ttk-white);
+  --heading: var(--ttk-teal-light);
+  --band: var(--ttk-heading);
+  --band-fg: var(--ttk-white);
+  --rule: var(--ttk-heading);
+  --link: var(--ttk-white);
+  --focus: var(--ttk-white);
+  --nav-hover: var(--ttk-heading);
+  --grade-border: var(--ttk-teal-light);
+  --grade-fg: var(--ttk-white);
+  --seg-now-ring: var(--ttk-white);
+  --seg-next: var(--ttk-ink);
+  --seg-next-border: var(--ttk-teal-light);
+  --selection: var(--ttk-heading);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: var(--step-0);
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+}
+::selection { background: var(--selection); color: var(--fg); }
+a { color: var(--link); text-decoration: underline; text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+h1, h2, h3 { color: var(--heading); line-height: 1.2; margin: 0; text-wrap: balance; }
+p { margin: 0; }
+ol, ul { margin: 0; padding: 0; list-style: none; }
+
+.wrap {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.skip { position: absolute; left: -999px; top: 0; }
+.skip:focus { left: 16px; top: 16px; background: var(--bg); padding: var(--gap-s) var(--gap-m); z-index: 20; }
+
+/* ---------- header band ---------- */
+.band {
+  background: var(--band);
+  color: var(--band-fg);
+  margin-top: calc(-1 * env(safe-area-inset-top, 0px));
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.band .wrap { padding-block: var(--gap-l) var(--gap-m); }
+.brand { display: flex; align-items: center; gap: var(--gap-m); }
+.brand img { width: 64px; height: 66px; flex: none; }
+.fruit-row {
+  width: 136px; height: 28px; margin-bottom: 0.35rem;
+  background-image: var(--tk-fruit-strawberry), var(--tk-fruit-mango), var(--tk-fruit-peach), var(--tk-fruit-avocado);
+  background-position: 0% center, 33.33% center, 66.66% center, 100% center;
+  background-size: 28px 28px;
+  background-repeat: no-repeat;
+}
+.site { font-size: var(--step-0); font-weight: 600; color: var(--band-fg); }
+h1 {
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-weight: 400;
+  font-size: var(--step-3);
+  color: var(--band-fg);
+  letter-spacing: -0.01em;
+}
+.built { margin-top: var(--gap-m); color: var(--band-fg); max-width: 70ch; }
+.built strong { font-weight: 600; }
+
+.jump { display: flex; flex-wrap: wrap; gap: var(--gap-s); margin-top: var(--gap-m); }
+.jump a {
+  display: inline-flex; align-items: center; gap: 0.4em;
+  min-height: 44px; padding: 0 0.9rem;
+  border: 1px solid var(--chip-border); border-radius: 999px;
+  background: var(--bg); color: var(--fg);
+  text-decoration: none; font-weight: 500;
+}
+.jump a:hover { background: var(--nav-hover); }
+.jump .count { font-variant-numeric: tabular-nums; font-weight: 400; }
+
+/* ---------- sections ---------- */
+main .wrap { padding-block: var(--gap-l) var(--gap-xl); display: grid; gap: var(--gap-xl); }
+section { display: grid; gap: var(--gap-m); align-content: start; min-width: 0; }
+.sec-head { display: grid; gap: 0.25rem; padding-bottom: var(--gap-s); border-bottom: 2px solid var(--ttk-teal); }
+h2 { font-size: var(--step-2); font-weight: 700; }
+.sub { max-width: 70ch; }
+.empty { display: block; margin-top: var(--gap-s); padding: var(--gap-m); border: 1px dashed var(--chip-border); border-radius: var(--radius); max-width: 70ch; }
+.empty code, .cmd {
+  font-family: var(--font-sans);
+  background: var(--chip-bg); color: var(--chip-fg);
+  border-radius: 6px; padding: 0.05em 0.4em;
+  overflow-wrap: anywhere;
+}
+
+/* stage legend */
+.stages { display: flex; flex-wrap: wrap; gap: 0.25rem 0.5rem; counter-reset: st; }
+.stages li { counter-increment: st; display: inline-flex; align-items: baseline; gap: 0.35em; }
+.stages li::before { content: counter(st); font-variant-numeric: tabular-nums; font-weight: 600; }
+.stages li:not(:first-child)::before { content: "\203A\00a0\00a0" counter(st); }
+
+/* recipes */
+.recipes > li:not(.empty) {
+  display: grid; gap: var(--gap-s);
+  padding-block: var(--gap-m);
+  border-bottom: 1px solid var(--rule);
+  min-width: 0;
+}
+.recipes h3 { font-size: var(--step-1); font-weight: 700; color: var(--fg); overflow-wrap: anywhere; }
+.links { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; }
+.links a, .links span { min-height: 44px; display: inline-flex; align-items: center; }
+.track { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; max-width: 420px; }
+.seg { height: 10px; border-radius: 5px; background: var(--seg-next); border: 1px solid var(--seg-next-border); }
+.seg.done { background: var(--seg-done); border-color: var(--seg-done); }
+.seg.now { background: var(--seg-now); border-color: var(--seg-now-ring); box-shadow: 0 0 0 1px var(--seg-now-ring); }
+.stage-words { font-weight: 600; }
+.stage-words .of { font-weight: 400; font-variant-numeric: tabular-nums; }
+.next { max-width: 70ch; }
+.next b { font-weight: 600; }
+
+/* runs */
+.runs > li:not(.empty) {
+  display: grid; gap: 0.35rem;
+  padding-block: var(--gap-m);
+  border-bottom: 1px solid var(--rule);
+  min-width: 0;
+}
+.when { font-variant-numeric: tabular-nums; }
+.when .d { font-weight: 600; }
+.produced { max-width: 70ch; overflow-wrap: anywhere; }
+.where { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1rem; }
+.where a, .where .path { min-height: 44px; display: inline-flex; align-items: center; overflow-wrap: anywhere; }
+.pill {
+  display: inline-flex; align-items: center; min-height: 28px;
+  padding: 0 0.6rem; border-radius: 999px;
+  color: var(--pill-fg); font-size: var(--step-0); white-space: nowrap;
+}
+.pill.home { background: var(--pill-home-bg); }
+.pill.local { background: var(--pill-local-bg); box-shadow: inset 0 0 0 1px var(--pill-local-border); }
+.grade {
+  display: inline-flex; align-items: center; min-height: 28px;
+  padding: 0 0.6rem; border-radius: 999px;
+  border: 1px solid var(--grade-border); color: var(--grade-fg);
+  white-space: nowrap;
+}
+
+/* headlines (working, numbers) */
+.headlines > li:not(.empty) { display: grid; gap: 0.35rem; padding-block: var(--gap-m); border-bottom: 1px solid var(--rule); min-width: 0; }
+.headline { font-size: var(--step-1); max-width: 60ch; overflow-wrap: anywhere; }
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; }
+.platform { font-weight: 700; }
+
+/* setup */
+.gaps > li:not(.empty) { display: grid; gap: 0.25rem; padding-block: var(--gap-m); border-bottom: 1px solid var(--rule); }
+.gaps .name { font-weight: 700; }
+
+.split, .split .side { display: grid; gap: var(--gap-xl); align-items: start; min-width: 0; }
+
+footer .wrap { padding-block: var(--gap-l); border-top: 1px solid var(--rule); max-width: 1200px; }
+footer p { max-width: 70ch; }
+
+/* ---------- 640 px and up ---------- */
+@media (min-width: 640px) {
+  .band .wrap { padding-block: var(--gap-xl) var(--gap-l); }
+  .brand img { width: 80px; height: 83px; }
+  h1 { font-size: 2.5rem; }
+  .runs > li:not(.empty) { grid-template-columns: 9.5rem minmax(0, 1fr); column-gap: var(--gap-l); }
+  .runs .when { grid-row: span 3; }
+  .recipes > li:not(.empty) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--gap-l); }
+  .recipes .who { grid-column: 1 / -1; }
+}
+
+/* ---------- 1024 px and up ---------- */
+@media (min-width: 1024px) {
+  .recipes > li:not(.empty) { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.2fr) minmax(0, 1.3fr); align-items: start; }
+  .recipes .who { grid-column: auto; }
+  .split { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+
+<a class="skip" href="#recipes">Skip to recipes in progress</a>
+
+<header class="band">
+  <div class="wrap">
+    <div class="brand">
+      <img src="data:image/webp;base64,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" alt="The Toddler Kitchen logo: a smiling toddler in a chef's hat whisking in a teal bowl" width="80" height="83">
+      <div>
+        <div class="fruit-row" role="presentation"></div>
+        <p class="site">The Toddler Kitchen</p>
+        <h1>Kitchen home</h1>
+      </div>
+    </div>
+    <p class="built" id="built">Waiting for the saved records.</p>
+    <nav aria-label="On this page" class="jump" id="jump">
+      <a href="#recipes">Recipes in progress <span class="count" data-count="recipes"></span></a>
+      <a href="#runs">Recent runs <span class="count" data-count="runs"></span></a>
+      <a href="#working">What is working now</a>
+      <a href="#numbers">Your numbers</a>
+      <a href="#setup">Setup <span class="count" data-count="setup"></span></a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <section id="recipes" aria-labelledby="recipes-h">
+      <div class="sec-head">
+        <h2 id="recipes-h">Recipes in progress</h2>
+        <p class="sub">Each recipe moves through seven stages, in this order:</p>
+        <ol class="stages" id="stage-legend" aria-label="Stages in order"></ol>
+      </div>
+      <ul class="recipes" id="recipe-list"></ul>
+    </section>
+
+    <section id="runs" aria-labelledby="runs-h">
+      <div class="sec-head">
+        <h2 id="runs-h">Recent runs</h2>
+        <p class="sub">Newest first, up to twenty. Each run links to the page you read and the file it saved.</p>
+      </div>
+      <ol class="runs" id="run-list"></ol>
+    </section>
+
+    <div class="split">
+      <section id="working" aria-labelledby="working-h">
+        <div class="sec-head">
+          <h2 id="working-h">What is working now</h2>
+          <p class="sub">The headline of the newest scan for each platform.</p>
+        </div>
+        <ul class="headlines" id="working-list"></ul>
+      </section>
+
+      <div class="side">
+        <section id="numbers" aria-labelledby="numbers-h">
+          <div class="sec-head">
+            <h2 id="numbers-h">Your numbers</h2>
+            <p class="sub">The headline of the newest results run.</p>
+          </div>
+          <ul class="headlines" id="numbers-list"></ul>
+        </section>
+
+        <section id="setup" aria-labelledby="setup-h">
+          <div class="sec-head">
+            <h2 id="setup-h">Setup</h2>
+            <p class="sub">Connectors the last setup check found switched off.</p>
+          </div>
+          <ul class="gaps" id="setup-list"></ul>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>This page holds nothing of its own. It is rebuilt from the saved records after each kitchen run, so rebuilding it never loses anything.</p>
+  </div>
+</footer>
+
+<noscript><p class="wrap">This page needs JavaScript to show the saved records.</p></noscript>
+
+<!-- SLOT kitchen-data: /kitchen home replaces the JSON below. Keep the tags. -->
+<script type="application/json" id="kitchen-data">
+{"built": "", "records": 0, "evidence_home": "", "recipes": [], "runs": [], "working": [], "numbers": null, "setup": null}
+</script>
+<!-- /SLOT kitchen-data -->
+
+<script>
+(function () {
+  "use strict";
+  var STAGES = ["shoot", "hooks", "post draft", "post published", "pins made", "pins posted", "results"];
+  var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+  var data = {};
+  try { data = JSON.parse(document.getElementById("kitchen-data").textContent) || {}; }
+  catch (e) { data = {}; }
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined && text !== null) n.textContent = String(text);
+    return n;
+  }
+  function safeUrl(u) { return typeof u === "string" && /^https:\/\/[^\s]+$/i.test(u) ? u : null; }
+  function link(label, url, aria) {
+    var href = safeUrl(url);
+    if (!href) return null;
+    var a = el("a", null, label);
+    a.href = href; a.rel = "noopener"; a.target = "_blank";
+    if (aria) a.setAttribute("aria-label", aria);
+    return a;
+  }
+  function cap(s) { s = String(s || ""); return s.charAt(0).toUpperCase() + s.slice(1); }
+  function stamp(s) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):?(\d{2}):?(\d{2}))?/.exec(String(s || ""));
+    if (!m) return { d: String(s || ""), t: "" };
+    return { d: Number(m[3]) + " " + MONTHS[Number(m[2]) - 1] + " " + m[1], t: m[4] ? m[4] + ":" + m[5] + ":" + m[6] : "" };
+  }
+  function list(v) { return Array.isArray(v) ? v : []; }
+  function empty(target, parts) {
+    var li = el("li", "empty");
+    parts.forEach(function (p) {
+      if (typeof p === "string") li.appendChild(document.createTextNode(p));
+      else li.appendChild(el("code", null, p.code));
+    });
+    target.appendChild(li);
+  }
+  function grade(g) { return g ? el("span", "grade", cap(g)) : null; }
+  function count(name, n) {
+    var c = document.querySelector('[data-count="' + name + '"]');
+    if (c) c.textContent = n === "" ? "" : "(" + n + ")";
+  }
+
+  /* header line */
+  var built = document.getElementById("built");
+  if (data.built) {
+    var b = stamp(data.built);
+    built.textContent = "";
+    built.appendChild(document.createTextNode("Rebuilt "));
+    built.appendChild(el("strong", null, b.d + (b.t ? ", " + b.t : "")));
+    var n = Number(data.records) || 0;
+    built.appendChild(document.createTextNode(" from " + n + " saved record" + (n === 1 ? "" : "s") + ". "));
+    if (data.evidence_home) built.appendChild(document.createTextNode("Evidence home: " + data.evidence_home + "."));
+  } else {
+    built.textContent = "No saved records were read for this page yet. Run /kitchen home after any kitchen run to rebuild it.";
+  }
+
+  /* stage legend */
+  var legend = document.getElementById("stage-legend");
+  STAGES.forEach(function (s) { legend.appendChild(el("li", null, cap(s))); });
+
+  /* recipes */
+  var rl = document.getElementById("recipe-list");
+  var recipes = list(data.recipes);
+  count("recipes", recipes.length);
+  if (!recipes.length) {
+    empty(rl, ["No recipes in progress yet. A recipe appears here after its first run: ",
+      { code: "/kitchen full <photos>" }, " for a new shoot, or ", { code: "/kitchen pins <post-url>" }, " for a live post."]);
+  }
+  recipes.forEach(function (r) {
+    var li = el("li");
+    var who = el("div", "who");
+    who.appendChild(el("h3", null, r.name || "Untitled recipe"));
+    var links = el("div", "links");
+    [["Creation kit", r.kit_url], ["Pins page", r.pins_url], ["Post", r.post_url]].forEach(function (p) {
+      var a = link(p[0], p[1], p[0] + ", " + (r.name || "recipe"));
+      if (a) links.appendChild(a);
+    });
+    if (!links.childNodes.length) links.appendChild(el("span", null, "No pages yet"));
+    who.appendChild(links);
+    li.appendChild(who);
+
+    var idx = STAGES.indexOf(String(r.stage || "").toLowerCase());
+    var stage = el("div", "stage");
+    var track = el("div", "track");
+    track.setAttribute("aria-hidden", "true");
+    STAGES.forEach(function (_, i) {
+      track.appendChild(el("span", "seg" + (idx < 0 ? "" : i < idx ? " done" : i === idx ? " now" : "")));
+    });
+    stage.appendChild(track);
+    var words = el("p", "stage-words", idx < 0 ? "Stage not recorded" : cap(STAGES[idx]));
+    if (idx >= 0) words.appendChild(el("span", "of", " · stage " + (idx + 1) + " of " + STAGES.length));
+    stage.appendChild(words);
+    li.appendChild(stage);
+
+    var next = el("p", "next");
+    next.appendChild(el("b", null, "Next: "));
+    next.appendChild(document.createTextNode(r.next || (idx === STAGES.length - 1 ? "Nothing left; results are in." : "Not recorded.")));
+    li.appendChild(next);
+    rl.appendChild(li);
+  });
+
+  /* runs */
+  var ru = document.getElementById("run-list");
+  var runs = list(data.runs).slice().sort(function (a, b) {
+    return String(b.when || "").localeCompare(String(a.when || ""));
+  }).slice(0, 20);
+  count("runs", runs.length);
+  if (!runs.length) empty(ru, ["No runs saved yet. Each kitchen run lands here, newest first."]);
+  runs.forEach(function (r) {
+    var li = el("li");
+    var s = stamp(r.when);
+    var when = el("p", "when");
+    when.appendChild(el("span", "d", s.d));
+    if (s.t) { when.appendChild(document.createElement("br")); when.appendChild(document.createTextNode(s.t)); }
+    li.appendChild(when);
+    var cmd = el("p");
+    cmd.appendChild(el("span", "cmd", r.command || "Command not recorded"));
+    li.appendChild(cmd);
+    if (r.produced) li.appendChild(el("p", "produced", r.produced));
+    var where = el("div", "where");
+    var page = link("Open the page", r.page_url, "Open the page for " + (r.command || "this run"));
+    if (page) where.appendChild(page);
+    var file = link("Open the saved file", r.file_url, "Open the saved file " + (r.file || ""));
+    if (file) where.appendChild(file);
+    else if (r.file) where.appendChild(el("span", "path", r.file));
+    var local = String(r.saved || "").toLowerCase().indexOf("local") === 0;
+    if (r.saved) where.appendChild(el("span", "pill " + (local ? "local" : "home"), local ? "Saved locally only" : "In the evidence home"));
+    li.appendChild(where);
+    ru.appendChild(li);
+  });
+
+  /* working now */
+  var wl = document.getElementById("working-list");
+  var working = list(data.working);
+  if (!working.length) empty(wl, ["No scan yet. ", { code: "/kitchen evidence scan pinterest <topic>" }, " shows what is working for a topic now."]);
+  working.forEach(function (w) {
+    var li = el("li");
+    li.appendChild(el("p", "platform", w.platform || "Platform not recorded"));
+    li.appendChild(el("p", "headline", w.headline || ""));
+    var meta = el("div", "meta");
+    var g = grade(w.grade); if (g) meta.appendChild(g);
+    if (w.date) meta.appendChild(el("span", "when", "Scanned " + stamp(w.date).d));
+    var a = link("Read the scan", w.page_url, "Read the " + (w.platform || "") + " scan"); if (a) meta.appendChild(a);
+    li.appendChild(meta);
+    wl.appendChild(li);
+  });
+
+  /* numbers */
+  var nl = document.getElementById("numbers-list");
+  var num = data.numbers;
+  if (!num || !num.headline) {
+    empty(nl, ["No results yet. Connect an analytics source, then run ", { code: "/kitchen evidence results" }, "."]);
+  } else {
+    var li = el("li");
+    if (num.platform) li.appendChild(el("p", "platform", num.platform));
+    li.appendChild(el("p", "headline", num.headline));
+    var meta = el("div", "meta");
+    var g2 = grade(num.grade); if (g2) meta.appendChild(g2);
+    if (num.date) meta.appendChild(el("span", "when", "Read " + stamp(num.date).d));
+    var a2 = link("Read the results", num.page_url); if (a2) meta.appendChild(a2);
+    li.appendChild(meta);
+    nl.appendChild(li);
+  }
+
+  /* setup */
+  var sl = document.getElementById("setup-list");
+  var setup = data.setup;
+  var missing = setup ? list(setup.missing) : [];
+  count("setup", setup ? missing.length + " off" : "");
+  if (!setup || !setup.checked) {
+    empty(sl, ["Setup has not been checked from this account yet. Type ", { code: "/kitchen setup" }, "."]);
+  } else if (!missing.length) {
+    empty(sl, ["Everything the last setup check looked at was switched on (" + stamp(setup.checked).d + ")."]);
+  } else {
+    missing.forEach(function (m) {
+      var li = el("li");
+      li.appendChild(el("p", "name", m.name || "Unnamed connector"));
+      if (m.affects) li.appendChild(el("p", null, "Affects: " + m.affects));
+      if (m.fix) li.appendChild(el("p", null, "Fix: " + m.fix));
+      sl.appendChild(li);
+    });
+    sl.appendChild(el("li", "sub", "Checked " + stamp(setup.checked).d + "."));
+  }
+})();
+</script>

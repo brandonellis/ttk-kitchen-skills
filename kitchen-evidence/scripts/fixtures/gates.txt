@@ -1,0 +1,85 @@
+# Gate fixture for test_gates.py. Synthetic lines, written to trip the gates.
+# Format: <expect><TAB><text>
+#   expect 1-4  = this line must hit that gate (one line per term the gate matches)
+#   expect pass = this line must hit no gate
+# Every term the four gates matched before 0.3.0 has a line here (E10), so an
+# edit that drops or narrows a term fails the test.
+#
+# Gate 1 - food negativity (existing terms)
+1	is this a bad food for toddlers
+1	the worst food to pack
+1	no junk food in the lunchbox
+1	toxic ingredients in snacks
+1	poison on the label
+1	avoid this food until two
+1	avoid these foods at dinner
+1	never feed this before one
+1	never give this to a baby
+1	the hidden danger in snacks
+1	harming your toddler's teeth
+1	ruining your child's appetite
+1	addicted to sugar already
+1	sugar is the problem
+1	processed garbage everywhere
+1	a clean eating plan
+1	guilt-free muffins
+1	guilt free brownies
+1	the cheat day plate
+1	a cheat meal for parents
+1	empty calories in crackers
+# Gate 1 - new in 0.3.0 (hiding food)
+1	sneaky spinach muffins
+1	sneak in some veggies
+1	hide veggies in the sauce
+1	hiding veggies in pasta
+1	hidden vegetables in the batter
+# Gate 2 - parent shaming (existing terms)
+2	you're doing it all wrong
+2	youre feeding them the wrong way
+2	you're making a big mistake
+2	stop doing this at snack time
+2	stop making two dinners
+2	stop feeding purees
+2	the biggest mistake at dinner
+2	a total parenting fail
+2	you should be offering more
+2	why you shouldn't serve this
+2	why you shouldnt serve this
+2	a red flag at the table
+# Gate 3 - clinical overreach (existing terms)
+3	this will cure the fussiness
+3	we cured the snack battles
+3	fix your picky eater in a week
+3	results guaranteed
+3	proven to help sleep
+3	foods that boost immunity
+3	the superfood smoothie
+3	a gentle detox drink
+3	gut-healing broth
+3	gut healing gummies
+# Gate 3 - new in 0.3.0
+3	fix picky eating for good
+3	what cures a picky phase
+# Gate 4 - hype (existing terms)
+4	a game-changer for lunch
+4	this gamechanger snack
+4	a game changer at breakfast
+4	life-changing granola
+4	lifechanging bites
+4	life changing pancakes
+4	mind-blowing muffins
+4	mindblown by this dip
+4	you won't believe this snack
+4	you wont believe this snack
+4	wait for it
+4	my secret weapon for mornings
+4	hack your toddler's lunch
+4	unlock better mornings
+4	elevate your snack plate
+4	transform your dinner routine
+# Gate 4 - new in 0.3.0 (curly apostrophe, any locale)
+4	You won’t believe how easy this is
+# Must pass - no gate may match these
+pass	a secure lid for the lunchbox
+pass	a sneak peek at next week
+pass	a hide and seek snack plate

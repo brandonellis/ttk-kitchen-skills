@@ -28,6 +28,9 @@ this way and optimise for the top, not the bottom:
 retention as the hook diagnostic. When someone asks "did it do well," answer
 in that order, not in likes.
 
+The machine-readable copy of this ranking, used by the mining script, is the
+`instagram-reel` metric rule in `../../kitchen-evidence/references/vocabulary.json`; change both together.
+
 ## Attribution — separate the hook from the topic from the timing
 
 A post's result is hook x topic x format x timing x luck. To learn anything,

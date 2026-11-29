@@ -12,10 +12,12 @@ automatically fatal, but every survivor needs a written reason it is the only
 right word.
 
 1. **No food negativity.** Registered dietitians practice food neutrality:
-   there are no bad foods, no toxic ingredients, no foods to fear. Gate:
+   there are no bad foods, no toxic ingredients, no foods to fear. Hiding
+   food counts too: "sneaky" or hidden vegetables treat the food as
+   something a child has to be tricked into. Gate:
 
    ```bash
-   grep -ciE 'bad food|worst food|junk food|toxic|poison|avoid (this|these) food|never (feed|give)|hidden danger|harming your|ruining your|addicted to sugar|sugar is|processed garbage|clean eating|guilt[- ]free|cheat (day|meal)|empty calories' hooks.md
+   grep -ciE 'bad food|worst food|junk food|toxic|poison|avoid (this|these) food|never (feed|give)|hidden danger|harming your|ruining your|addicted to sugar|sugar is|processed garbage|clean eating|guilt[- ]free|cheat (day|meal)|empty calories|sneaky|sneak(s|ing|ed)? (in|it|them|some|more|the|veg)|hid(e|es|ing|den) (the )?veg' hooks.md
    ```
 
 2. **No parent shaming.** Fear and failure hooks ("you're feeding your kid
@@ -30,14 +32,18 @@ right word.
    cures, no guarantees, no diagnosis-adjacent claims. Gate:
 
    ```bash
-   grep -ciE 'cure|cured|fix your picky|guarantee|proven to|boost immunity|superfood|detox|gut[- ]heal' hooks.md
+   grep -ciE '\bcure[ds]?\b|fix (your )?picky|guarantee|proven to|boost immunity|superfood|detox|gut[- ]heal' hooks.md
    ```
 
 4. **No hype clichés.** The same AI-slop list every account uses. Gate:
 
    ```bash
-   grep -ciE "game[- ]?chang|life[- ]?chang|mind[- ]?blow|you won'?t believe|wait for it|secret weapon|hack your|unlock|elevate|transform your" hooks.md
+   grep -ciE "game[- ]?chang|life[- ]?chang|mind[- ]?blow|you won.{0,3}t believe|wait for it|secret weapon|hack your|unlock|elevate|transform your" hooks.md
    ```
+
+The gates are pinned by a test: `../../kitchen-evidence/scripts/test_gates.py`
+runs these exact commands on a fixture with one line for every term, and
+must pass before any edit to a pattern ships.
 
 ## The safety exception
 

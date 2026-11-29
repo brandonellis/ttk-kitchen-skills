@@ -1,0 +1,68 @@
+{
+  "about": "Starting vocabulary for kitchen-evidence/scripts/mine.py. Runs never edit this file. Suggested changes go in a results brief under 'vocabulary suggestions' and land in a later repo revision. Patterns are matched in order; the first match is a hook's primary pattern, and every match is recorded. Regexes are Python, matched against the hook in lower case with curly apostrophes made straight.",
+  "version": "0.3.0",
+  "platforms": {
+    "pinterest": {
+      "hook_columns": ["pin title", "title", "hook", "overlay", "overlay text", "headline", "text"],
+      "fallback_pattern": "keyword-plain",
+      "patterns": [
+        {"name": "how-to", "example": "How to Serve Grapes Safely", "regex": "^how to\\b|\\bhow to (make|serve|cut|cook|freeze|store|prep)\\b|\\bhere's how\\b|\\bstep[- ]by[- ]step\\b"},
+        {"name": "listicle", "example": "12 Lunchbox Ideas for Toddlers", "regex": "^\\d+\\s+\\w+|\\b(top|these)\\s+\\d+\\b|\\b\\d+\\s+(ideas|ways|recipes|snacks|lunches|meals|breakfasts|foods)\\b"},
+        {"name": "ingredient-count", "example": "3-Ingredient Banana Pancakes", "regex": "\\b(\\d+|two|three|four|five)[- ]ingredients?\\b"},
+        {"name": "time-bound", "example": "10-Minute Toddler Lunch", "regex": "\\b\\d+[- ]?(second|minute|min|hour|hr)s?\\b"},
+        {"name": "audience-age", "example": "Baby-Led Weaning Pancakes, 6 Months+", "regex": "\\b\\d+\\s*(months?|mos?)\\b|\\bbaby[- ]led\\b|\\bblw\\b|\\b(\\d+|one|two|three)[- ]year[- ]olds?\\b|\\bages? \\d"},
+        {"name": "attribute", "example": "No Added Sugar Cinnamon Rolls", "regex": "\\bno[- ]added[- ]sugar\\b|\\b(sugar|dairy|egg|nut|gluten|allergy)[- ]free\\b|\\biron[- ]rich\\b|\\bhigh[- ](protein|fibre|fiber|iron)\\b|\\bvegan\\b|\\bwhole[- ]grain\\b"},
+        {"name": "use-case", "example": "Freezer Breakfast for Daycare Mornings", "regex": "\\b(freezer|make[- ]ahead|lunchbox|lunch box|daycare|school|mornings|road trip|picnic|on the go|meal prep|batch)\\b"},
+        {"name": "keyword-plain", "example": "Healthy Banana Muffins for Toddlers", "regex": null}
+      ],
+      "metric_rule": {
+        "kind": "first_present",
+        "note": "The first column present wins. Search position ranks ascending (1 is best) and is graded Public, because a public scan carries no clicks or saves.",
+        "columns": [
+          {"metric": "outbound clicks", "aliases": ["outbound clicks", "outbound click", "link clicks"], "order": "desc", "grade": "Measured"},
+          {"metric": "saves", "aliases": ["saves", "save", "pin saves"], "order": "desc", "grade": "Measured"},
+          {"metric": "pin clicks", "aliases": ["pin clicks", "pin click", "closeups", "closeup"], "order": "desc", "grade": "Measured"},
+          {"metric": "impressions", "aliases": ["impressions", "impression"], "order": "desc", "grade": "Measured"},
+          {"metric": "search position", "aliases": ["search position", "position", "rank", "search rank"], "order": "asc", "grade": "Public"}
+        ]
+      }
+    },
+    "instagram-reel": {
+      "hook_columns": ["hook", "spoken line", "on screen text", "caption first line", "caption", "title", "text"],
+      "fallback_pattern": "unclassified",
+      "patterns": [
+        {"name": "relatable-scene", "example": "POV: they asked for it, you made it, and now it's 'yucky'.", "regex": "^pov\\b|\\bwhen (your|my) (toddler|kid|child|little one)|\\bevery (toddler )?parent\\b|\\bif your (toddler|kid|child)\\b|\\bthat moment when\\b"},
+        {"name": "credential-led", "example": "What a pediatric dietitian actually packs for daycare.", "regex": "\\bdietitian\\b|\\bnutritionist\\b|\\bas an? (rd|dietitian)\\b"},
+        {"name": "gentle-myth-reframe", "example": "A toddler's appetite is supposed to look like this.", "regex": "\\bsupposed to\\b|\\b(is|it's|that's) normal\\b|\\bmyth\\b|\\bnot (a|the) (problem|failure)\\b"},
+        {"name": "permission-slip", "example": "Serving the same lunch three days straight is a strategy, not a rut.", "regex": "\\bit's (ok|okay|fine)\\b|\\bis a strategy\\b|\\byou (don't|do not) have to\\b|\\bgood enough\\b|\\bnot a rut\\b|\\bpermission\\b"},
+        {"name": "direct-value", "example": "Three lunches from one batch of these.", "regex": "\\b(\\d+|two|three|four|five)\\s+(lunches|meals|breakfasts|snacks|ways|ideas|minutes?|ingredients?)\\b|\\bone batch\\b|\\bmake[- ]ahead\\b|\\bfreezer\\b"},
+        {"name": "curiosity-gap", "example": "The snack my toddler clients ask for by name.", "regex": "\\bthe (one |only )?(snack|trick|reason|thing|food|lunch|breakfast)\\b.*\\b(ask|asks|asked|love|loves|why|doing)\\b|\\bwhat happens when\\b|\\bguess (what|which)\\b|\\bhere's why\\b"}
+      ],
+      "metric_rule": {
+        "kind": "sum_then_first_present",
+        "note": "Shares, saves and follows are summed (whichever of the three are present). If none is present, the first of plays, views or reach; else likes. Mirrors the hierarchy in kitchen-hooks/references/performance-and-trends.md.",
+        "sum": {"metric": "shares + saves + follows", "columns": [
+          {"metric": "shares", "aliases": ["shares", "share", "sends"]},
+          {"metric": "saves", "aliases": ["saves", "save", "saved"]},
+          {"metric": "follows", "aliases": ["follows", "follow", "follows from post", "new follows"]}
+        ], "order": "desc", "grade": "Measured"},
+        "columns": [
+          {"metric": "plays", "aliases": ["plays", "play count", "plays count"], "order": "desc", "grade": "Public"},
+          {"metric": "views", "aliases": ["views", "view count"], "order": "desc", "grade": "Public"},
+          {"metric": "reach", "aliases": ["reach", "accounts reached"], "order": "desc", "grade": "Measured"},
+          {"metric": "likes", "aliases": ["likes", "like count"], "order": "desc", "grade": "Public"}
+        ]
+      }
+    }
+  },
+  "reengineer": {
+    "about": "Patterns built on fear, shame, secrecy or hype. Checked before the platform patterns, logged under 're-engineer', and never offered as a skeleton.",
+    "patterns": [
+      {"name": "warning-fear", "regex": "\\b(never|stop|avoid|warning|mistakes?|dangers?|dangerous|scary|before you|killing|ruining)\\b|\\bdon't (ever|feed|give|make|let|buy)\\b"},
+      {"name": "you-are-wrong", "regex": "\\byou're\\b.*\\bwrong\\b|\\bwrong way\\b|\\bdoing it wrong\\b|\\bunpopular opinion\\b"},
+      {"name": "secret-gap", "regex": "\\bsecret\\b|\\bnobody (tells|talks)\\b|\\bno one (tells|talks)\\b|\\bsneaky\\b|\\bsneak(s|ing|ed)? (in|it|them|some|more|the|veg)|\\bhid(e|es|ing|den) (the )?veg"},
+      {"name": "hype", "regex": "\\bgame[- ]?chang|\\blife[- ]?chang|\\bmind[- ]?blow|\\byou won.{0,3}t believe\\b|\\bwait for it\\b|\\binsane\\b|\\bcrazy\\b|\\bobsessed\\b|\\bviral\\b|\\bbest ever\\b"}
+    ]
+  },
+  "benefit_words": ["easy", "quick", "freezer-friendly", "make-ahead", "one-pan", "no added sugar", "iron-rich", "lunchbox", "healthy", "kid-friendly", "toddler-friendly", "batch", "simple", "soft", "self-feeding", "high-protein", "fibre"]
+}
