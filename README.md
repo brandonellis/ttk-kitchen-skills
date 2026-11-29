@@ -98,11 +98,15 @@ includes the client's published material, so it stays out of version control
 
 ## Using these in a project
 
-Install all six skill folders together, as siblings, into the skills location
-of the host (a project's `.claude/skills/` in Claude Code, or the host's
-skills settings). The skills load shared files from each other's folders, so
-they are always installed as a set, never one by one. Then run
-`/kitchen setup`.
+Copy this prompt into a new chat with Claude:
+
+```text
+Install the Toddler Kitchen skills from https://github.com/brandonellis/ttk-kitchen-skills. Add all six skill folders together, side by side: kitchen, kitchen-hooks, kitchen-post, kitchen-email, kitchen-pins and kitchen-evidence. Do not install them one by one, and do not copy any data folders. When they are in, run /kitchen setup and show me the results table. If you cannot install skills yourself here, tell me exactly where to add them instead.
+```
+
+The six skills load shared files from each other's folders, so they always go
+in as a set, never one by one. In Claude Code they go in a project's
+`.claude/skills/` folder.
 
 `kitchen-post` and the analysis modes look for a local WordPress mirror when
 one is available and degrade gracefully when it isn't.
