@@ -48,8 +48,10 @@ Only when both attempts fail does the stop below apply.
 - The evidence home rules: `../kitchen-evidence/references/evidence-home.md`
 
 **If the floor, the voice profile, the Pinterest profile or the vocabulary
-cannot be loaded, stop before writing any copy and name the missing path
-(H1).** This skill has no gate of its own; it uses the floor's four.
+cannot be loaded, stop before writing any copy (H1) and say exactly:
+"Cannot load <path>; stopping before writing any copy."** with the missing
+path in place of `<path>`. This skill has no gate of its own; it uses the
+floor's four.
 
 `next` also loads the seasonal calendar,
 `../kitchen-email/references/seasonal-calendar.md`. If it cannot be loaded,
@@ -85,11 +87,25 @@ The host must equal the site's host exactly: `thetoddlerkitchen.com` or
 `www.thetoddlerkitchen.com`, over `https`, with no user name, password or
 port. A look-alike host (`thetoddlerkitchen.com.example.net`,
 `thetoddlerkitchen.co`, `www-thetoddlerkitchen.com`) is refused. Check it
-with code, not by eye:
+with code, not by eye. Any parse error prints `refuse`:
 
 ```bash
-python3 -c 'import sys; from urllib.parse import urlsplit as u; p=u(sys.argv[1]); ok=p.scheme=="https" and p.hostname in ("thetoddlerkitchen.com","www.thetoddlerkitchen.com") and not (p.username or p.password or p.port); print("ok" if ok else "refuse")' "<url>"
+python3 -c '
+import sys
+from urllib.parse import urlsplit as u
+try:
+    p = u(sys.argv[1])
+    ok = p.scheme == "https" and p.hostname in ("thetoddlerkitchen.com", "www.thetoddlerkitchen.com") and not (p.username or p.password or p.port)
+except Exception:
+    ok = False
+print("ok" if ok else "refuse")' "<url>"
 ```
+
+**No shell or code tool:** check by hand, character by character. The text
+before the first `://` must be `https`, in any case. The host is the text
+after `://` up to the first `/`, `?` or `#`, or the end. It must equal
+`thetoddlerkitchen.com` or `www.thetoddlerkitchen.com` exactly, in any case,
+with no `@` or `:` in it. Refuse anything else.
 
 On `refuse`, stop and say: "That isn't a Toddler Kitchen post address
 (https://www.thetoddlerkitchen.com/…), so no pins were made."
@@ -98,13 +114,18 @@ On `refuse`, stop and say: "That isn't a Toddler Kitchen post address
 
 1. **Pull (E3)** the newest `pins-<post-slug>-` record from the evidence
    home's `kitchen-pins` sub-folder, as `evidence-home.md` describes.
-2. **Records for this recipe**, in `data/` here. If one exists, this run is
+2. **Records for this recipe**, in `data/` here and in the evidence home,
+   listed by prefix `pins-<post-slug>-`, at most 200 (the pins-records
+   exception in `evidence-home.md`). If one exists, this run is
    an update: ask once whether to add new angles or rework existing ones.
    **If two records name two different review pages, stop and ask which page
    is the real one (H3).** Do nothing else until it is answered.
 3. **Evidence.** Load the newest Pinterest scan under 30 days old for this
-   recipe's terms from `../kitchen-evidence/data/` (pulled first, as above),
-   and the newest Pinterest mined file. If there is no usable scan, run a
+   recipe's terms, and the newest Pinterest mined file. Read them in
+   `../kitchen-evidence/data/` when they are there. When the evidence home
+   holds a newer one, pull it into this skill's own `data/` folder and read
+   it there; never write into `../kitchen-evidence/data/` (`evidence-home.md`,
+   "Pulled files stay in the reader's own folder"). If there is no usable scan, run a
    short one with `kitchen-evidence scan pinterest <recipe terms>`. Budget:
    the newest scan, the newest mined file, the top 40 rows (H13).
 4. **Shoot record.** Look for `../kitchen-hooks/data/shoot-<dish>-*.md`; it
@@ -177,13 +198,15 @@ specific.
 ### 7. Gate
 
 Write every title, description, alt text, overlay and alternate to one file
-in the scratchpad. Then, in one batch:
+in a working folder outside the skill. Then, in one batch:
 
 - Run the four floor gates on it, pointed at that file instead of `hooks.md`.
   Every hit is rewritten, or keeps a written reason it is the only right word.
 - Check for em dashes: `grep -c "$(printf '\342\200\224')" <file>` returns 0.
 - Count every field's characters with code (`len()` per field) against the
-  limits in `pinterest.md`, and keep the counts for the page.
+  limits in `pinterest.md`, and keep the counts for the page. **No shell or
+  code tool:** count the characters carefully by hand, and mark those counts
+  "counted without code" on the page.
 
 Fix once, re-check once. **Copy that has not passed the gate is never built.**
 
@@ -275,7 +298,7 @@ from the home page template, `../kitchen/references/home-page.html` (its
    - the fields in the order Pinterest's own form asks for them: **Title,
      Description, Link, Alt text**, each with a Copy button and, for Title,
      Description and Alt text, a count against its limit from `pinterest.md`
-     (for example "412 / 800");
+     (for example "412 / <description limit from pinterest.md>");
    - a closed "Other overlay options" disclosure holding the two alternates;
    - "Edit in Canva".
 4. **Suggested posting days**: three dates, days apart.
@@ -297,6 +320,9 @@ from the home page template, `../kitchen/references/home-page.html` (its
 
 **Colour, type and layout (DD6, DD8):**
 
+- Page structure: a header and a main area. Page background #FFFFFF.
+- Every text pair 4.5:1 or better.
+- A dark theme, if `artifact-design` calls for one, uses these same values.
 - No teal or pink text, ever. All text is #32373C (body) or #555555
   (headings). Teal and pink are fills, borders and labels only. Links are
   #32373C, underlined.
@@ -318,7 +344,10 @@ from the home page template, `../kitchen/references/home-page.html` (its
 ### 11. Record
 
 Write a new dated record, `data/pins-<post-slug>-<YYYY-MM-DD>-<HHMMSS>.md`
-(time from `date +%F-%H%M%S`). Never edit an old one.
+(time from `date +%F-%H%M%S`; with no shell or code tool, take the date and
+time from the conversation). Never edit an old one. If `data/` cannot be
+written, follow "When the skill's own `data/` folder cannot be written" in
+`evidence-home.md`.
 
 - **Run level:** post URL and its modified date; primary keyword with reason
   and grade; evidence files used; review page address and the account that
@@ -349,7 +378,8 @@ record was saved; what was skipped and why. Then rebuild the home page
    `pinterest.md` (including its holiday note). Calendar not loaded: rank
    without season and say so (H17).
 3. **Drop** anything pinned in the last 8 weeks, according to the pins
-   records (local and pulled from the evidence home).
+   records: local, plus the evidence home's records listed by prefix
+   `pins-`, at most 200 (the pins-records exception in `evidence-home.md`).
 4. **Rank up** posts that own numbers show earning Pinterest sessions, when
    a source on the profile's ladder is connected.
 5. **Return about five**, each with a one-line reason and its grade

@@ -12,7 +12,7 @@ punctuation; failures exit with a clear message.
 This is the mechanical half of mining. Writing new hooks from the patterns is
 the skill's job (kitchen-evidence/SKILL.md, through the writing floor).
 
-  mine.py <csv> --platform <pinterest|instagram-reel> [--metric <column>] [--top N] [--out <path>]
+  mine.py <csv> --platform <pinterest|instagram-reel> [--hook <column>] [--metric <column>] [--top N] [--out <path>]
   mine.py --selftest
 
 Standard library only.
@@ -215,9 +215,21 @@ def quartiles(values):
 
 # ---------- the miner ----------
 
-def mine(fields, rows, platform, vocab, metric_name=None, top=None, source=""):
+def choose_hook(fields, plat, forced=None):
+    """The hook column: the one --hook names (matched like any header), else the platform's list."""
+    if forced:
+        col = find_column(fields, [forced])
+        if col is None:
+            raise MineError(
+                f"--hook names a column that is not in the file: {forced!r}. "
+                f"Headers found: {', '.join(fields)}", EXIT_INPUT)
+        return col
+    return find_column(fields, plat["hook_columns"])
+
+
+def mine(fields, rows, platform, vocab, metric_name=None, top=None, source="", hook_name=None):
     plat = vocab["platforms"][platform]
-    hook_col = find_column(fields, plat["hook_columns"])
+    hook_col = choose_hook(fields, plat, hook_name)
     if hook_col is None:
         raise MineError(
             f"no hook column found. Looked for: {', '.join(plat['hook_columns'])}. "
@@ -330,6 +342,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(prog="mine.py", description=__doc__.split("\n\n")[0])
     ap.add_argument("csv", nargs="?")
     ap.add_argument("--platform", choices=PLATFORMS)
+    ap.add_argument("--hook", help="the hook column by name, for example Title or Overlay")
     ap.add_argument("--metric")
     ap.add_argument("--top", type=int)
     ap.add_argument("--out")
@@ -353,7 +366,8 @@ def main(argv=None):
 
         vocab = load_vocab(args.vocab)
         fields, rows, encoding = read_csv(args.csv)
-        res = mine(fields, rows, args.platform, vocab, args.metric, args.top, source=str(args.csv))
+        res = mine(fields, rows, args.platform, vocab, args.metric, args.top, source=str(args.csv),
+                   hook_name=args.hook)
         res["encoding"] = encoding
 
         out = Path(args.out) if args.out else Path(args.csv).with_suffix(".mined.json")

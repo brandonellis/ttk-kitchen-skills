@@ -93,6 +93,8 @@ For a creation that already has a kit. Rules:
    propagate to both, each noted.
 6. Piece omitted? Infer it from what the user asked for; if genuinely
    unclear, ask once with the pieces as options.
+7. **Rebuild the home page** (home mode) and end the handback with its
+   link, like every other run (15.14).
 
 ## Guide mode (`/kitchen guide [media-or-dish]`)
 
@@ -131,8 +133,9 @@ Run the checks in order and keep going after a failure, except check 2:
    and `../kitchen-hooks/references/ttk-voice.md` with the method in
    "Finding shared files", and quote the first heading of each. Report which
    attempt succeeded: the absolute path built from this skill's folder, or
-   the search of the install location. **If both attempts fail, stop here**:
-   the install is incomplete or sibling paths do not resolve in this host,
+   the search of the install location. **If both attempts fail, stop here**
+   and say exactly: "Cannot load <path>; stopping before writing any copy."
+   with the missing path in place of `<path>`. The install is incomplete or sibling paths do not resolve in this host,
    and every other skill will stop the same way. Do not bundle copies of
    the files.
 3. **Canva.** Call `list-brand-kits` and look for the Toddler Kitchen kit by
@@ -234,7 +237,10 @@ changes.
     "setup": {"checked": "YYYY-MM-DD", "missing": [{"name": "", "affects": "", "fix": ""}]}}
    ```
 
-   Write every `</` inside a string as `<\/`. Links must start with
+   Write every `<` inside a JSON string value as the escape `\u003c`, so no
+   text from a record can close the script tag (`</script>`) or open a
+   comment before a script tag (`<!--` then `<script`) and hide the data
+   block. `JSON.parse` turns `\u003c` back into `<`. Links must start with
    `https://`; anything else shows as plain text. `stage` is one of the
    seven stage names above. When Drive was not reachable, `evidence_home`
    says "not reachable - local records only".

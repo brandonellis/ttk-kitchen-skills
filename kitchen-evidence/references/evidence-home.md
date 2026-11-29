@@ -34,14 +34,15 @@ file, a data file or the repo.
 `<kind>-<platform or slug>-<topic or "general">-<YYYY-MM-DD>-<HHMMSS>.<ext>`,
 for example `scan-pinterest-banana-muffins-2026-11-29-141503.md` or
 `pins-banana-oat-muffins-2026-11-29-151022.md`. Time comes from
-`date +%F-%H%M%S`. The time to the second keeps two runs, or two accounts,
+`date +%F-%H%M%S`. With no shell or code tool, take the date and time from
+the conversation. The time to the second keeps two runs, or two accounts,
 from colliding (E7), and it gives every list its order: newest name last
 when sorted, so no separate log is kept.
 
 | Kind | Prefix | Folder |
 |---|---|---|
 | Scan brief | `scan-` (plus `scan-…-hooks.csv` beside it) | kitchen-evidence |
-| Mined file | `mined-` (`.json`) and `patterns-` (the short report, `.md`) | kitchen-evidence |
+| Mined file | `mined-` (`.json`; a Pinterest scan table gives two, ending `-title` and `-overlay`) and `patterns-` (the short report, `.md`) | kitchen-evidence |
 | Teardown | `teardown-` | kitchen-evidence |
 | Results brief | `results-` | kitchen-evidence |
 | Snapshot | `snapshot-` (`.json`) | kitchen-evidence |
@@ -76,15 +77,44 @@ At the start of a run, for each kind of file the run needs:
    prefix (for example `scan-pinterest-banana-muffins-`), newest first, one
    result. Never list the whole folder.
 2. Compare its date and time with the newest local file of that kind.
-3. If the local copy is missing or older, download the Drive file into the
-   local `data/` folder under the same name, and use it.
+3. If the local copy is missing or older, download the Drive file into this
+   skill's own `data/` folder under the same name, and use it.
 4. Say so in the handback: "pulled newer scan dated 2026-11-28 14:15:03
    from the evidence home".
 
-A skill pulls into its own `data/` folder only. Reading another skill's
-evidence (say `kitchen-pins` needing a scan) means reading the pulled file
-where it lands or reading the Drive file directly, never writing into the
-other skill's folder.
+**Pulled files stay in the reader's own folder.** A skill pulls into its
+own `data/` folder only, even when another skill owns the file. It never
+writes into the other skill's folder. For example, `kitchen-pins` needing a
+scan or a mined file:
+
+- reads `../kitchen-evidence/data/` directly when the file is there;
+- when the evidence home holds a newer one, downloads it into
+  `kitchen-pins/data/` under the same name and reads it there.
+
+**Paired files.** A Pinterest scan table is mined twice, giving a
+`-title.json` and an `-overlay.json` with the same stamp. Pulling a mined
+file pulls both halves of the pair: one lookup finds the newest, then fetch
+its partner by exact name.
+
+**Exceptions: bounded listings.** Three uses may list files instead of
+making one lookup. Each is a search by name prefix or folder, newest first,
+with a cap:
+
+- `kitchen-pins next`, to find every recipe pinned in the last 8 weeks:
+  prefix `pins-` in the `kitchen-pins` sub-folder, at most 200 results.
+- The two-records check (H3), for one recipe: prefix `pins-<post-slug>-`,
+  at most 200 results.
+- `/kitchen home`, to build the recent-runs list: the newest 20 files
+  across all sub-folders.
+
+If a list stops at its cap, say so in the handback. Every other kind of file
+keeps the rule above: one lookup, newest first, one result.
+
+## When the skill's own `data/` folder cannot be written
+
+Write the file to a working folder outside the skill, under the same name,
+and upload it to the evidence home as usual. Say "not saved in the skill
+folder" in the handback, with where the file was written.
 
 ## Context budget (H13)
 
@@ -116,7 +146,12 @@ mined file, and at most the top 40 rows of either.
 
 ## One-time setup (Brandon, with Ali)
 
-Create the folder and its three sub-folders, share it with the two accounts
-only, and upload copies of the existing local `data/` files under dated
-names. Local files are copied, never moved or deleted (H15). `/kitchen setup`
+1. **Local step, on a host that ran `kitchen-hooks` before 0.3.0.** Copy
+   `kitchen-hooks/data/swipe.md` and `kitchen-hooks/data/inspiration/` into
+   `kitchen-evidence/data/`. Keep the originals.
+2. Create the folder and its three sub-folders, share it with the two
+   accounts only, and upload copies of the existing local `data/` files
+   under dated names.
+
+Local files are copied, never moved or deleted (H15). `/kitchen setup`
 reports whether the folder is found.

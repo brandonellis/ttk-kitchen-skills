@@ -10,8 +10,9 @@ Offline fallback exemplars: `../../kitchen-post/data/voice/`.
 
 **Scope note:** this profile is the BLOG voice. Alison's Instagram caption
 register (emoji habits, caption length, hashtags, CTA style) has not been
-measured yet — the analyze mode derives it from the account itself and adds
-it here as a "Caption voice" section when it first runs.
+measured yet - the analyze mode (run by `kitchen-evidence`) derives it from
+the account itself and saves it as a dated caption-voice file; that section
+is then added here by hand, in the repo.
 
 ## Identity on the page
 

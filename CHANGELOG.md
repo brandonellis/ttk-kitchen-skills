@@ -60,7 +60,9 @@ Pinterest pins and a shared evidence loop. Two new skills, six in all.
 - **`kitchen-hooks`** - `analyze` and `study` are handed to
   `kitchen-evidence`, which now owns snapshots, pattern reports, inspiration
   files and the swipe file (copied once from `kitchen-hooks/data/`; the
-  originals stay). The first-run caption-voice step moves with `analyze`.
+  originals stay). The first-run caption-voice step moves with `analyze`;
+  it now writes a dated file, ready to add to `ttk-voice.md` in the repo,
+  and never edits `ttk-voice.md` at run time.
   `shoot` reads its evidence from `kitchen-evidence/data/`; with none on
   file it still writes hooks labelled Inferred. A republished creation kit
   links to the recipe's pins page.

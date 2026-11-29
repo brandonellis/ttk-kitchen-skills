@@ -167,6 +167,16 @@ standard library only. Without Python, `mine` ranks by hand and says so.
 Credentials live **outside this repo** in `~/.config/ttk/` (never committed).
 No analytics, brand kit id or Drive id is ever written into this repo.
 
+## One-time setup
+
+1. **Local step, on a host that ran `kitchen-hooks` before 0.3.0.** Copy
+   `kitchen-hooks/data/swipe.md` and `kitchen-hooks/data/inspiration/` into
+   `kitchen-evidence/data/`. Keep the originals.
+2. **The evidence home.** Create the `TTK Kitchen Evidence` folder (or let
+   `/kitchen setup` offer to), share it with the two accounts only, and
+   upload copies of the local `data/` files under dated names. The steps are
+   in `kitchen-evidence/references/evidence-home.md`, "One-time setup".
+
 ## Tests (run by hand before a release)
 
 ```
@@ -182,7 +192,7 @@ keep it green.
 
 | Message | What it means | Fix |
 |---|---|---|
-| "Cannot load `../kitchen-hooks/references/hook-writing-floor.md`" (or the voice profile, a platform profile, `vocabulary.json`) | The skill could not find a shared file, by its own folder or by searching the install, so it stopped before writing anything. | Install all six folders together as siblings; run `/kitchen setup` to see which attempt failed. |
+| "Cannot load `<path>`; stopping before writing any copy." (the path is the writing floor, the voice profile, a platform profile or `vocabulary.json`) | The skill could not find a shared file, by its own folder or by searching the install, so it stopped before writing anything. | Install all six folders together as siblings; run `/kitchen setup` to see which attempt failed. |
 | "That isn't a Toddler Kitchen post address" | `kitchen-pins` only accepts `https://thetoddlerkitchen.com/…` or `https://www.thetoddlerkitchen.com/…`. | Paste the post's own address. |
 | "Two records name two different review pages" | Pins records for one recipe point at two pages. | Answer which page is the real one; the skill does nothing until then. |
 | "The brand kit needs Canva Pro" | `list-brand-kits` was missing or refused. | Upgrade the Canva account, or accept pins in the profile's palette. |

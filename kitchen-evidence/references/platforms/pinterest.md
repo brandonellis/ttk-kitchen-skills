@@ -56,7 +56,7 @@ the next results brief, so the repo is corrected.
 
 Plan 30 to 45 days ahead of the season: what parents will search a recipe
 for shows up on Pinterest that early. Source: `../../../kitchen-hooks/references/performance-and-trends.md`
-("Pinterest Trends", lines 63-65), the suite's standing guidance.
+("Pinterest Trends", lines 66-68), the suite's standing guidance.
 
 Checked against Pinterest's own guidance on 2026-11-29: no Pinterest source
 for the 30 to 45 day figure was found. Pinterest Business, "Holiday 2026

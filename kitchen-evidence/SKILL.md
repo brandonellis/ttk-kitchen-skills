@@ -50,8 +50,9 @@ Only when both attempts fail does the stop below apply.
 - The evidence home rules: `references/evidence-home.md`
 
 **If the floor, the voice profile, the platform profile or the vocabulary
-cannot be loaded, stop before writing any copy or brief and name the missing
-path (H1).** The install is incomplete or sibling paths do not resolve;
+cannot be loaded, stop before writing any copy or brief (H1) and say
+exactly: "Cannot load <path>; stopping before writing any copy."** with the
+missing path in place of `<path>`. The install is incomplete or sibling paths do not resolve;
 `/kitchen setup` checks both.
 
 ## Modes (from args)
@@ -68,7 +69,8 @@ path (H1).** The install is incomplete or sibling paths do not resolve;
 
 Every output file is named
 `<kind>-<platform>-<topic or "general">-<YYYY-MM-DD>-<HHMMSS>.<ext>` (time from
-`date +%F-%H%M%S`), with `<kind>` one of `scan`, `mined`, `patterns`,
+`date +%F-%H%M%S`; with no shell or code tool, take the date and time from
+the conversation), with `<kind>` one of `scan`, `mined`, `patterns`,
 `teardown`, `results`, `snapshot`. It is written to this skill's `data/`
 folder and then to the evidence home (see "Save and hand back").
 
@@ -173,7 +175,7 @@ into `data/` and say so in the handback.
 
 1. **Get a CSV.** A file path is used as given. Any other table (a connector
    pull, a pasted table, a scan table) is first saved as a CSV. A table of
-   raw analytics is saved to the scratchpad, never to `data/` (H10); a scan
+   raw analytics is saved to a working folder outside the skill, never to `data/` (H10); a scan
    table already lives in `data/`.
 2. **Run the script** from this skill's folder (found as in "Finding shared
    files"):
@@ -186,6 +188,13 @@ into `data/` and say so in the handback.
    Always pass `--platform`. On a non-zero exit, show the message. If it
    says no metric column was found, show the headers it lists and ask once
    which column to rank on, then re-run with `--metric "<column>"`.
+
+   **A Pinterest scan table** (`scan-pinterest-…-hooks.csv`) holds two hook
+   columns, so run the script on it twice: once with `--hook Title`, written
+   to `…-<stamp>-title.json`, and once with `--hook Overlay`, written to
+   `…-<stamp>-overlay.json`. One pattern report covers both, with title and
+   overlay patterns kept apart. `--hook` names the column, matched like any
+   other header; a name not in the file exits non-zero and lists the headers.
 3. **No Python on the host:** rank the table by hand with the same rule from
    `vocabulary.json`, write the same keys, and mark the file and the report
    `ranked without script`.
@@ -202,7 +211,8 @@ into `data/` and say so in the handback.
 
 Follow `references/teardown.md` exactly: the input kind decides which fields
 can be filled, and every field is graded or marked `unavailable` with the
-reason. Video files go through ffmpeg to the scratchpad when it is present.
+reason. Video files go through ffmpeg to a working folder outside the skill
+when it is present.
 Write `data/teardown-<platform>-<topic>-<stamp>.md` and append the distilled
 entry to `data/swipe.md`.
 
@@ -235,10 +245,11 @@ entry to `data/swipe.md`.
    "Caption voice" section and the account's own captions were pulled,
    derive the caption voice (emoji habits, typical length, hashtag
    conventions, call-to-action phrasing, how captions differ from the blog
-   register) and add it to `../kitchen-hooks/references/ttk-voice.md` as a
-   "Caption voice" section, as `kitchen-hooks` did before 0.3.0. Save a
-   dated copy as `data/caption-voice-<stamp>.md` so it reaches the evidence
-   home.
+   register). Write it as a "Caption voice" section in a dated file,
+   `data/caption-voice-<stamp>.md`, and upload it to the evidence home.
+   Never edit `../kitchen-hooks/references/ttk-voice.md` at run time: each
+   file has one owner (E1). In the handback, say the "Caption voice" section
+   is ready to add to `ttk-voice.md` in the repo, and give the file's path.
 6. **Write the brief**, `data/results-<platform>-general-<stamp>.md`: the one
    metric that matters and why, own numbers against the account's own
    median, two actions, what the data cannot tell (sample size, confounds,
@@ -292,7 +303,9 @@ spacing from the home page template, `../kitchen/references/home-page.html`
 1. **Save** every output in `data/`, then upload each new or changed file to
    the evidence home as a new file (create-only, plain-text type, no
    conversion), into the `kitchen-evidence` sub-folder. Not reachable: keep
-   the local copy and say "evidence saved locally only".
+   the local copy and say "evidence saved locally only". If `data/` cannot
+   be written, follow "When the skill's own `data/` folder cannot be
+   written" in `references/evidence-home.md`.
 2. **Rebuild the home page** (`/kitchen home`, in `../kitchen/SKILL.md`) so the
    run appears in Recent runs.
 3. **Hand back (H14)** in a few lines: the answer or headline; the source

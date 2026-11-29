@@ -61,7 +61,7 @@ applies unchanged, with a connected source on top:
 | 0 | Any connected Instagram analytics source on Ali's account (a connector or token the session has). The skills name no single vendor. | Measured |
 | 1 | Instagram Graph API with the token in `~/.config/ttk/ig-token`. | Measured |
 | 2 | Business Discovery for other accounts, with the same token. | Public (API) |
-| 3 | `/browse` reading of the public reels grid. | Public (scraped) |
+| 3 | A public read of the reels grid (see the tool ladder below). | Public (scraped) |
 | - | Insights screenshots or exports the user supplies: a first-class input at any point, often the fastest route to Measured. | Measured |
 
 ## Tool ladder

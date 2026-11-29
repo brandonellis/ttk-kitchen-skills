@@ -182,12 +182,46 @@ class Patterns(Base):
                 self.assertIn(pat["name"], [n for n, _ in hits])
 
     def test_reel_pattern_names_appear_in_floor(self):
-        """E4: one list of reel patterns across vocabulary.json and the floor."""
+        """E4: one list of reel patterns across vocabulary.json and the floor.
+
+        Only the floor's "Patterns that fit this account" section counts, so the
+        catch-mechanism bullets (one is also called Curiosity gap) cannot pass it.
+        """
         floor = FLOOR.read_text(encoding="utf-8")
-        named = {re.sub(r"\s+", "-", m.lower()) for m in re.findall("^- \\*\\*([^*]+)\\*\\* \u2014", floor, re.M)}
+        start = floor.index("\n## Patterns that fit this account\n")
+        end = floor.find("\n## ", start + 1)
+        section = floor[start:end if end != -1 else len(floor)]
+        named = {re.sub(r"\s+", "-", m.lower()) for m in re.findall("^- \\*\\*([^*]+)\\*\\* \u2014", section, re.M)}
         for pat in self.vocab["platforms"]["instagram-reel"]["patterns"]:
             with self.subTest(pattern=pat["name"]):
                 self.assertIn(pat["name"], named)
+
+
+class HookFlag(Base):
+    SCAN = ["Title", "Overlay", "Search position", "Pattern", "Link"]
+    ROWS = [["Banana Oat Muffins for Toddlers", "3 ingredients, no added sugar", "2", "direct-value", "https://example.com/a"],
+            ["Easy Toddler Lunch Ideas", "Lunches they feed themselves", "1", "use-case", "https://example.com/b"]]
+
+    def test_hook_flag_picks_named_column(self):
+        path = self.csv_file("scan-hooks.csv", self.SCAN, self.ROWS)
+        res = self.mine_file(path, "pinterest", hook_name="Overlay")
+        self.assertEqual(res["hook_column"], "Overlay")
+        self.assertEqual([r["hook"] for r in res["ranked"]],
+                         ["Lunches they feed themselves", "3 ingredients, no added sugar"])
+        res = self.mine_file(path, "pinterest", hook_name=" title ")
+        self.assertEqual(res["hook_column"], "Title")
+        out = self.dir / "o.json"
+        proc = run_cli(path, "--platform", "pinterest", "--hook", "OVERLAY", "--out", out)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertEqual(json.loads(out.read_text(encoding="utf-8"))["hook_column"], "Overlay")
+
+    def test_hook_flag_unknown_column_exits_non_zero(self):
+        path = self.csv_file("scan-hooks.csv", self.SCAN, self.ROWS)
+        proc = run_cli(path, "--platform", "pinterest", "--hook", "Caption")
+        self.assertEqual(proc.returncode, mine.EXIT_INPUT, proc.stdout + proc.stderr)
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertIn("--hook names a column that is not in the file", proc.stderr)
+        self.assertIn("Headers found: Title, Overlay, Search position, Pattern, Link", proc.stderr)
 
 
 class Output(Base):
