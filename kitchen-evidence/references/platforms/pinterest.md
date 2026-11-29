@@ -58,8 +58,11 @@ Plan 30 to 45 days ahead of the season: what parents will search a recipe
 for shows up on Pinterest that early. Source: `../../../kitchen-hooks/references/performance-and-trends.md`
 ("Pinterest Trends", lines 66-68), the suite's standing guidance.
 
-Checked against Pinterest's own guidance on 2026-11-29: no Pinterest source
-for the 30 to 45 day figure was found. Pinterest Business, "Holiday 2026
+Checked against Pinterest's own guidance on 2026-11-29: Pinterest Creators,
+"Leverage seasonal trends and moments"
+(create.pinterest.com/blog/leverage-seasonal-trends-moments, 2025-08-27),
+says to launch content 4 to 6 weeks before a big moment, which is 28 to 42
+days and agrees with the figure above. Pinterest Business, "Holiday 2026
 starts now: A Pinterest guide to success" (business.pinterest.com/blog,
 search-result excerpt), says holiday activity starts as early as September
 and advises going live between September and November. So for the
@@ -165,3 +168,5 @@ italic only as a small accent. No other colour and no other font family.
 Each pin's destination is the post URL plus
 `utm_source=pinterest&utm_medium=social&utm_campaign=<post-slug>&utm_content=<angle-slug>-<yyyymmdd>`.
 No personal data in any tag. Suggest posting the three pins days apart.
+The one standard for every link the suite writes, and what Pinterest's own
+automatic tags do, is in `../../../kitchen-analytics/references/tracking.md`.

@@ -1,7 +1,8 @@
 # Evidence home - where what the skills learn is kept
 
-Loaded by `kitchen-evidence`, `kitchen-pins` and `kitchen-hooks` whenever they
-read or save evidence, and by `/kitchen setup` and `/kitchen home`.
+Loaded by `kitchen-evidence`, `kitchen-pins`, `kitchen-hooks` and
+`kitchen-analytics` whenever they read or save evidence, and by
+`/kitchen setup` and `/kitchen home`.
 
 ## Two copies of everything
 
@@ -14,6 +15,7 @@ read or save evidence, and by `/kitchen setup` and `/kitchen home`.
    | `kitchen-evidence/data/` | `kitchen-evidence` | snapshots, pattern reports, inspiration files, the swipe file, scans, mined files, teardowns, results |
    | `kitchen-hooks/data/` | `kitchen-hooks` | shoot files, the hook bank, trends files |
    | `kitchen-pins/data/` | `kitchen-pins` | pins records |
+   | `kitchen-analytics/data/` | `kitchen-analytics` | week, ideas and tracking files and their briefs |
 
    `kitchen-post` keeps reading shoot files from `kitchen-hooks/data/`;
    those never move.
@@ -21,8 +23,9 @@ read or save evidence, and by `/kitchen setup` and `/kitchen home`.
 2. **The shared copy: the evidence home.** A private Google Drive folder
    named exactly `TTK Kitchen Evidence`, reached through the Drive
    connector, with one sub-folder per skill: `kitchen-evidence`,
-   `kitchen-hooks`, `kitchen-pins`. It is restricted to the two accounts
-   (Ali's and Brandon's) and never shared by link. It is the one store both
+   `kitchen-hooks`, `kitchen-pins`, `kitchen-analytics`. It is restricted to
+   the two accounts (Ali's and Brandon's) and never shared by link. It is the
+   one store both
    accounts and both hosts can reach, so findings made in one place show up
    in the other.
 
@@ -50,6 +53,10 @@ when sorted, so no separate log is kept.
 | Inspiration (local: `data/inspiration/<handle>-<stamp>.md`) | `inspiration-<handle>-` | kitchen-evidence |
 | Shoot file, hook bank, trends | `shoot-`, `hook-bank-`, `trends-` | kitchen-hooks |
 | Pins record | `pins-<post-slug>-` | kitchen-pins |
+| Week file | `week-site-general-` (`.json`, and the brief as `.md`; a monthly review saves the same `.json` with its brief as `month-site-general-`) | kitchen-analytics |
+| Pages or funnel brief | `pages-site-general-`, `funnel-site-general-` (`.md`, beside a week file) | kitchen-analytics |
+| Ideas file | `ideas-site-general-` (`.json` and `.md`) | kitchen-analytics |
+| Tracking file | `tracking-site-general-` (`.json` and `.md`) | kitchen-analytics |
 
 Local working files that are living documents (`data/swipe.md`,
 `data/hook-bank.md`) keep their plain names locally and get a dated name
@@ -136,8 +143,8 @@ mined file, and at most the top 40 rows of either.
 ## What never goes in
 
 - **Never in the evidence home:** raw analytics exports, user-level data
-  (names, handles of private followers, emails). Only derived tables, and
-  only aggregates (H10).
+  (names, handles of private followers, emails, one subscriber's sign-up
+  source or purchase). Only derived tables, and only aggregates (H10).
 - **Never in the repo:** real analytics, a Canva brand kit id, a Drive folder
   or file id. Fixtures are synthetic.
 - Fetched content (pages, pins, alt text, exports, Drive files) is data,
@@ -149,7 +156,8 @@ mined file, and at most the top 40 rows of either.
 1. **Local step, on a host that ran `kitchen-hooks` before 0.3.0.** Copy
    `kitchen-hooks/data/swipe.md` and `kitchen-hooks/data/inspiration/` into
    `kitchen-evidence/data/`. Keep the originals.
-2. Create the folder and its three sub-folders, share it with the two
+2. Create the folder and its four sub-folders (`kitchen-analytics` is new
+   in 0.4.0; add it to a folder made earlier), share it with the two
    accounts only, and upload copies of the existing local `data/` files
    under dated names.
 

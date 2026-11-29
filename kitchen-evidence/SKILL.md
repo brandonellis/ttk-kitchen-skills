@@ -218,9 +218,10 @@ entry to `data/swipe.md`.
 
 ## results - own numbers, read honestly
 
-1. **Find a source.** Offer up front that Insights or Analytics screenshots
-   and exports are a first-class input, often the fastest route to
-   Measured; ask once, never block on it. For Instagram, confirm on the
+1. **Find a source.** Read the connected platform first: the analytics and
+   social platforms are connected on Ali's account. Do not ask for
+   screenshots or exports; when the user offers one, it counts as a
+   source. For Instagram, confirm on the
    first run that the handle is Alison's account before analyzing anything.
    Walk the profile's source ladder for own numbers: for Pinterest, rungs 1
    to 3; for Instagram reels, every rung that reads the account's own reels,

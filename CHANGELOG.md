@@ -4,6 +4,73 @@ All notable changes to the TTK Kitchen Skills suite.
 
 ## [Unreleased]
 
+## [0.4.0] - not yet tagged
+
+The business numbers join the suite. One new skill, seven in all, and the
+kitchen home page becomes the one page for outputs and numbers.
+
+### Added
+- **`kitchen-analytics`** - `week` (the weekly review: site views split into
+  top pages and everything else, visits by channel with AI assistants as
+  their own row, pages marked spiking, cooling, slipping, rising or new,
+  each social platform's week against its own usual, list growth, where sign-ups come from and how many confirm, the path to a
+  product sale, what shipped that week, and at most three decisions),
+  `month` (against last year, revenue per 1,000 visits, the refresh list,
+  searches in reach), `pages`, `funnel`, `ideas` (a scored list of what to
+  make next) and `tracking` (what cannot be measured yet, with who makes
+  each fix). Read-only. Reachable as `/kitchen analytics`, or `/kitchen
+  week`, `month`, `funnel`, `ideas` and `tracking`.
+- **`analyze.py`** - turns small derived tables into the weekly snapshot and
+  the scored ideas list. Standard library only, with `test_analyze.py` and
+  synthetic fixtures. Reads against a median of the 8 weeks before, with a
+  noise band wide enough for small counts; gives every share its likely
+  range; says "too early to tell" and "too few to call" by rule. Every
+  threshold is in `rules.json`.
+- **Numbers views on the kitchen home page** - This week, Email list, Sales
+  and What to make next, beside the existing Kitchen home view, each with
+  its own address (`#week`, `#list`, `#sales`, `#ideas`). Filled from the
+  newest week, ideas and tracking files; charts are inline SVG with their
+  numbers in a table beneath.
+- **One link standard** for pins, email, Instagram and Facebook
+  (`kitchen-analytics/references/tracking.md`), so visits and sign-ups are
+  credited to the right place.
+- **Idea scoring** - search and Pinterest demand against one anchor term,
+  video appetite, own proof and business value, with the parts shown; a
+  publish-by date for seasonal ideas (last year's peak less 45 days); a
+  check for a twin already posted.
+- **Connected platforms as the source** - Google Analytics, Search Console,
+  Kit (growth, sign-up attribution, broadcasts, purchases), the social
+  platforms (Instagram, Pinterest, YouTube, TikTok) and the ideas table,
+  each fact dated 2026-11-29 with its source. Nothing is exported or
+  screenshotted; a platform that is not connected is listed as missing.
+  Ad revenue has no connection and is the one number asked for.
+
+### Changed
+- `/kitchen setup` checks seven skills, both scripts' self-tests, Kit's
+  growth numbers, each analytics and social platform and the ideas table,
+  and offers to add the
+  `kitchen-analytics` sub-folder to an evidence home made earlier.
+- `/kitchen home` copies the newest analytics files into the page's
+  `analytics` object; it recomputes nothing.
+- `kitchen-pins next` ranks up pages the weekly review marks spiking or
+  slipping. `kitchen-email` treats a spiking page as a strong pick, and
+  writes plain links because Kit tags email links itself. `kitchen-hooks
+  trends` reads a recent ideas file before fetching trends again.
+- The Pinterest profile's lead time now cites Pinterest's own guidance
+  (launch 4 to 6 weeks before a big moment).
+- `kitchen-evidence results` reads the connected platform first and no
+  longer offers screenshots or exports up front; one that is offered still
+  counts as a source.
+- The install prompt and README name seven folders.
+
+### Notes for the first live run
+- Which analytics and social platforms are connected on Ali's account,
+  and whether Kit's sign-up attribution comes back through its connector,
+  decide how much of the weekly review is filled on the first run.
+- Sales are counted in Kit. Google Analytics cannot follow a visitor onto
+  the Kit product page; the buy-button click becomes measurable once its
+  key event is made (`tracking.md`, section 3).
+
 ## [0.3.0] - not yet tagged
 
 Pinterest pins and a shared evidence loop. Two new skills, six in all.

@@ -381,7 +381,11 @@ record was saved; what was skipped and why. Then rebuild the home page
    records: local, plus the evidence home's records listed by prefix
    `pins-`, at most 200 (the pins-records exception in `evidence-home.md`).
 4. **Rank up** posts that own numbers show earning Pinterest sessions, when
-   a source on the profile's ladder is connected.
+   a source on the profile's ladder is connected. When `kitchen-analytics`
+   has saved a week file (`../kitchen-analytics/data/week-site-general-*.json`,
+   the newest; pulled as `evidence-home.md` describes), also rank up the
+   pages it marks `spiking` (interest is high now) and `slipping` (a fresh
+   pin sends it visits), and say which in the reason.
 5. **Return about five**, each with a one-line reason and its grade
    (Measured when own numbers backed it, Public for search and Trends signal,
    Inferred for season alone). Make no pins and write no record.

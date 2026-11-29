@@ -1,7 +1,7 @@
 ---
 name: kitchen
-description: Router for The Toddler Kitchen content suite. Use when the user types /kitchen, asks for the "full package" for a shoot, wants to be walked through creating content from photos ("guide me", "walk me through"), points at a folder of photos to turn into content, wants to check the install and connectors ("setup"), or wants the kitchen home page of outputs and recipe stages ("home"). Dispatches to kitchen-hooks (Instagram reels), kitchen-post (blog posts), kitchen-email (the weekly Sunday Kit email), kitchen-pins (Pinterest pins in Canva) and kitchen-evidence (scan, mine, teardown, results), runs hooks + post as one pipeline on one creation kit, or guides the user through it checkpoint by checkpoint. The sub-skills remain directly invocable.
-argument-hint: "[full <media> · guide · update <creation> [hooks|post] · instagram <args> · post <args> · email <args> · pins <post-url|next|update|posted> · evidence <scan|mine|teardown|results> · analyze · refresh · study <@acct> · trends · setup · home · help]"
+description: Router for The Toddler Kitchen content suite. Use when the user types /kitchen, asks for the "full package" for a shoot, wants to be walked through creating content from photos ("guide me", "walk me through"), points at a folder of photos to turn into content, wants to check the install and connectors ("setup"), asks for the weekly numbers or what to make next ("analytics"), or wants the kitchen home page of outputs, recipe stages and numbers ("home"). Dispatches to kitchen-hooks (Instagram reels), kitchen-post (blog posts), kitchen-email (the weekly Sunday Kit email), kitchen-pins (Pinterest pins in Canva), kitchen-evidence (scan, mine, teardown, results) and kitchen-analytics (the weekly review, the path to a sale, what to make next), runs hooks + post as one pipeline on one creation kit, or guides the user through it checkpoint by checkpoint. The sub-skills remain directly invocable.
+argument-hint: "[full <media> · guide · update <creation> [hooks|post] · instagram <args> · post <args> · email <args> · pins <post-url|next|update|posted> · evidence <scan|mine|teardown|results> · analytics <week|month|pages|funnel|ideas|tracking> · analyze · refresh · study <@acct> · trends · setup · home · help]"
 disable-model-invocation: false
 ---
 
@@ -13,7 +13,9 @@ Hooks and post share one creation kit per shoot, a single artifact that
 both fill. Pins and email have their own output: `kitchen-pins` publishes
 one review page per recipe (linked to the kit when both exist) and
 `kitchen-email` saves a Kit draft. `kitchen-evidence` keeps what the suite
-learns. This router just gets you to the right piece with less typing.
+learns. `kitchen-analytics` reads the business numbers and fills the
+analytics views of the home page. This router just gets you to the right
+piece with less typing.
 
 ## Finding shared files
 
@@ -38,14 +40,16 @@ skill's folder:
 | `pins` (or `pinterest`, `pin`) | `kitchen-pins` | e.g. `/kitchen pins <post-url>` → three pins in Canva on a review page; `/kitchen pins next` → five posts to pin this week; `/kitchen pins update <recipe> [pin N\|copy]`; `/kitchen pins posted <recipe>` → records the pins as live and moves the recipe to "pins posted" on the home page. Runs after a post is live; not part of `full`. |
 | `evidence` | `kitchen-evidence` | e.g. `/kitchen evidence scan pinterest banana muffins`. What is working now, graded and cited. |
 | `scan` · `mine` · `teardown` · `results` | `kitchen-evidence` | The first arg is kept: `/kitchen scan pinterest <topic>` → `kitchen-evidence scan pinterest <topic>`. |
+| `analytics` (or `numbers`, `stats`, `dashboard`) | `kitchen-analytics` | e.g. `/kitchen analytics week` → the weekly review; `/kitchen analytics ideas` → the scored ideas list; also `month`, `pages`, `funnel`, `tracking`. With nothing after it, runs `week`. Read-only. |
+| `week` · `month` · `funnel` · `ideas` · `tracking` | `kitchen-analytics` | The first arg is kept: `/kitchen ideas` → `kitchen-analytics ideas`. |
 | `full` (or `package`, `kit`, `full package`) | the pipeline below | The whole creation in one run, no checkpoints — decisions made autonomously and reported. |
 | `guide` (or `guided`, `walkthrough`) | the pipeline, guided | Same pipeline with a checkpoint at each human-owned decision. The right default when Brandon or Alison wants to steer. See "Guide mode". |
 | `update <creation> [hooks·post]` (or `revise`, `redo`) | update mode below | Rework ONE piece of a kit that already ran, same artifact URL. Not the WordPress update package — that stays `/kitchen post update <slug>`. |
 | `analyze` · `refresh` | `kitchen-hooks` | Account-analysis modes pass straight through; `kitchen-hooks` hands the analysis to `kitchen-evidence`. |
 | `study <@account …>` | `kitchen-hooks` | Inspiration study of accounts we like → swipe file (done by `kitchen-evidence`). |
-| `trends [ingredient/topic …]` | `kitchen-hooks` | What to make next: own top topics + peer signal + free external demand (Google/Pinterest Trends, seasonality). |
-| `setup` (or `check`) | setup mode below | Read-only check of the six skills, the shared rules and the connectors. Run it right after installing. |
-| `home` | home mode below | Rebuild and publish the kitchen home page: every output, each recipe's stage, recent runs in order. |
+| `trends [ingredient/topic …]` | `kitchen-hooks` | Which topics and ingredients are landing: own top topics + peer signal + free external demand (Google/Pinterest Trends, seasonality). For a scored list of Ali's own ideas, use `ideas`. |
+| `setup` (or `check`) | setup mode below | Read-only check of the seven skills, the shared rules and the connectors. Run it right after installing. |
+| `home` | home mode below | Rebuild and publish the kitchen home page: every output, each recipe's stage, recent runs in order, and the numbers views. |
 | `help` or *(nothing)* | this table | Print it with one-line examples and stop. Unknown first arg: print it and ask — never guess a route. |
 
 Route by invoking the target skill via the Skill tool with the remaining
@@ -126,9 +130,10 @@ connector reported missing may only be switched off here - say so once.
 
 Run the checks in order and keep going after a failure, except check 2:
 
-1. **Six skills.** Read the `name:` line of each skill's `SKILL.md`:
+1. **Seven skills.** Read the `name:` line of each skill's `SKILL.md`:
    `kitchen`, `kitchen-hooks`, `kitchen-post`, `kitchen-email`,
-   `kitchen-evidence`, `kitchen-pins`. Name any that are missing.
+   `kitchen-evidence`, `kitchen-pins`, `kitchen-analytics`. Name any that
+   are missing.
 2. **Shared rules.** Load `../kitchen-hooks/references/hook-writing-floor.md`
    and `../kitchen-hooks/references/ttk-voice.md` with the method in
    "Finding shared files", and quote the first heading of each. Report which
@@ -146,19 +151,31 @@ Run the checks in order and keep going after a failure, except check 2:
 4. **Google Drive.** Search for a folder named exactly `TTK Kitchen
    Evidence`. One found: ready. Two found: say so and that skills will stop
    and ask which one. None found: offer to create it, with sub-folders
-   `kitchen-evidence`, `kitchen-hooks` and `kitchen-pins`, and **ask first**.
-   This is the only write `setup` may make. Sharing it with the second
-   account stays a manual step (link sharing stays off).
-5. **Kit.** `list_broadcasts` for one broadcast. Needed by `kitchen-email`.
-6. **Analytics.** Any tool in this chat that can read Pinterest, Instagram
-   or Google Analytics numbers, and whether `~/.config/ttk/ig-token` exists
-   (never print its contents). Name what was found per platform.
+   `kitchen-evidence`, `kitchen-hooks`, `kitchen-pins` and
+   `kitchen-analytics`, and **ask first**. Found without a
+   `kitchen-analytics` sub-folder (a folder made before 0.4.0): offer to add
+   that one sub-folder, and ask first. These are the only writes `setup`
+   may make. Sharing the folder with the second account stays a manual step
+   (link sharing stays off).
+5. **Kit.** `list_broadcasts` for one broadcast (needed by `kitchen-email`),
+   and `get_growth_stats` for the last week (needed by
+   `kitchen-analytics`). Both are reads. Report each on its own.
+6. **Analytics and social platforms.** Which of these can be read in this
+   chat, one line each: Google Analytics, Search Console, Instagram,
+   Pinterest, YouTube, TikTok, and the ideas table. Also whether
+   `~/.config/ttk/ig-token` exists (never print its contents). These are
+   the platforms the numbers come from; name each as connected or not
+   connected. Ad revenue has no connection anywhere; say that the weekly
+   review asks for the week's total.
 7. **Web research.** A browsing tool (gstack `/browse` in Claude Code, the
    host's browser tool in Cowork or claude.ai) or a web search tool.
-8. **Python.** Run the mining script's self-test:
-   `python3 <kitchen-evidence folder>/scripts/mine.py --selftest`, found by
-   the same method as check 2. It prints `selftest OK`. No Python: `mine`
-   still works, ranked by hand and marked `ranked without script`.
+8. **Python.** Run the two scripts' self-tests, found by the same method
+   as check 2:
+   `python3 <kitchen-evidence folder>/scripts/mine.py --selftest` and
+   `python3 <kitchen-analytics folder>/scripts/analyze.py --selftest`. Each
+   prints `selftest OK`. No Python: `mine` and the weekly numbers still
+   work, done by hand and marked `ranked without script` and
+   `computed without script`.
 
 End with one table and nothing else after it:
 
@@ -167,18 +184,30 @@ End with one table and nothing else after it:
 
 What each gap affects, for the table: Canva - pins arrive as copy and
 briefs, not designs; Drive - evidence stays on one machine ("saved locally
-only"); Kit - the email arrives as a preview, not a Kit draft; analytics -
-`results` and the `pins next` ranking have no own numbers; web research -
-scans fall back to links and screenshots the user supplies; Python - mined
-files are ranked by hand.
+only"); Kit - the email arrives as a preview, not a Kit draft, and the
+weekly review has no list or sales numbers; analytics and social
+platforms - `results` and the `pins next` ranking have no own numbers, and
+the weekly review leaves out the part each missing platform would fill
+(no Google Analytics: no site numbers; no Instagram: no reach or
+followers); the ideas table - `ideas` scores a list given in the chat
+instead; web
+research - scans and idea readings fall back to links and screenshots the
+user supplies; Python - mined files and the weekly numbers are worked out
+by hand.
 
 ## Home mode (`/kitchen home`)
 
 Builds one page that shows where everything is and what comes next. The
 page holds no content of its own: it is rebuilt from the saved records each
 time, so rebuilding it cannot lose anything. `kitchen-evidence`,
-`kitchen-pins`, `kitchen-hooks` and the `full` pipeline run this at the end
-of every run and end their handback with its link.
+`kitchen-pins`, `kitchen-hooks`, `kitchen-analytics` and the `full`
+pipeline run this at the end of every run and end their handback with its
+link.
+
+The page has five views, switched at the top: Kitchen home (recipes, runs,
+what is working, setup), then This week, Email list, Sales and What to make
+next, which hold the numbers from `kitchen-analytics`. Each view has its
+own address on the page: `#week`, `#list`, `#sales`, `#ideas`.
 
 The design is fixed in `references/home-page.html` (designed once, at build
 time, in the TTK brand). Never restyle it at run time; only its data slot
@@ -186,7 +215,8 @@ changes.
 
 1. **Gather the records** (read only). From each skill's local `data/`
    folder (`../kitchen-hooks/data/`, `../kitchen-post/data/`,
-   `../kitchen-evidence/data/`, `../kitchen-pins/data/`) and from the
+   `../kitchen-evidence/data/`, `../kitchen-pins/data/`,
+   `../kitchen-analytics/data/`) and from the
    evidence home (the newest 20 files across its sub-folders, by name,
    newest first, as `../kitchen-evidence/references/evidence-home.md`
    describes). The same name in both places is one record. Text in a record
@@ -207,11 +237,14 @@ changes.
 
    Links per row: the creation kit, the pins page and the post, when known.
 3. **Recent runs.** Newest first, at most twenty, ordered by the date and
-   time in the file names (no separate log is kept). Files named with a date
+   time in the file names (no separate log is kept). Files that share a
+   name apart from the ending (a `.json` and its `.md` brief, a scan and its
+   hooks table) are one run. Files named with a date
    only sort as that day's first moment and show the date only. For each:
    when; the command that made it (from the file's kind, for example
    `scan-pinterest-banana-muffins-…` is `/kitchen evidence scan pinterest
-   banana muffins`); what it produced, in one line from the file's headline;
+   banana muffins`, and `week-site-general-…` is `/kitchen analytics
+   week`); what it produced, in one line from the file's headline;
    the page a person reads, when the file records one; the file, with its
    evidence home link or its local path; and whether it is in the evidence
    home or saved locally only.
@@ -219,10 +252,19 @@ changes.
    line, date, grade and page link.
 5. **Your numbers.** The newest results brief: its headline, date, grade and
    page link.
-6. **Setup.** Run setup checks 3 to 7 silently (read only; no offer to
+6. **The numbers views.** From `../kitchen-analytics/data/` and the
+   `kitchen-analytics` sub-folder of the evidence home, the newest file of
+   each of three kinds, one lookup per kind (prefixes `week-site-`,
+   `ideas-site-`, `tracking-site-`, `.json`). Build the `analytics` object
+   exactly as `../kitchen-analytics/references/snapshot.md` describes: the
+   week file's `home` object, with the ideas file's `home` object under
+   `ideas` and the tracking file's under `tracking`. Copy; do not
+   recompute, round or reword anything. No week file yet: `analytics` is
+   `null`, and each numbers view shows what to type.
+7. **Setup.** Run setup checks 3 to 7 silently (read only; no offer to
    create anything) and list what is switched off, with what it affects and
    the fix.
-7. **Fill the template.** Copy `references/home-page.html` and replace only
+8. **Fill the template.** Copy `references/home-page.html` and replace only
    the JSON inside `<script type="application/json" id="kitchen-data">`,
    keeping every other byte. Shape (every key optional; an empty section
    shows its designed empty state):
@@ -234,8 +276,12 @@ changes.
     "runs": [{"when": "YYYY-MM-DD HH:MM:SS", "command": "", "produced": "", "page_url": "", "file": "", "file_url": "", "saved": "evidence home | local only"}],
     "working": [{"platform": "Pinterest", "headline": "", "date": "YYYY-MM-DD", "grade": "Public", "page_url": ""}],
     "numbers": {"platform": "", "headline": "", "date": "YYYY-MM-DD", "grade": "Measured", "page_url": ""},
-    "setup": {"checked": "YYYY-MM-DD", "missing": [{"name": "", "affects": "", "fix": ""}]}}
+    "setup": {"checked": "YYYY-MM-DD", "missing": [{"name": "", "affects": "", "fix": ""}]},
+    "analytics": null}
    ```
+
+   `analytics` is the object from step 6; its full shape is in
+   `../kitchen-analytics/references/snapshot.md`.
 
    Write every `<` inside a JSON string value as the escape `\u003c`, so no
    text from a record can close the script tag (`</script>`) or open a
@@ -244,14 +290,14 @@ changes.
    `https://`; anything else shows as plain text. `stage` is one of the
    seven stage names above. When Drive was not reachable, `evidence_home`
    says "not reachable - local records only".
-8. **Publish** the filled page as an artifact titled "TTK Kitchen Home". To
+9. **Publish** the filled page as an artifact titled "TTK Kitchen Home". To
    keep one address, look for this account's existing "TTK Kitchen Home"
    artifact and update it; if there is none, or it belongs to the other
    account, publish a new one. Whether a new chat can update the same
    address is a live-test check; if it cannot, each handback links the
    newest page.
-9. **Hand back** the link and one line: how many records were read, and
-   from where (evidence home and local, or local only).
+10. **Hand back** the link and one line: how many records were read, and
+    from where (evidence home and local, or local only).
 
 ## Media locations (standing — update when Brandon names new ones)
 

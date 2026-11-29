@@ -182,7 +182,11 @@ data dump.
    inspiration files in `../kitchen-evidence/data/inspiration/`).
 3. **External demand (free, no token)**: Google Trends and Pinterest Trends
    for seasonality and rising queries; fetch via `/browse` or WebSearch.
-   Layer the seasonality calendar (back-to-school, summer, fall).
+   Layer the seasonality calendar (back-to-school, summer, fall). When
+   `kitchen-analytics` has saved an ideas file in the last 30 days
+   (`../kitchen-analytics/data/ideas-site-general-*.json`), read its
+   readings and publish-by dates first and only fetch what it lacks. For a
+   scored list of Ali's own ideas, the route is `/kitchen analytics ideas`.
 4. **Decide**: an ingredient/topic earns a slot when rungs agree — own top
    quartile AND peer traction AND rising/seasonal demand. One rung is a
    hypothesis; three aligned is a plan. Pair each pick with a proven hook

@@ -83,7 +83,11 @@ Get candidates from the live site, in this order:
    rely on it.
 
 Choose 1-3 using the seasonal calendar's rules: in season, useful for
-parents, a mix of meal types, not sent in the last 8 weeks. **Open every
+parents, a mix of meal types, not sent in the last 8 weeks. When
+`kitchen-analytics` has saved a week file
+(`../kitchen-analytics/data/week-site-general-*.json`, the newest), a page
+it marks `spiking` is a strong pick, as long as it still fits the season
+rules; say so in the handback. **Open every
 chosen post** before writing about it. That confirms the link works and
 gives you the blurb facts (time, freezer notes, age tips, iron) and the
 featured image (`og:image`). A recipe you haven't opened doesn't go in the
@@ -122,7 +126,9 @@ once, then stop:
   and no em dashes (`grep -c '—'` returns 0), at most one emoji and only at
   the start of the subject or a heading.
 - **Links**: every recipe URL was opened this run, and the P.S. links to the
-  live 3x5 sales page.
+  live 3x5 sales page. Links are plain, with no tracking tags added by
+  hand: Kit tags every email link itself when its setting is on
+  (`../kitchen-analytics/references/tracking.md`, "The link standard").
 - **Season**: each recipe has a one-line reason it fits this send date, and
   nothing is on the calendar's "hold back" list for this month.
 - **Sale**: no discount, code or deadline unless Ali supplied it.

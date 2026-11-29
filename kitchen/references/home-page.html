@@ -2,12 +2,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="claude:viewport-fit-sides" content="cover">
 <!--
-  The Toddler Kitchen - kitchen home page template (kitchen-skills 0.3.0).
+  The Toddler Kitchen - kitchen home page template (kitchen-skills 0.4.0).
 
   Filled by `/kitchen home` (see ../SKILL.md, "Home mode"). The page holds no
   content of its own: replace ONLY the JSON inside
   <script type="application/json" id="kitchen-data"> with the records read
   at run time, keep everything else byte for byte, and publish.
+
+  The optional "analytics" key fills the four analytics views (#week, #list,
+  #sales, #ideas). It is filled from `kitchen-analytics` snapshots, and its
+  shape is documented in ../../kitchen-analytics/references/snapshot.md.
 
   Rules for the JSON:
   - Shape: see the example in ../SKILL.md. Every key is optional; a missing
@@ -31,9 +35,10 @@
   below so the four pages read as one family.
 -->
 <style>
-/* Layout: a pale-teal header band with logo, fruit row and title; then
-   sections divided by rules, not cards. Mobile first; 640 px and 1024 px
-   breakpoints; page capped at 1200 px. */
+/* Layout: a pale-teal header band with logo, fruit row, title and the view
+   switcher; then one view at a time, each made of sections divided by
+   rules, not cards. Mobile first; 640 px and 1024 px breakpoints; page
+   capped at 1200 px. */
 :root {
   /* brand primitives */
   --ttk-teal: #72A6AF;
@@ -69,6 +74,30 @@
   --seg-next: var(--ttk-white);
   --seg-next-border: var(--ttk-teal);
   --selection: var(--ttk-pink-light);
+
+  /* semantic tokens for the analytics views (light) */
+  --tab-bg: var(--ttk-white);
+  --tab-fg: var(--ttk-ink);
+  --tab-on-bg: var(--ttk-teal-light);
+  --tab-on-ring: var(--ttk-ink);
+  --do-bg: var(--ttk-pink-light);
+  --do-border: var(--ttk-pink);
+  --read-up-bg: var(--ttk-teal-light);
+  --read-up-border: var(--ttk-teal);
+  --read-down-bg: var(--ttk-pink-light);
+  --read-down-border: var(--ttk-pink);
+  --read-fg: var(--ttk-ink);
+  --mark-a: var(--ttk-teal);
+  --mark-b: var(--ttk-pink);
+  --mark-line: var(--ttk-heading);
+  --mark-dot: var(--ttk-ink);
+  --range-bg: var(--ttk-teal-light);
+  --grid: var(--ttk-teal-light);
+  --axis: var(--ttk-heading);
+  --ref-line: var(--ttk-ink);
+  --stage-bg: var(--ttk-teal-light);
+  --stage-border: var(--ttk-heading);
+  --untracked: var(--ttk-heading);
 
   /* type */
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -108,6 +137,20 @@
     --seg-next: var(--ttk-ink);
     --seg-next-border: var(--ttk-teal-light);
     --selection: var(--ttk-heading);
+    --tab-bg: var(--ttk-ink);
+    --tab-fg: var(--ttk-white);
+    --tab-on-bg: var(--ttk-heading);
+    --tab-on-ring: var(--ttk-white);
+    --do-bg: var(--ttk-heading);
+    --mark-line: var(--ttk-ink);
+    --mark-dot: var(--ttk-white);
+    --range-bg: var(--ttk-teal);
+    --grid: var(--ttk-heading);
+    --axis: var(--ttk-teal-light);
+    --ref-line: var(--ttk-white);
+    --stage-bg: var(--ttk-heading);
+    --stage-border: var(--ttk-teal-light);
+    --untracked: var(--ttk-teal-light);
     color-scheme: dark;
   }
 }
@@ -127,6 +170,20 @@
   --seg-next: var(--ttk-ink);
   --seg-next-border: var(--ttk-teal-light);
   --selection: var(--ttk-heading);
+  --tab-bg: var(--ttk-ink);
+  --tab-fg: var(--ttk-white);
+  --tab-on-bg: var(--ttk-heading);
+  --tab-on-ring: var(--ttk-white);
+  --do-bg: var(--ttk-heading);
+  --mark-line: var(--ttk-ink);
+  --mark-dot: var(--ttk-white);
+  --range-bg: var(--ttk-teal);
+  --grid: var(--ttk-heading);
+  --axis: var(--ttk-teal-light);
+  --ref-line: var(--ttk-white);
+  --stage-bg: var(--ttk-heading);
+  --stage-border: var(--ttk-teal-light);
+  --untracked: var(--ttk-teal-light);
   color-scheme: dark;
 }
 
@@ -277,11 +334,231 @@ h2 { font-size: var(--step-2); font-weight: 700; }
 footer .wrap { padding-block: var(--gap-l); border-top: 1px solid var(--rule); max-width: 1200px; }
 footer p { max-width: 70ch; }
 
+/* ---------- view switcher ---------- */
+[hidden] { display: none !important; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.views {
+  display: flex; flex-wrap: wrap; gap: 4px;
+  margin-top: var(--gap-m); padding: 4px;
+  background: var(--tab-bg);
+  border: 1px solid var(--chip-border); border-radius: 14px;
+}
+.views a {
+  flex: 1 1 auto;
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; padding: 0 0.85rem;
+  border: 2px solid transparent; border-radius: 10px;
+  color: var(--tab-fg); font-weight: 600; text-decoration: none; white-space: nowrap;
+}
+.views a:hover { background: var(--nav-hover); }
+.views a[aria-current="page"] { background: var(--tab-on-bg); border-color: var(--tab-on-ring); }
+.views a:focus-visible { border-radius: 10px; }
+.go {
+  display: inline-flex; align-items: center;
+  min-height: 44px; padding: 0 1rem;
+  border: 2px solid var(--tab-on-ring); border-radius: 999px;
+  background: var(--bg); color: var(--fg);
+  font-weight: 600; text-decoration: none;
+}
+.go:hover { background: var(--nav-hover); }
+.go:focus-visible { border-radius: 999px; }
+
+/* ---------- analytics views: shared parts ---------- */
+/* text in these views comes from saved files: let a very long word wrap, never widen the page */
+.an, .wk { overflow-wrap: anywhere; }
+.an .grade, .wk .grade { white-space: normal; }
+.view-head { display: grid; gap: var(--gap-s); min-width: 0; }
+.view-title { font-size: 1.75rem; }
+.lede { font-size: 1.25rem; line-height: 1.4; max-width: 46ch; text-wrap: pretty; overflow-wrap: anywhere; }
+.sec-head h3 { font-size: var(--step-2); font-weight: 700; }
+.row-title { margin: 0; font-size: var(--step-1); font-weight: 700; line-height: 1.3; color: var(--fg); overflow-wrap: anywhere; }
+.row-title.minor { margin-top: var(--gap-m); color: var(--heading); }
+.cell { display: grid; gap: 0.25rem; align-content: start; min-width: 0; }
+.cell > .read, .cell > .grade { justify-self: start; }
+.fig { font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.note { max-width: 70ch; overflow-wrap: anywhere; }
+.rows > li:not(.empty) {
+  display: grid; gap: var(--gap-s);
+  padding-block: var(--gap-m);
+  border-bottom: 1px solid var(--rule);
+  min-width: 0;
+}
+.row-path { overflow-wrap: anywhere; }
+
+/* a read, a state or a source as a word; the fill and the mark only back it up */
+.read {
+  display: inline-flex; align-items: center; gap: 0.4em;
+  min-height: 28px; padding: 0.1rem 0.6rem; border-radius: 14px;
+  border: 1px solid var(--grade-border); color: var(--grade-fg);
+  max-width: 100%; overflow-wrap: anywhere;
+}
+.read.up, .read.on { background: var(--read-up-bg); border-color: var(--read-up-border); color: var(--read-fg); }
+.read.down { background: var(--read-down-bg); border-color: var(--read-down-border); color: var(--read-fg); }
+.read.open { border-style: dashed; }
+.read.new { border-width: 2px; font-weight: 600; }
+.mk { width: 0.7em; height: 0.7em; flex: none; fill: currentColor; }
+
+/* do this week: the one tinted panel on the page */
+.do {
+  padding: var(--gap-m);
+  background: var(--do-bg);
+  border: 1px solid var(--do-border); border-radius: var(--radius);
+}
+.do h3 { font-size: var(--step-2); font-weight: 700; }
+.do-list { display: grid; counter-reset: todo; }
+.do-list > li {
+  counter-increment: todo;
+  display: grid; grid-template-columns: 1.75rem minmax(0, 1fr);
+  gap: 0.35rem var(--gap-s); align-content: start;
+  padding-block: var(--gap-m);
+  border-top: 1px solid var(--do-border);
+}
+.do-list > li:last-child { padding-bottom: 0; }
+.do-list > li::before {
+  content: counter(todo);
+  font-size: var(--step-2); font-weight: 700; line-height: 1.2;
+  color: var(--heading); font-variant-numeric: tabular-nums;
+}
+.do-list > li > * { grid-column: 2; }
+.do-list .grade { justify-self: start; }
+.do-what { font-size: var(--step-1); font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.do-why { max-width: 60ch; overflow-wrap: anywhere; }
+
+/* tiles: one number each, divided by rules */
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--gap-m); }
+.tile {
+  display: grid; gap: 0.3rem; align-content: start;
+  padding-block: var(--gap-m);
+  border-bottom: 1px solid var(--rule);
+  min-width: 0;
+}
+.tile > .read, .tile > .grade { justify-self: start; }
+.tile-label { font-weight: 600; color: var(--heading); overflow-wrap: anywhere; }
+.tile-value { font-size: 2rem; font-weight: 700; line-height: 1.1; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.tile-value .unit { font-size: var(--step-1); font-weight: 600; letter-spacing: 0; }
+.tile-value .of { font-size: var(--step-0); font-weight: 400; letter-spacing: 0; }
+.tile-vs { font-variant-numeric: tabular-nums; }
+.tile-note { overflow-wrap: anywhere; }
+
+/* charts: inline SVG drawn at the width it is shown, so its text stays 16 px */
+.chart { display: grid; gap: var(--gap-s); min-width: 0; }
+.chart-host { min-width: 0; }
+.chart-host svg { display: block; max-width: 100%; height: auto; overflow: visible; }
+.chart-host text { font-family: var(--font-sans); font-size: 16px; fill: var(--axis); font-variant-numeric: tabular-nums; }
+.chart-host .val { fill: var(--fg); font-weight: 600; paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
+.grid-line { stroke: var(--grid); stroke-width: 1; }
+.base-line { stroke: var(--axis); stroke-width: 1; }
+.m-a { fill: var(--mark-a); stroke: var(--mark-line); stroke-width: 1; }
+.m-b { fill: var(--mark-b); stroke: var(--mark-line); stroke-width: 1; }
+.col.on .m-a, .col.on .m-b { stroke: var(--fg); stroke-width: 2; }
+.hit { fill: transparent; stroke: none; }
+.ref-case { stroke: var(--bg); stroke-width: 5; fill: none; }
+.ref { stroke: var(--ref-line); stroke-width: 2; stroke-dasharray: 6 4; fill: none; }
+.legend { display: flex; flex-wrap: wrap; gap: 0.25rem var(--gap-m); }
+.legend li { display: inline-flex; align-items: center; gap: 0.5em; }
+.key { width: 18px; height: 14px; flex: none; overflow: visible; }
+.readout { max-width: 70ch; min-height: 3em; font-variant-numeric: tabular-nums; }
+.as-table > summary {
+  display: inline-flex; align-items: center; gap: 0.6em;
+  min-height: 44px; cursor: pointer; list-style: none;
+  text-decoration: underline; text-underline-offset: 0.18em; text-decoration-thickness: 1px;
+}
+.as-table > summary::-webkit-details-marker { display: none; }
+.as-table > summary::before {
+  content: ""; flex: none; width: 0.5em; height: 0.5em; margin-left: 0.15em;
+  border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg); transition: transform 0.15s ease-out;
+}
+.as-table[open] > summary::before { transform: rotate(45deg); }
+.table-wrap { max-width: 100%; overflow-x: auto; }
+.data { border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.data th, .data td { padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--rule); text-align: right; vertical-align: top; font-weight: 400; overflow-wrap: normal; }
+.data td { white-space: nowrap; }
+.data th:first-child { padding-left: 0; text-align: left; }
+.data thead th { font-weight: 600; color: var(--heading); border-bottom: 2px solid var(--ttk-teal); }
+
+/* where visits came from: a bar for this week, a mark for the usual level */
+.meter-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.1rem var(--gap-m); }
+.meter-name { font-weight: 700; overflow-wrap: anywhere; }
+.meter-fig { font-variant-numeric: tabular-nums; }
+.bar-wrap { padding-right: 2px; min-width: 0; }
+.bar { display: block; width: 100%; height: 20px; overflow: visible; }
+.usual-case { stroke: var(--bg); stroke-width: 6; }
+.usual-mark { stroke: var(--ref-line); stroke-width: 2; }
+
+/* sign-ups that confirm: a point on its likely range, all on one 0 to 100 line */
+.range-wrap { padding-inline: 7px; min-width: 0; }
+.range { display: block; width: 100%; height: 24px; overflow: visible; }
+.range-track { stroke: var(--axis); stroke-width: 1; }
+.range-band { fill: var(--range-bg); stroke: var(--mark-line); stroke-width: 1; }
+.range-dot { fill: var(--mark-dot); stroke: var(--bg); stroke-width: 2; }
+.range-axis { display: flex; justify-content: space-between; padding-inline: 7px; color: var(--axis); font-variant-numeric: tabular-nums; }
+.rates > li.axis { padding-block: 0.25rem 0; border-bottom: 0; }
+.sources { display: grid; gap: var(--gap-s); }
+.sources li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.6rem; min-width: 0; }
+.sources .note { flex-basis: 100%; }
+
+/* social platforms: a few numbers each; a platform that is not connected has words, never zeros */
+.metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap-m); }
+.metric-value { font-size: var(--step-2); font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; }
+.not-yet { font-size: var(--step-1); font-weight: 700; }
+
+/* the path to a sale: one box a step; a step nobody counts yet is dashed */
+.sale-path { display: grid; gap: var(--gap-l); max-width: 30rem; }
+.sale-step {
+  position: relative;
+  display: grid; gap: 0.25rem; align-content: start;
+  padding: var(--gap-m);
+  background: var(--stage-bg); color: var(--fg);
+  border: 1px solid var(--stage-border); border-radius: var(--radius);
+  min-width: 0;
+}
+.sale-step.untracked { background: transparent; border: 2px dashed var(--untracked); }
+.sale-step + .sale-step::before {
+  content: ""; position: absolute; left: 50%; top: calc(var(--gap-l) / -2 - 7px);
+  width: 9px; height: 9px;
+  border-right: 2px solid var(--axis); border-bottom: 2px solid var(--axis);
+  transform: translateX(-50%) rotate(45deg);
+}
+.sale-step > .read { justify-self: start; }
+.sale-step-name { font-weight: 600; overflow-wrap: anywhere; }
+
+/* what to make next */
+.idea-rank {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 1.75em; height: 1.75em; margin-right: 0.5em; padding: 0 0.3em;
+  border: 1px solid var(--grade-border); border-radius: 999px;
+  font-size: var(--step-0); font-variant-numeric: tabular-nums; vertical-align: 0.1em;
+}
+.idea-why { max-width: 65ch; overflow-wrap: anywhere; }
+.score-bar { display: block; width: 100%; height: 16px; overflow: visible; }
+.score-track { fill: none; stroke: var(--axis); stroke-width: 1; }
+.score-fill { fill: var(--mark-a); stroke: var(--mark-line); stroke-width: 1; }
+.score-cut { stroke: var(--mark-line); stroke-width: 2; }
+.parts, .signals { display: flex; flex-wrap: wrap; gap: 0.1rem var(--gap-m); }
+.parts li, .signals li { overflow-wrap: anywhere; min-width: 0; }
+.parts b, .signals b { font-weight: 600; font-variant-numeric: tabular-nums; }
+
 /* ---------- 640 px and up ---------- */
 @media (min-width: 640px) {
   .band .wrap { padding-block: var(--gap-xl) var(--gap-l); }
   .brand img { width: 80px; height: 83px; }
   h1 { font-size: 2.5rem; }
+  .views { width: fit-content; max-width: 100%; }
+  .views a { flex: 0 1 auto; }
+  .view-title { font-size: 2rem; }
+  .lede { font-size: var(--step-2); }
+  .readout { min-height: 1.5em; }
+  .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--gap-l); }
+  .pages > li:not(.empty) { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1.2fr); column-gap: var(--gap-l); align-items: start; }
+  .dated > li:not(.empty) { grid-template-columns: 9.5rem minmax(0, 1fr); column-gap: var(--gap-l); }
+  .emails > li:not(.empty) { grid-template-columns: 9.5rem minmax(0, 1.4fr) minmax(0, 1fr); column-gap: var(--gap-l); align-items: start; }
+  .rates > li:not(.empty) { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.2fr) minmax(0, 1fr); column-gap: var(--gap-l); align-items: center; }
+  .rates > li.axis > .range-axis { grid-column: 2; }
+  .social > li:not(.empty) { grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr); column-gap: var(--gap-l); align-items: start; }
+  .social > li.off > .cell { grid-column: 1 / -1; }
+  .metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--gap-l); }
+  .idea-list > li:not(.empty) { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); column-gap: var(--gap-xl); align-items: start; }
   .runs > li:not(.empty) { grid-template-columns: 9.5rem minmax(0, 1fr); column-gap: var(--gap-l); }
   .runs .when { grid-row: span 3; }
   .recipes > li:not(.empty) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--gap-l); }
@@ -293,6 +570,12 @@ footer p { max-width: 70ch; }
   .recipes > li:not(.empty) { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.2fr) minmax(0, 1.3fr); align-items: start; }
   .recipes .who { grid-column: auto; }
   .split { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
+  .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .do { padding: var(--gap-l); }
+  .do-list { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); column-gap: var(--gap-l); }
+  .do-list > li { padding-bottom: 0; }
+  .sale-path { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); max-width: none; }
+  .sale-step + .sale-step::before { left: calc(var(--gap-l) / -2 - 7px); top: 50%; transform: translateY(-50%) rotate(-45deg); }
 }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
@@ -310,6 +593,13 @@ footer p { max-width: 70ch; }
         <h1>Kitchen home</h1>
       </div>
     </div>
+    <nav aria-label="Views" class="views" id="views">
+      <a href="#home" aria-current="page">Kitchen home</a>
+      <a href="#week">This week</a>
+      <a href="#list">Email list</a>
+      <a href="#sales">Sales</a>
+      <a href="#ideas">What to make next</a>
+    </nav>
     <p class="built" id="built">Waiting for the saved records.</p>
     <nav aria-label="On this page" class="jump" id="jump">
       <a href="#recipes">Recipes in progress <span class="count" data-count="recipes"></span></a>
@@ -322,7 +612,7 @@ footer p { max-width: 70ch; }
 </header>
 
 <main>
-  <div class="wrap">
+  <div class="wrap view" id="home">
     <section id="recipes" aria-labelledby="recipes-h">
       <div class="sec-head">
         <h2 id="recipes-h">Recipes in progress</h2>
@@ -368,6 +658,32 @@ footer p { max-width: 70ch; }
       </div>
     </div>
   </div>
+
+  <!-- The four analytics views. Each is filled from the "analytics" key by
+       the script below; with no data it shows its empty state. -->
+  <div class="wrap view an" id="week" role="region" aria-labelledby="week-h" hidden>
+    <div class="view-head" id="week-head">
+      <h2 class="view-title" id="week-h" tabindex="-1">This week</h2>
+    </div>
+  </div>
+
+  <div class="wrap view an" id="list" role="region" aria-labelledby="list-h" hidden>
+    <div class="view-head" id="list-head">
+      <h2 class="view-title" id="list-h" tabindex="-1">Email list</h2>
+    </div>
+  </div>
+
+  <div class="wrap view an" id="sales" role="region" aria-labelledby="sales-h" hidden>
+    <div class="view-head" id="sales-head">
+      <h2 class="view-title" id="sales-h" tabindex="-1">Sales</h2>
+    </div>
+  </div>
+
+  <div class="wrap view an" id="ideas" role="region" aria-labelledby="ideas-h" hidden>
+    <div class="view-head" id="ideas-head">
+      <h2 class="view-title" id="ideas-h" tabindex="-1">What to make next</h2>
+    </div>
+  </div>
 </main>
 
 <footer>
@@ -380,7 +696,7 @@ footer p { max-width: 70ch; }
 
 <!-- SLOT kitchen-data: /kitchen home replaces the JSON below. Keep the tags. -->
 <script type="application/json" id="kitchen-data">
-{"built": "", "records": 0, "evidence_home": "", "recipes": [], "runs": [], "working": [], "numbers": null, "setup": null}
+{"built": "", "records": 0, "evidence_home": "", "recipes": [], "runs": [], "working": [], "numbers": null, "setup": null, "analytics": null}
 </script>
 <!-- /SLOT kitchen-data -->
 
@@ -571,5 +887,802 @@ footer p { max-width: 70ch; }
     });
     sl.appendChild(el("li", "sub", "Checked " + stamp(setup.checked).d + "."));
   }
+
+  /* ================= analytics views =================
+     Everything below reads the optional "analytics" key (shape:
+     ../../kitchen-analytics/references/snapshot.md). Every part is optional;
+     a part with no data shows an empty state that says what to type. */
+  (function () {
+    var SVGNS = "http://www.w3.org/2000/svg";
+    var CMD_WEEK = "/kitchen analytics week", CMD_IDEAS = "/kitchen analytics ideas", CMD_TRACK = "/kitchen analytics tracking";
+    var an = obj(data.analytics);
+
+    /* ---- small helpers ---- */
+    function obj(v) { return v && typeof v === "object" && !Array.isArray(v) ? v : {}; }
+    function rows(v) { return list(v).map(obj); }
+    function isNum(v) { return typeof v === "number" && isFinite(v); }
+    function own(map, key) { return Object.prototype.hasOwnProperty.call(map, key); }
+    function add(parent) {
+      for (var i = 1; i < arguments.length; i++) if (arguments[i]) parent.appendChild(arguments[i]);
+      return parent;
+    }
+    function fmt(v, dp) {
+      if (!isNum(v)) return v === null || v === undefined ? "" : String(v);
+      var a = Math.abs(v), s = dp === undefined ? String(Math.round(a * 100) / 100) : a.toFixed(dp);
+      var p = s.split(".");
+      p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+      s = p.join(".");
+      return v < 0 && /[1-9]/.test(s) ? "-" + s : s;
+    }
+    function pct(v) { return isNum(v) ? fmt(v) + "%" : ""; }
+    function money(v, cur) { return isNum(v) ? (v < 0 ? "-" : "") + cur + fmt(Math.abs(v), v % 1 ? 2 : 0) : fmt(v); }
+    function many(n, one, more) { return fmt(n) + " " + (n === 1 ? one : more); }
+    function day(s) { return stamp(s).d; }
+    function likely(r) { r = list(r); return isNum(r[0]) && isNum(r[1]) ? "likely " + pct(r[0]) + " to " + pct(r[1]) : ""; }
+    function versus(usual, change) {
+      var bits = [];
+      if (isNum(change)) bits.push(change === 0 ? "No change" : (change > 0 ? "Up " : "Down ") + fmt(Math.abs(change)) + "%");
+      if (isNum(usual)) bits.push((bits.length ? "usual " : "Usual ") + fmt(usual));
+      return bits.join(" · ");
+    }
+    function svg(tag, attrs, text) {
+      var n = document.createElementNS(SVGNS, tag);
+      Object.keys(attrs || {}).forEach(function (k) { n.setAttribute(k, attrs[k]); });
+      if (text !== undefined && text !== null) n.textContent = String(text);
+      return n;
+    }
+    function hint(parts) {
+      var p = el("p", "empty");
+      parts.forEach(function (x) { p.appendChild(typeof x === "string" ? document.createTextNode(x) : el("code", null, x.code)); });
+      return p;
+    }
+    function section(parent, title, sub) {
+      var s = el("section"), h = el("div", "sec-head");
+      h.appendChild(el("h3", null, title));
+      if (sub) h.appendChild(el("p", "sub", sub));
+      s.appendChild(h);
+      parent.appendChild(s);
+      return s;
+    }
+
+    /* ---- a read, a state or a source, always as a word ---- */
+    var TONES = {
+      "above usual": "up", "above the rest": "up", "spiking": "up", "rising": "up",
+      "below usual": "down", "below the rest": "down", "slipping": "down", "cooling": "down",
+      "usual": "flat", "in line with the rest": "flat", "steady": "flat",
+      "too early to tell": "open", "too few to call": "open", "new": "new"
+    };
+    var MARKS = { up: "M6 1.5 11 10.5H1Z", down: "M1 1.5h10L6 10.5Z", flat: "M1 5h10v2H1Z", "new": "M6 2.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z" };
+    var SOURCE = { connected: ["Connected", "on"], missing: ["Not connected", "open"], supplied: ["Given in chat", "plain"] };
+    function pill(text, tone) {
+      var s = el("span", "read " + tone);
+      if (own(MARKS, tone)) {
+        var m = svg("svg", { "class": "mk", viewBox: "0 0 12 12", "aria-hidden": "true", focusable: "false" });
+        m.appendChild(svg("path", { d: MARKS[tone] }));
+        s.appendChild(m);
+      }
+      s.appendChild(document.createTextNode(text));
+      return s;
+    }
+    function read(word) {
+      if (word === null || word === undefined || word === "") return null;
+      var key = String(word).toLowerCase();
+      return pill(cap(word), own(TONES, key) ? TONES[key] : "plain");
+    }
+    function sourcePill(state) {
+      var key = String(state || "").toLowerCase();
+      return own(SOURCE, key) ? pill(SOURCE[key][0], SOURCE[key][1]) : read(state);
+    }
+    function tile(t) {
+      var li = el("li", "tile"), val = fmt(t.value);
+      li.appendChild(el("p", "tile-label", t.label || "Unnamed number"));
+      var v = el("p", val === "" ? "not-yet" : "tile-value", val === "" ? "Not recorded" : val);
+      if (val !== "" && t.unit) v.appendChild(el("span", "unit", t.unit));
+      li.appendChild(v);
+      add(li, read(t.read));
+      var vs = versus(t.usual, t.change_pct);
+      if (vs) li.appendChild(el("p", "tile-vs", vs));
+      if (t.note) li.appendChild(el("p", "tile-note", t.note));
+      return add(li, grade(t.grade));
+    }
+
+    /* ---- charts: inline SVG, redrawn at the width they are shown ---- */
+    var charts = [], ruler = null;
+    function tw(s, bold) {
+      s = String(s);
+      try {
+        if (ruler === null) ruler = document.createElement("canvas").getContext("2d") || false;
+        if (ruler) {
+          ruler.font = (bold ? "600" : "400") + " 16px " + getComputedStyle(document.body).fontFamily;
+          return ruler.measureText(s).width + 2;
+        }
+      } catch (e) { ruler = false; }
+      return s.length * 9.5;
+    }
+    function r1(n) { return Math.round(n * 10) / 10; }
+    function niceStep(raw) {
+      if (!(raw > 1)) return 1;
+      var p = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10)), f = raw / p;
+      return Math.ceil((f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p);
+    }
+    /* a column: square where it meets the baseline, rounded at the data end */
+    function bar(x, y, w, h, r, down) {
+      x = r1(x); y = r1(y); w = r1(w); h = r1(h); r = r1(Math.max(0, Math.min(r, w / 2, h)));
+      return down
+        ? "M" + x + " " + y + "h" + w + "v" + r1(h - r) + "q0 " + r + " " + -r + " " + r + "h" + -r1(w - 2 * r) + "q" + -r + " 0 " + -r + " " + -r + "Z"
+        : "M" + x + " " + r1(y + h) + "v" + -r1(h - r) + "q0 " + -r + " " + r + " " + -r + "h" + r1(w - 2 * r) + "q" + r + " 0 " + r + " " + r + "v" + r1(h - r) + "Z";
+    }
+    /* cfg: labels[], series[{cls, values[]}] stacked upward, below {cls, values[]} drawn
+       downward, ref (a level for a dashed line), keys[] for the legend, say(i), aria */
+    function columns(cfg) {
+      var fig = el("div", "chart"), host = el("div", "chart-host"), out = el("p", "readout");
+      var n = cfg.labels.length, last = n - 1;
+      function val(r, i) { return isNum(r.values[i]) && r.values[i] > 0 ? r.values[i] : 0; }
+      function total(i) { return cfg.series.reduce(function (s, r) { return s + val(r, i); }, 0); }
+      function tell(i) { out.textContent = (i === last ? "Newest week, " : "") + cfg.say(i); }
+      function draw(w) {
+        var i, peak = 0, peakAt = 0, low = 0;
+        for (i = 0; i < n; i++) {
+          if (total(i) > peak) { peak = total(i); peakAt = i; }
+          if (cfg.below) low = Math.max(low, val(cfg.below, i));
+        }
+        var ref = isNum(cfg.ref) && cfg.ref > 0 ? cfg.ref : 0;
+        var step = niceStep(Math.max(peak, ref, 1) / 4);
+        var yMax = Math.ceil(Math.max(peak, ref, 1) / step) * step;
+        var plotH = w < 560 ? 190 : 230, unit = plotH / yMax;
+        var padT = 30, padL = Math.ceil(tw(fmt(yMax)) * 1.05) + 12, padR = 2;
+        var lowH = low > 0 ? Math.ceil(low * unit) + 26 : 0;
+        var y0 = padT + plotH, H = y0 + lowH + 32;
+        var slot = (w - padL - padR) / n, bw = Math.max(4, Math.min(24, slot * 0.62));
+        var s = svg("svg", { width: w, height: H, viewBox: "0 0 " + w + " " + H, role: "img", "aria-label": cfg.aria });
+        var cols = [];
+        function mid(k) { return padL + slot * (k + 0.5); }
+        function mark(k, rest) {
+          cols.forEach(function (g, j) { g.setAttribute("class", j === k && !rest ? "col on" : "col"); });
+          tell(k);
+        }
+        function label(k) {
+          var t = fmt(total(k)), lw = tw(t, true);
+          if (lw > 2 * slot - bw - 6) return;
+          var cx = Math.min(Math.max(mid(k), padL + lw / 2), w - padR - lw / 2);
+          s.appendChild(svg("text", { "class": "val", x: r1(cx), y: r1(y0 - total(k) * unit - 8), "text-anchor": "middle" }, t));
+        }
+        for (i = 0; i <= yMax + step / 2; i += step) {
+          var gy = r1(y0 - i * unit);
+          if (i) s.appendChild(svg("line", { "class": "grid-line", x1: padL, x2: w - padR, y1: gy, y2: gy }));
+          s.appendChild(svg("text", { x: padL - 8, y: gy + 5, "text-anchor": "end" }, fmt(i)));
+        }
+        cfg.labels.forEach(function (_, k) {
+          var x = mid(k) - bw / 2, g = svg("g", { "class": "col" }), top = y0;
+          var live = cfg.series.filter(function (r) { return val(r, k) > 0; });
+          live.forEach(function (r, j) {
+            var h = val(r, k) * unit, y = top - h;
+            g.appendChild(svg("path", { "class": r.cls, d: bar(x, y, bw, Math.max(1, h - (j ? 2 : 0)), j === live.length - 1 ? 4 : 0, false) }));
+            top = y;
+          });
+          if (cfg.below && val(cfg.below, k) > 0) {
+            g.appendChild(svg("path", { "class": cfg.below.cls, d: bar(x, y0 + 1, bw, Math.max(2, val(cfg.below, k) * unit), 4, true) }));
+          }
+          s.appendChild(g);
+          cols.push(g);
+        });
+        s.appendChild(svg("line", { "class": "base-line", x1: padL, x2: w - padR, y1: y0, y2: y0 }));
+        if (ref) {
+          var ry = r1(y0 - ref * unit);
+          s.appendChild(svg("line", { "class": "ref-case", x1: padL, x2: w - padR, y1: ry, y2: ry }));
+          s.appendChild(svg("line", { "class": "ref", x1: padL, x2: w - padR, y1: ry, y2: ry }));
+        }
+        /* direct labels: the newest week and the highest week, only where they fit */
+        label(last);
+        if (peakAt !== last && !(peakAt === last - 1 && Math.abs(total(peakAt) - total(last)) * unit < 22)) label(peakAt);
+        if (cfg.below && val(cfg.below, last) > 0) {
+          var bl = fmt(val(cfg.below, last));
+          s.appendChild(svg("text", {
+            "class": "val", "text-anchor": "middle",
+            x: r1(Math.min(mid(last), w - padR - tw(bl, true) / 2)),
+            y: r1(y0 + 1 + Math.max(2, val(cfg.below, last) * unit) + 18)
+          }, bl));
+        }
+        /* week labels, newest first, skipping any that would touch the one before */
+        var edge = w + 12;
+        for (i = last; i >= 0; i--) {
+          var lw = tw(cfg.labels[i]) * 1.05, x1 = Math.min(Math.max(mid(i) - lw / 2, 0), w - lw);
+          if (lw > w || x1 + lw > edge - 12) continue;
+          if (!lowH) s.appendChild(svg("line", { "class": "base-line", x1: r1(mid(i)), x2: r1(mid(i)), y1: y0, y2: y0 + 5 }));
+          s.appendChild(svg("text", { x: r1(x1 + lw / 2), y: H - 8, "text-anchor": "middle" }, cfg.labels[i]));
+          edge = x1;
+        }
+        /* pointing at or tapping a week reads it out under the chart */
+        cfg.labels.forEach(function (_, k) {
+          var hit = svg("rect", { "class": "hit", x: r1(padL + slot * k), y: padT - 12, width: r1(slot), height: plotH + lowH + 12 });
+          hit.addEventListener("pointerenter", function () { mark(k); });
+          hit.addEventListener("click", function () { mark(k); });
+          s.appendChild(hit);
+        });
+        s.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") mark(last, true); });
+        host.textContent = "";
+        host.appendChild(s);
+      }
+      if (cfg.keys.length) {
+        var lg = el("ul", "legend");
+        cfg.keys.forEach(function (k) {
+          var li = el("li"), sw = svg("svg", { "class": "key", viewBox: "0 0 18 14", "aria-hidden": "true", focusable: "false" });
+          sw.appendChild(k.line ? svg("line", { "class": "ref", x1: 0, x2: 18, y1: 7, y2: 7 })
+            : svg("rect", { "class": k.cls, x: 1, y: 1, width: 16, height: 12, rx: 2 }));
+          li.appendChild(sw);
+          li.appendChild(document.createTextNode(k.text));
+          lg.appendChild(li);
+        });
+        fig.appendChild(lg);
+      }
+      add(fig, host, out);
+      tell(last);
+      charts.push({ host: host, w: 0, draw: draw });
+      return fig;
+    }
+    function drawCharts() {
+      charts.forEach(function (c) {
+        var w = Math.floor(c.host.clientWidth);
+        if (w > 0 && w !== c.w) { c.w = w; c.draw(w); }
+      });
+    }
+    function table(caption, heads, body) {
+      var d = el("details", "as-table"), wrap = el("div", "table-wrap"), t = el("table", "data"), hr = el("tr"), tb = el("tbody");
+      d.appendChild(el("summary", null, "Show these numbers as a table"));
+      wrap.tabIndex = 0;
+      wrap.setAttribute("role", "region");
+      wrap.setAttribute("aria-label", caption);
+      t.appendChild(el("caption", "vh", caption));
+      heads.forEach(function (h) { var th = el("th", null, h); th.scope = "col"; hr.appendChild(th); });
+      t.appendChild(add(el("thead"), hr));
+      body.forEach(function (r) {
+        var tr = el("tr");
+        r.forEach(function (c, i) { var cell = el(i ? "td" : "th", null, c); if (!i) cell.scope = "row"; tr.appendChild(cell); });
+        tb.appendChild(tr);
+      });
+      return add(d, add(wrap, add(t, tb)));
+    }
+    /* one bar for this week with a dark mark at the usual level, both on the same scale */
+    function meter(value, usual, top) {
+      var s = svg("svg", { "class": "bar", width: "100%", height: "20", "aria-hidden": "true", focusable: "false" });
+      function at(v) { return r1(Math.max(0, Math.min(100, v / top * 100))) + "%"; }
+      if (value > 0) s.appendChild(svg("rect", { "class": "m-a", x: "0.5", y: "4.5", width: at(value), height: "11", rx: "2" }));
+      if (isNum(usual) && usual > 0) {
+        s.appendChild(svg("line", { "class": "usual-case", x1: at(usual), x2: at(usual), y1: "2", y2: "18" }));
+        s.appendChild(svg("line", { "class": "usual-mark", x1: at(usual), x2: at(usual), y1: "0", y2: "20" }));
+      }
+      return add(el("div", "bar-wrap"), s);
+    }
+    /* a share as a point on its likely range, on a 0 to 100 line */
+    function rangeBar(p, range) {
+      var lo = list(range)[0], hi = list(range)[1];
+      var s = svg("svg", { "class": "range", width: "100%", height: "24", "aria-hidden": "true", focusable: "false" });
+      function at(v) { return r1(Math.max(0, Math.min(100, v))); }
+      s.appendChild(svg("line", { "class": "range-track", x1: "0", x2: "100%", y1: "12", y2: "12" }));
+      ["0", "50%", "100%"].forEach(function (x) { s.appendChild(svg("line", { "class": "range-track", x1: x, x2: x, y1: "7", y2: "17" })); });
+      if (isNum(lo) && isNum(hi) && hi >= lo) {
+        s.appendChild(svg("rect", { "class": "range-band", x: at(lo) + "%", y: "5", width: Math.max(0.5, at(hi) - at(lo)) + "%", height: "14", rx: "7" }));
+      }
+      if (isNum(p)) s.appendChild(svg("circle", { "class": "range-dot", cx: at(p) + "%", cy: "12", r: "5" }));
+      return add(el("div", "range-wrap"), s);
+    }
+    function rangeAxis(tag) {
+      var a = el(tag, "range-axis");
+      a.setAttribute("aria-hidden", "true");
+      return add(a, el("span", null, "0%"), el("span", null, "50%"), el("span", null, "100%"));
+    }
+
+    /* ---- shared by the week, list and home views ---- */
+    var weekTiles = rows(an.tiles), decisions = rows(an.decisions).slice(0, 3);
+    var siteWeeks = rows(an.weeks).filter(function (w) { return isNum(w.views); });
+    var channels = rows(an.channels), social = rows(an.social), pages = rows(an.pages), shipped = rows(an.shipped);
+    var hasWeek = !!(an.headline || decisions.length || weekTiles.length || siteWeeks.length || channels.length || social.length || pages.length || shipped.length);
+    function weekLabel(w, i) { return String(w.label || day(w.start) || "Week " + (i + 1)); }
+    function stampLine(target, week) {
+      var m = el("div", "meta");
+      if (week && an.week_label) m.appendChild(el("span", "platform", "Week of " + an.week_label));
+      add(m, grade(an.grade));
+      if (an.as_of) m.appendChild(el("span", "when", "Numbers up to " + day(an.as_of)));
+      if (m.childNodes.length) target.appendChild(m);
+    }
+
+    /* ---- Kitchen home: this week's headline, above the results headline ---- */
+    if (hasWeek) {
+      var wk = el("li", "wk"), wkMeta = el("div", "meta"), go = el("a", "go", "Open This week");
+      wk.appendChild(el("p", "platform", "This week" + (an.week_label ? " · " + an.week_label : "")));
+      wk.appendChild(el("p", "headline", an.headline || "This week's numbers are in."));
+      add(wkMeta, grade(an.grade));
+      if (an.as_of) wkMeta.appendChild(el("span", "when", "Numbers up to " + day(an.as_of)));
+      go.href = "#week";
+      wk.appendChild(add(wkMeta, go));
+      nl.insertBefore(wk, nl.firstChild);
+    }
+
+    /* ---- This week ---- */
+    (function () {
+      var view = document.getElementById("week"), head = document.getElementById("week-head");
+      if (!hasWeek) {
+        head.appendChild(hint(["No weekly numbers yet. This view shows the week's site views, where visits came from, the pages that moved and what to do about it. Type ", { code: CMD_WEEK }, "."]));
+        return;
+      }
+      stampLine(head, true);
+      if (an.headline) head.appendChild(el("p", "lede", an.headline));
+
+      /* do this week */
+      if (decisions.length) {
+        var box = el("section", "do"), ol = el("ol", "do-list");
+        box.appendChild(el("h3", null, "Do this week"));
+        decisions.forEach(function (d) {
+          var li = el("li");
+          li.appendChild(el("p", "do-what", d["do"] || "Action not recorded"));
+          if (d.why) li.appendChild(el("p", "do-why", d.why));
+          ol.appendChild(add(li, grade(d.grade)));
+        });
+        view.appendChild(add(box, ol));
+      } else {
+        section(view, "Do this week").appendChild(hint(["No actions picked for this week yet. Type ", { code: CMD_WEEK }, " and up to three land here."]));
+      }
+
+      /* tiles */
+      var ts = section(view, "The week in numbers");
+      if (weekTiles.length) {
+        var tl = el("ul", "tiles");
+        weekTiles.forEach(function (t) { tl.appendChild(tile(t)); });
+        ts.appendChild(tl);
+      } else {
+        ts.appendChild(hint(["No headline numbers in this read yet. Type ", { code: CMD_WEEK }, "."]));
+      }
+
+      /* site views by week, beside where visits came from */
+      var pair = el("div", "split");
+      view.appendChild(pair);
+      var parted = siteWeeks.length > 0 && siteWeeks.every(function (w) { return isNum(w.top_views) && isNum(w.rest_views); });
+      var cs = section(pair, "Site views by week", parted ? "Each bar is one week. The top pages sit on top, so a spike stands apart from the steady base." : siteWeeks.length ? "Each bar is one week." : null);
+      if (siteWeeks.length) {
+        var labels = siteWeeks.map(weekLabel), newest = siteWeeks[siteWeeks.length - 1];
+        var vt = weekTiles.filter(function (t) { return t.key === "views"; })[0];
+        var usual = vt && isNum(vt.usual) && vt.usual > 0 ? vt.usual : null;
+        var keys = parted ? [{ cls: "m-b", text: "Upper part: top pages" }, { cls: "m-a", text: "Lower part: everything else" }] : [];
+        if (usual) keys.push({ line: true, text: "Dashed line: the usual level, " + fmt(usual) });
+        var chart = columns({
+          labels: labels, keys: keys, ref: usual, below: null,
+          series: parted
+            ? [{ cls: "m-a", values: siteWeeks.map(function (w) { return w.rest_views; }) }, { cls: "m-b", values: siteWeeks.map(function (w) { return w.top_views; }) }]
+            : [{ cls: "m-a", values: siteWeeks.map(function (w) { return w.views; }) }],
+          aria: "Bar chart of site views by week, " + many(siteWeeks.length, "week", "weeks") + " ending " + labels[labels.length - 1] + ". Newest week: " + fmt(newest.views) + " views." + (usual ? " Usual level: " + fmt(usual) + "." : "") + " Every number is in the table under the chart.",
+          say: function (i) {
+            var w = siteWeeks[i];
+            return labels[i] + ": " + many(w.views, "view", "views") + "." + (parted ? " Top pages " + fmt(w.top_views) + ", everything else " + fmt(w.rest_views) + "." : "");
+          }
+        });
+        chart.appendChild(table("Site views by week", parted ? ["Week", "Views", "Top pages", "Everything else"] : ["Week", "Views"],
+          siteWeeks.map(function (w, i) { return parted ? [labels[i], fmt(w.views), fmt(w.top_views), fmt(w.rest_views)] : [labels[i], fmt(w.views)]; })));
+        cs.appendChild(chart);
+      } else {
+        cs.appendChild(hint(["No weekly site views yet. Connect a site analytics source, then type ", { code: CMD_WEEK }, "."]));
+      }
+
+      var marked = channels.some(function (c) { return isNum(c.usual) && c.usual > 0; });
+      var ch = section(pair, "Where visits came from", !channels.length ? null : marked ? "The bar is this week. The upright mark is the usual level." : "The bar is this week.");
+      if (channels.length) {
+        var most = Math.max.apply(null, channels.map(function (c) { return Math.max(isNum(c.visits) ? c.visits : 0, isNum(c.usual) ? c.usual : 0); }).concat([1]));
+        var cl = el("ul", "rows meters");
+        channels.forEach(function (c) {
+          var li = el("li"), top = el("div", "meter-top"), figs = [], m = el("div", "meta"), vs = versus(c.usual, c.change_pct);
+          if (isNum(c.visits)) figs.push(many(c.visits, "visit", "visits"));
+          if (isNum(c.share_pct)) figs.push(pct(c.share_pct) + " of visits");
+          add(top, el("p", "meter-name", c.name || "Unnamed source"), el("p", "meter-fig", figs.join(" · ")));
+          li.appendChild(top);
+          if (isNum(c.visits)) li.appendChild(meter(c.visits, c.usual, most));
+          add(m, read(c.read));
+          if (vs) m.appendChild(el("span", "when", vs));
+          if (m.childNodes.length) li.appendChild(m);
+          cl.appendChild(li);
+        });
+        ch.appendChild(cl);
+      } else {
+        ch.appendChild(hint(["No visit sources in this read yet. Type ", { code: CMD_WEEK }, "."]));
+      }
+
+      /* social platforms */
+      var so = section(view, "Social platforms", social.length ? "Each platform's own numbers for the week, against its own usual." : null);
+      if (social.length) {
+        var sl = el("ul", "rows social");
+        social.forEach(function (p) {
+          var li = el("li"), who = el("div", "cell"), body = el("div", "cell"), metrics = rows(p.metrics), top = obj(p.top);
+          var off = String(p.state || "").toLowerCase() === "missing";
+          who.appendChild(el("h4", "row-title", p.platform || "Unnamed platform"));
+          if (off) who.appendChild(pill("Not connected", "open"));
+          if (p.note) who.appendChild(el("p", "note", p.note));
+          li.appendChild(who);
+          sl.appendChild(li);
+          if (off) { li.className = "off"; return; }
+          if (metrics.length) {
+            var ml = el("ul", "metrics");
+            metrics.forEach(function (m) {
+              var mi = el("li", "cell"), val = fmt(m.value), vs = versus(m.usual, m.change_pct);
+              mi.appendChild(el("p", "tile-label", m.label || "Unnamed number"));
+              mi.appendChild(el("p", val === "" ? "not-yet" : "metric-value", val === "" ? "Not recorded" : val));
+              add(mi, read(m.read));
+              if (vs) mi.appendChild(el("p", "tile-vs", vs));
+              ml.appendChild(mi);
+            });
+            body.appendChild(ml);
+          } else {
+            body.appendChild(el("p", null, "No numbers recorded for this week."));
+          }
+          if (top.title || top.value) {
+            var tp = el("div", "meta");
+            tp.appendChild(el("span", "fig", "Top piece"));
+            tp.appendChild(el("span", null, [top.title, top.value].filter(function (x) { return x !== null && x !== undefined && x !== ""; }).join(" · ")));
+            add(tp, link("Open it", top.url, "Open it: " + (top.title || p.platform || "top piece")));
+            body.appendChild(tp);
+          }
+          li.appendChild(body);
+        });
+        so.appendChild(sl);
+      } else {
+        so.appendChild(hint(["No social numbers yet. They appear once the platforms are connected and ", { code: CMD_WEEK }, " has run."]));
+      }
+
+      /* pages */
+      var dropped = rows(an.dropped);
+      var ps = section(view, "Pages", pages.length ? "The pages with the most views this week, each against its own usual." : null);
+      if (pages.length) {
+        var pl = el("ul", "rows pages");
+        pages.forEach(function (p) {
+          var li = el("li"), who = el("div", "cell"), seen = el("div", "cell"), joins = el("div", "cell"), m = el("div", "meta");
+          who.appendChild(el("h4", "row-title", p.title || "Untitled page"));
+          if (p.path) who.appendChild(el("p", "row-path", p.path));
+          if (isNum(p.views)) seen.appendChild(el("p", "fig", many(p.views, "view", "views")));
+          add(m, read(p.state));
+          if (isNum(p.usual)) m.appendChild(el("span", "when", "Usual " + fmt(p.usual)));
+          if (m.childNodes.length) seen.appendChild(m);
+          if (isNum(p.signups_per_1000)) joins.appendChild(el("p", "when", fmt(p.signups_per_1000) + " sign-ups per 1,000 views"));
+          add(joins, read(p.signup_read));
+          pl.appendChild(add(li, who, seen, joins));
+        });
+        ps.appendChild(pl);
+      } else {
+        ps.appendChild(hint(["No page numbers in this read yet. Type ", { code: CMD_WEEK }, "."]));
+      }
+      if (dropped.length) {
+        var dl = el("ul", "rows");
+        ps.appendChild(el("h4", "row-title minor", "No longer in the top pages"));
+        dropped.forEach(function (d) {
+          var li = el("li"), bits = [];
+          if (d.last_seen) bits.push("Last seen " + day(d.last_seen));
+          if (isNum(d.last_views)) bits.push("with " + many(d.last_views, "view", "views"));
+          li.appendChild(el("p", "fig", d.title || "Untitled page"));
+          if (bits.length) li.appendChild(el("p", "when", bits.join(", ")));
+          dl.appendChild(li);
+        });
+        ps.appendChild(dl);
+      }
+
+      /* what we shipped, beside where the numbers came from */
+      var tail = el("div", "split"), sources = rows(an.sources), built = stamp(an.built);
+      view.appendChild(tail);
+      var sh = section(tail, "What we shipped");
+      if (shipped.length) {
+        var hl = el("ul", "rows dated");
+        shipped.forEach(function (x) {
+          var li = el("li"), when = el("p", "when");
+          when.appendChild(el("span", "d", x.when ? day(x.when) : "Date not recorded"));
+          hl.appendChild(add(li, when, el("p", "note", x.what || "")));
+        });
+        sh.appendChild(hl);
+      } else {
+        sh.appendChild(hint(["Nothing listed as shipped this week yet. Type ", { code: CMD_WEEK }, " to add what went out."]));
+      }
+      var ws = section(tail, "Where these numbers came from", an.built ? "Read " + built.d + (built.t ? ", " + built.t : "") + "." : null);
+      if (sources.length) {
+        var ul = el("ul", "sources");
+        sources.forEach(function (x) {
+          var li = el("li");
+          add(li, el("span", "fig", x.name || "Unnamed source"), sourcePill(x.state));
+          if (x.note) li.appendChild(el("span", "note", x.note));
+          ul.appendChild(li);
+        });
+        ws.appendChild(ul);
+      } else {
+        ws.appendChild(hint(["The sources for this read were not recorded. Type ", { code: CMD_WEEK }, "."]));
+      }
+    })();
+
+    /* ---- Email list ---- */
+    (function () {
+      var view = document.getElementById("list"), head = document.getElementById("list-head"), lst = obj(an.list);
+      var subs = rows(an.weeks).filter(function (w) { return isNum(w.new_subs); });
+      var groups = [["By source", rows(lst.by_source), "source"], ["By form", rows(lst.by_form), "form"]], emails = rows(lst.emails);
+      var sized = isNum(lst.total) || isNum(lst["new"]) || isNum(lst.unsubs), confirms = isNum(lst.confirm_pct);
+      if (!(sized || subs.length || confirms || groups[0][1].length || groups[1][1].length || emails.length)) {
+        head.appendChild(hint(["No email list numbers yet. This view shows who joined, which sign-ups confirm and how the last emails did. Type ", { code: CMD_WEEK }, "."]));
+        return;
+      }
+      stampLine(head, true);
+
+      var ts = section(view, "The list this week");
+      if (sized) {
+        var tl = el("ul", "tiles");
+        if (isNum(lst.total)) tl.appendChild(tile({ label: "List size", value: lst.total }));
+        if (isNum(lst["new"])) tl.appendChild(tile({ label: "New subscribers", value: lst["new"] }));
+        if (isNum(lst.unsubs)) tl.appendChild(tile({ label: "Unsubscribes", value: lst.unsubs }));
+        ts.appendChild(tl);
+      } else {
+        ts.appendChild(hint(["The list size was not in this read. Type ", { code: CMD_WEEK }, "."]));
+      }
+
+      var pair = el("div", "split");
+      view.appendChild(pair);
+      var cs = section(pair, "New subscribers by week");
+      if (subs.length) {
+        var labels = subs.map(weekLabel);
+        var counted = subs.some(function (w) { return isNum(w.unsubs); }), left = subs.some(function (w) { return isNum(w.unsubs) && w.unsubs > 0; });
+        var totals = subs.some(function (w) { return isNum(w.total_subs); });
+        var heads = ["Week", "New subscribers"];
+        if (counted) heads.push("Unsubscribes");
+        if (totals) heads.push("List size");
+        var chart = columns({
+          labels: labels, ref: null,
+          keys: left ? [{ cls: "m-a", text: "Above the line: new subscribers" }, { cls: "m-b", text: "Below the line: unsubscribes" }] : [],
+          series: [{ cls: "m-a", values: subs.map(function (w) { return w.new_subs; }) }],
+          below: left ? { cls: "m-b", values: subs.map(function (w) { return w.unsubs; }) } : null,
+          aria: "Bar chart of new subscribers by week, " + many(subs.length, "week", "weeks") + " ending " + labels[labels.length - 1] + ". Newest week: " + fmt(subs[subs.length - 1].new_subs) + ". Every number is in the table under the chart.",
+          say: function (i) {
+            var w = subs[i];
+            return labels[i] + ": " + many(w.new_subs, "new subscriber", "new subscribers") + (isNum(w.unsubs) ? ", " + many(w.unsubs, "unsubscribe", "unsubscribes") : "") + ".";
+          }
+        });
+        chart.appendChild(table("New subscribers by week", heads, subs.map(function (w, i) {
+          var r = [labels[i], fmt(w.new_subs)];
+          if (counted) r.push(fmt(w.unsubs));
+          if (totals) r.push(fmt(w.total_subs));
+          return r;
+        })));
+        cs.appendChild(chart);
+      } else {
+        cs.appendChild(hint(["No weekly sign-up counts yet. Type ", { code: CMD_WEEK }, "."]));
+      }
+
+      var cf = section(pair, "Sign-ups that confirm", lst.window ? String(lst.window) : null);
+      if (confirms) {
+        var said = [], lk = likely(lst.confirm_range);
+        if (isNum(lst.confirmed) && isNum(lst.started)) said.push(fmt(lst.confirmed) + " of " + many(lst.started, "sign-up", "sign-ups") + " confirmed.");
+        if (lk) said.push(cap(lk) + ".");
+        cf.appendChild(el("p", "tile-value", pct(lst.confirm_pct)));
+        if (said.length) cf.appendChild(el("p", "fig", said.join(" ")));
+        add(cf, rangeBar(lst.confirm_pct, lst.confirm_range), rangeAxis("div"));
+        if (isNum(lst.unattributed_pct)) cf.appendChild(el("p", "note", pct(lst.unattributed_pct) + " of sign-ups have no source recorded."));
+      } else {
+        cf.appendChild(hint(["No confirmation numbers yet. Type ", { code: CMD_WEEK }, "."]));
+      }
+
+      groups.forEach(function (g) {
+        var s = section(view, g[0], g[1].length ? "The dot is the share that confirmed. The band is its likely range." : null);
+        if (!g[1].length) {
+          s.appendChild(hint(["No sign-ups listed by " + g[2] + " yet. Type ", { code: CMD_WEEK }, "."]));
+          return;
+        }
+        var ul = el("ul", "rows rates");
+        g[1].forEach(function (it) {
+          var li = el("li"), who = el("div", "cell"), figs = el("div", "cell"), lk = likely(it.confirm_range), bits = [];
+          who.appendChild(el("h4", "row-title", it.name || "Unnamed " + g[2]));
+          add(who, read(it.read));
+          if (isNum(it.confirm_pct)) figs.appendChild(el("p", "fig", pct(it.confirm_pct) + " confirmed" + (lk ? ", " + lk : "")));
+          if (isNum(it.confirmed) && isNum(it.started)) bits.push(fmt(it.confirmed) + " of " + many(it.started, "sign-up", "sign-ups"));
+          if (isNum(it.share_pct)) bits.push(pct(it.share_pct) + " of the total");
+          if (bits.length) figs.appendChild(el("p", "when", bits.join(" · ")));
+          ul.appendChild(add(li, who, rangeBar(it.confirm_pct, it.confirm_range), figs));
+        });
+        ul.appendChild(add(el("li", "axis"), rangeAxis("div")));
+        s.appendChild(ul);
+      });
+
+      var es = section(view, "Recent emails", "Opens are inflated by Apple Mail privacy, so clicks are the number to read." + (isNum(lst.usual_click_pct) ? " The usual click rate is " + pct(lst.usual_click_pct) + "." : ""));
+      if (emails.length) {
+        var ml = el("ul", "rows emails");
+        emails.forEach(function (m) {
+          var li = el("li"), when = el("p", "when"), what = el("div", "cell"), figs = el("div", "cell"), rest = [];
+          when.appendChild(el("span", "d", m.sent ? day(m.sent) : "Date not recorded"));
+          what.appendChild(el("h4", "row-title", m.subject || "No subject recorded"));
+          if (isNum(m.recipients)) what.appendChild(el("p", "when", many(m.recipients, "recipient", "recipients")));
+          if (isNum(m.click_pct)) figs.appendChild(el("p", "fig", pct(m.click_pct) + " clicked" + (isNum(m.clicks) ? " (" + many(m.clicks, "click", "clicks") + ")" : "")));
+          if (isNum(m.open_pct)) rest.push(pct(m.open_pct) + " opened");
+          if (isNum(m.unsubs)) rest.push(many(m.unsubs, "unsubscribe", "unsubscribes"));
+          if (rest.length) figs.appendChild(el("p", "when", rest.join(" · ")));
+          ml.appendChild(add(li, when, what, figs));
+        });
+        es.appendChild(ml);
+      } else {
+        es.appendChild(hint(["No sent emails in this read yet. Type ", { code: CMD_WEEK }, "."]));
+      }
+    })();
+
+    /* ---- Sales ---- */
+    (function () {
+      var view = document.getElementById("sales"), head = document.getElementById("sales-head");
+      var sale = obj(an.sales), track = obj(an.tracking), stages = rows(sale.stages), gaps = rows(track.gaps);
+      var cur = typeof sale.currency === "string" && sale.currency ? sale.currency : "CA$";
+      var over = isNum(sale.weeks_counted) ? ", last " + many(sale.weeks_counted, "week", "weeks") : "";
+      var tiles = [
+        ["Sales" + over, isNum(sale.sales) ? fmt(sale.sales) : null],
+        ["Revenue" + over, isNum(sale.revenue) ? money(sale.revenue, cur) : null],
+        ["Revenue per 1,000 views", isNum(sale.revenue_per_1000_views) ? money(sale.revenue_per_1000_views, cur) : null],
+        ["Ad revenue" + over, isNum(sale.ad_revenue) ? money(sale.ad_revenue, cur) : null],
+        ["Ad revenue per 1,000 visits", isNum(sale.session_rpm) ? money(sale.session_rpm, cur) : null]
+      ].filter(function (t) { return t[1] !== null; });
+
+      if (!(sale.product || tiles.length || stages.length || sale.note)) {
+        head.appendChild(hint(["No sales numbers yet. This view shows what sold, what it earned and the path from a visit to a sale. Type ", { code: CMD_WEEK }, "."]));
+      } else {
+        stampLine(head);
+        if (sale.product || sale.price) {
+          var price = typeof sale.price === "number" ? money(sale.price, cur) : sale.price;
+          head.appendChild(el("p", "lede", [sale.product, price].filter(function (x) { return x !== null && x !== undefined && x !== ""; }).join(" · ")));
+        }
+        var ts = section(view, "What sold");
+        if (tiles.length) {
+          var tl = el("ul", "tiles");
+          tiles.forEach(function (t) { tl.appendChild(tile({ label: t[0], value: t[1] })); });
+          ts.appendChild(tl);
+        } else {
+          ts.appendChild(hint(["No sales counted in this read yet. Type ", { code: CMD_WEEK }, "."]));
+        }
+        if (sale.note) ts.appendChild(el("p", "note", sale.note));
+
+        var ps = section(view, "The path to a sale", stages.length ? "Each step shows how many got that far. A step with a dashed outline is not counted yet." : null);
+        if (stages.length) {
+          var ol = el("ol", "sale-path"), before = "";
+          stages.forEach(function (st) {
+            var counted = isNum(st.count) && String(st.state || "").toLowerCase() !== "not tracked";
+            var li = el("li", counted ? "sale-step" : "sale-step untracked"), lk = likely(st.range);
+            li.appendChild(el("p", "sale-step-name", st.name || "Unnamed step"));
+            if (counted) {
+              li.appendChild(el("p", "tile-value", fmt(st.count)));
+              if (isNum(st.of_previous_pct)) li.appendChild(el("p", "fig", pct(st.of_previous_pct) + " of " + (before || "the step before")));
+              if (lk) li.appendChild(el("p", "when", cap(lk)));
+              add(li, read(st.read));
+              before = st.name ? String(st.name).toLowerCase() : "";
+            } else {
+              li.appendChild(el("p", "not-yet", "Not tracked yet"));
+            }
+            ol.appendChild(li);
+          });
+          ps.appendChild(ol);
+        } else {
+          ps.appendChild(hint(["The steps to a sale are not in this read yet. Type ", { code: CMD_WEEK }, "."]));
+        }
+      }
+
+      var gs = section(view, "What we cannot see yet", track.checked ? "Checked " + day(track.checked) + "." : null);
+      if (gaps.length) {
+        var gl = el("ul", "gaps");
+        gaps.forEach(function (g) {
+          var li = el("li");
+          li.appendChild(el("p", "name", g.name || "Unnamed gap"));
+          if (g.affects) li.appendChild(el("p", null, "Affects: " + g.affects));
+          if (g.fix) li.appendChild(el("p", null, "Fix: " + g.fix));
+          if (g.who) li.appendChild(el("p", null, "Who: " + g.who));
+          gl.appendChild(li);
+        });
+        gs.appendChild(gl);
+      } else if (track.checked) {
+        gs.appendChild(hint(["The last tracking check found nothing missing (" + day(track.checked) + ")."]));
+      } else {
+        gs.appendChild(hint(["The tracking check has not been run yet. Type ", { code: CMD_TRACK }, " to list what the numbers cannot show."]));
+      }
+    })();
+
+    /* ---- What to make next ---- */
+    (function () {
+      var view = document.getElementById("ideas"), head = document.getElementById("ideas-head"), ideas = obj(an.ideas), items = rows(ideas.items);
+      var ORDER = ["Make now", "Strong bet", "Worth testing", "Late this season", "Next season", "Low demand", "Already made"];
+      var PARTS = [["google", "Google searches"], ["pinterest", "Pinterest"], ["video", "Video"], ["own", "Your own results"], ["value", "Business value"]];
+      if (!items.length) {
+        head.appendChild(hint(["No ideas scored yet. This view ranks recipe ideas by what people search, pin and watch, and by your own results. Type ", { code: CMD_IDEAS }, "."]));
+        return;
+      }
+      if (ideas.scored) head.appendChild(el("p", "when", "Scored " + day(ideas.scored) + "."));
+      head.appendChild(el("p", "sub", "Each idea is scored out of 100. The bar shows where its points came from."));
+
+      var names = ORDER.slice(), groups = {};
+      items.forEach(function (it) {
+        var v = String(it.verdict || "No verdict yet"), at = -1;
+        names.forEach(function (nm, i) { if (nm.toLowerCase() === v.toLowerCase()) at = i; });
+        if (at < 0) { names.push(v); at = names.length - 1; }
+        (groups[at] = groups[at] || []).push(it);
+      });
+      names.forEach(function (nm, at) {
+        if (!groups[at]) return;
+        var s = section(view, nm + " (" + groups[at].length + ")"), ul = el("ul", "rows idea-list");
+        groups[at].forEach(function (it) {
+          var li = el("li"), main = el("div", "cell"), side = el("div", "cell"), h = el("h4", "row-title"), m = el("div", "meta");
+          var parts = obj(it.parts), points = PARTS.map(function (p) { return isNum(parts[p[0]]) && parts[p[0]] > 0 ? parts[p[0]] : 0; });
+          var sum = points.reduce(function (a, b) { return a + b; }, 0);
+          var fill = Math.max(0, Math.min(100, sum > 0 ? sum : isNum(it.score) ? it.score : 0)), run = 0;
+          if (isNum(it.rank)) add(h, el("span", "vh", "Rank "), el("span", "idea-rank", fmt(it.rank)));
+          h.appendChild(document.createTextNode(it.idea || "Untitled idea"));
+          main.appendChild(h);
+          if (it.format) m.appendChild(el("span", null, "Format: " + it.format));
+          if (it.publish_by) m.appendChild(el("span", "when", "Publish by " + day(it.publish_by)));
+          if (m.childNodes.length) main.appendChild(m);
+          if (it.why) main.appendChild(el("p", "idea-why", it.why));
+
+          var score = el("p", "tile-value", isNum(it.score) ? fmt(it.score) : "Not scored");
+          if (isNum(it.score)) score.appendChild(el("span", "of", " out of 100"));
+          side.appendChild(score);
+          var sb = svg("svg", { "class": "score-bar", width: "100%", height: "16", "aria-hidden": "true", focusable: "false" });
+          sb.appendChild(svg("rect", { "class": "score-track", x: "0", y: "0.5", width: "100%", height: "15", rx: "3" }));
+          if (fill > 0) sb.appendChild(svg("rect", { "class": "score-fill", x: "0", y: "0.5", width: r1(fill) + "%", height: "15", rx: "3" }));
+          points.forEach(function (v) {
+            run += v;
+            if (v > 0 && run < fill - 0.5) sb.appendChild(svg("line", { "class": "score-cut", x1: r1(run) + "%", x2: r1(run) + "%", y1: "1", y2: "15" }));
+          });
+          side.appendChild(sb);
+          if (it.parts) {
+            var pl = el("ul", "parts");
+            PARTS.forEach(function (p) {
+              var pi = el("li", null, p[1] + " ");
+              pi.appendChild(el("b", null, isNum(parts[p[0]]) ? fmt(parts[p[0]]) : "0"));
+              pl.appendChild(pi);
+            });
+            side.appendChild(pl);
+          }
+          if (rows(it.signals).length) {
+            var sg = el("ul", "signals");
+            rows(it.signals).forEach(function (x) {
+              var si = el("li");
+              si.appendChild(el("b", null, (x.name || "Signal") + ": "));
+              si.appendChild(document.createTextNode(x.value === null || x.value === undefined ? "" : String(x.value)));
+              sg.appendChild(si);
+            });
+            main.appendChild(sg);
+          }
+          ul.appendChild(add(li, main, side));
+        });
+        s.appendChild(ul);
+      });
+    })();
+
+    /* ---- the view switcher: #week, #list, #sales and #ideas open their view;
+       any other anchor (#recipes, #runs ...) opens the view it sits in ---- */
+    var NAMES = { home: "Kitchen home", week: "This week", list: "Email list", sales: "Sales", ideas: "What to make next" };
+    var nav = document.getElementById("views"), jump = document.getElementById("jump"), skip = document.querySelector(".skip");
+    var shown = "home";
+    function route(ev) {
+      var id = (location.hash || "").slice(1), target = null;
+      try { id = decodeURIComponent(id); } catch (e) { /* keep the raw hash */ }
+      if (id) target = document.getElementById(id);
+      var panel = target && target.closest ? target.closest(".view") : null;
+      var name = panel && own(NAMES, panel.id) ? panel.id : "home", changed = name !== shown;
+      shown = name;
+      Object.keys(NAMES).forEach(function (v) { document.getElementById(v).hidden = v !== name; });
+      Array.prototype.forEach.call(nav.querySelectorAll("a"), function (a) {
+        if (a.getAttribute("href") === "#" + name) a.setAttribute("aria-current", "page");
+        else a.removeAttribute("aria-current");
+      });
+      jump.hidden = name !== "home";
+      if (skip) {
+        skip.setAttribute("href", name === "home" ? "#recipes" : "#" + name + "-h");
+        skip.textContent = name === "home" ? "Skip to recipes in progress" : "Skip to " + NAMES[name];
+      }
+      drawCharts();
+      if (!changed) return;
+      if (target !== panel) { target.scrollIntoView(); return; }
+      if (!ev) return;
+      var box = nav.getBoundingClientRect(), title = document.getElementById(name + "-h");
+      if (box.bottom < 0 || box.top > window.innerHeight) panel.scrollIntoView();
+      if (title && !nav.contains(document.activeElement)) title.focus({ preventScroll: true });
+    }
+    window.addEventListener("hashchange", route);
+    if (window.ResizeObserver) {
+      var watcher = new ResizeObserver(drawCharts);
+      charts.forEach(function (c) { watcher.observe(c.host); });
+    } else {
+      window.addEventListener("resize", drawCharts);
+    }
+    route();
+  })();
 })();
 </script>
