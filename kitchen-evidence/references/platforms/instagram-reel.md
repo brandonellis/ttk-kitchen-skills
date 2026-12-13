@@ -43,6 +43,8 @@ Recency-adjust: a 3-day-old reel at the median is outperforming.
 | Resolution | At least 720 px and 30 frames a second (Meta). 1080 x 1920 is the common recommendation. | Minimum: as above. 1080 x 1920: third-party guides (for example Hootsuite), not confirmed on a Meta page. | 2026-11-29 |
 | On-screen text | 8 words at most, never a copy of the spoken line. | House rule: `../../../kitchen-hooks/references/hook-writing-floor.md`, "Sentence craft". | 2026-11-29 |
 | The hook window | The first one to three seconds. | House rule: `kitchen-hooks` shoot and analyze modes. | 2026-11-29 |
+| Hashtags | Five at most, each one specific to the dish or the audience. | Instagram's help page on tagging, as reported by a review on 2026-12-13 ("up to 5 tags"); the page would not open again when re-checked, so confirm in the app. | 2026-12-13 |
+| Caption search phrase | The dish's plain name, as a parent would search it, appears once in the caption. | Instagram, "Breaking down how Instagram search works" (about.instagram.com/blog/announcements/break-down-how-instagram-search-works), as reported by the same review. | 2026-12-13 |
 
 ## Lead time
 
@@ -62,7 +64,7 @@ applies unchanged, with a connected source on top:
 | 1 | Instagram Graph API with the token in `~/.config/ttk/ig-token`. | Measured |
 | 2 | Business Discovery for other accounts, with the same token. | Public (API) |
 | 3 | A public read of the reels grid (see the tool ladder below). | Public (scraped) |
-| - | Insights screenshots or exports the user supplies: a first-class input at any point, often the fastest route to Measured. | Measured |
+| - | Something the user offers (a screenshot or an export of the account's own Insights): used when offered, never asked for. | Measured |
 
 ## Tool ladder
 
@@ -71,8 +73,11 @@ For public reads (rung 3 and scans of accounts Ali admires), in order:
 1. **Claude Code:** the gstack `/browse` skill (never the Chrome MCP tools),
    then web search.
 2. **Cowork or claude.ai:** the host's own browser tool, then web search.
-3. **Either host:** reel links or screenshots the user supplies - often the
-   only working path, so ask for them up front.
+
+Reel links the user names in the request are read like any other page. A
+screenshot is used when offered, never asked for. When no rung reads an
+account, say which rungs were tried and leave that account out; the scan
+goes on with the rest.
 
 About 30 reels per account per run, human pacing, one retry at most. Read
 only: never like, comment, follow, DM or post.

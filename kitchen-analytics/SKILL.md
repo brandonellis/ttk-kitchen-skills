@@ -58,10 +58,10 @@ of `<path>`. `/kitchen setup` checks the install.
 
 | Args | What it does | Output |
 |---|---|---|
-| `week` (or nothing) | The weekly review: the newest complete week against the site's own usual, the social platforms, the list, the path to a sale, what shipped, three decisions. | A week file and its brief; the "This week", "Email list" and "Sales" views of the home page |
-| `month` | The four weeks just ended against the four before and against last year: revenue per 1,000 visits, the refresh list, searches in reach, the season ahead, last month's decisions. | A week file marked as a month review and its brief; the same views |
-| `pages` | Page by page: spiking, slipping, busy with few sign-ups, signs up well with few views, and search queries in reach. | A week file and a pages brief |
-| `funnel` | The path from a visit to a sale, step by step, with what is and is not measured. | A week file and a funnel brief; the "Sales" view |
+| `week` (or nothing) | The weekly review: the newest complete week against the site's own usual, the social platforms, the list, the path to a sale, what shipped, three decisions. | A week file (`week-site-general-…json`) and its brief; the "This week", "Email list" and "Sales" views of the home page |
+| `month` | The four weeks just ended against the four before and against the same four weeks last year: revenue per 1,000 visits, the refresh list, searches in reach, the season ahead, last month's decisions. | A month file (`month-site-general-…json`) and its brief. It does not feed the home page |
+| `pages` | Page by page: spiking, slipping, busy with few sign-ups, signs up well with few views, and search queries in reach. | A pages file (`pages-site-general-…json`) and its brief. It does not feed the home page |
+| `funnel` | The path from a visit to a sale, step by step, with what is and is not measured. | A funnel file (`funnel-site-general-…json`) and its brief; the "Sales" view, when it is newer than the week file |
 | `ideas [list]` | Scores the ideas list: search and Pinterest demand, video appetite, own proof, business value, season. Verdicts with a publish-by date. | An ideas file and its brief; the "What to make next" view |
 | `tracking` | Audits what can be measured, and writes the fix list with who does each fix. | A tracking file and its brief; "What we cannot see yet" on the Sales view |
 | `help` | Print this table and stop. Unknown args: print it and ask, never guess. | - |
@@ -93,8 +93,12 @@ of `<path>`. `/kitchen setup` checks the install.
   never a grade.
 - **Small numbers are said small.** Use the script's reads as written:
   "usual", "too early to tell", "too few to call". Never promote one of
-  them to a finding. A week-over-week percentage on a count under 30 is not
-  written at all.
+  them to a finding. A percentage change on a count whose usual level is
+  under 30 is not written at all: the script leaves `change_pct` empty
+  there, and the brief does not work one out.
+- **Warnings are read first.** The script lists under `warnings` every row,
+  column, week and file it left out. Fix what can be fixed and run it
+  again; say the rest in the brief under "what the data cannot tell".
 - **Unknown stays unknown.** When the data does not show a cause, write "we
   do not know yet" and what would tell us. A cause that is a judgment is
   graded Inferred and written as a hypothesis; it never comes back later as
@@ -114,16 +118,20 @@ of `<path>`. `/kitchen setup` checks the install.
 ## Start of every run - pull (E3)
 
 Follow "Pull before you work" in `../kitchen-evidence/references/evidence-home.md`:
-one lookup per kind of file the run needs (`week-site-`, `ideas-site-`,
-`tracking-site-`), newest first, one result, in the `kitchen-analytics`
-sub-folder. If the local copy is missing or older, pull the newer one into
-`data/` and say so in the handback.
+one lookup per kind of file the run needs, by prefix and ending
+(`week-site-general-` ending `.json`, `ideas-site-general-` ending `.json`,
+`tracking-site-general-` ending `.json`; `month` also looks up
+`month-site-general-` ending `.md` for last month's decisions), newest
+first, one result, in the `kitchen-analytics` sub-folder. If the local copy
+is missing or older, pull the newer one into `data/` and say so in the
+handback.
 
 ## week - the weekly review
 
 1. **Ground.** Today's date; the newest complete week (Sunday to Saturday);
-   the 13 weeks ending there. Read the newest week file: its decisions are
-   last week's promises.
+   the 13 weeks ending there. Read the newest `week-site-general-…json`
+   file, and only that kind: its decisions are last week's promises. Month,
+   pages and funnel files carry no promises.
 2. **Fill the tables** (`references/tables.md`) from the connected
    platforms (`references/sources.md`), into a working folder outside the
    skill: the site from Google Analytics, the list and sales from Kit, the
@@ -131,6 +139,16 @@ sub-folder. If the local copy is missing or older, pull the newer one into
    is not connected. Ask once, up front, for the one number no connection
    reaches, the week's ad revenue. Do not wait on the answer; carry on
    without it.
+
+   **Ad revenue carries forward.** When the week's amount is given, write
+   `ads.csv` with that week and with every earlier week that has an
+   `ad_revenue` in the newest week file's `home.weeks[]`, copied as it
+   stands. The script then counts the weeks that have an amount and says
+   how many (`sales.ad_weeks`). When the amount is not given, write no row
+   for the week; with no amount for any week, leave `ads.csv` out. **An
+   amount given after the snapshot is saved** is never patched into it:
+   add the row to `ads.csv`, run the script again and save a new week file
+   with a new stamp.
 3. **Run the script** from this skill's folder (found as in "Finding shared
    files"):
 
@@ -140,13 +158,18 @@ sub-folder. If the local copy is missing or older, pull the newer one into
      --out <this folder>/data/week-site-general-<stamp>.json
    ```
 
-   On a non-zero exit, show the message and fix the table it names. No
-   Python on the host: follow "No Python on the host" in `tables.md`.
+   On a non-zero exit, show the message and fix the table it names. Then
+   read the `warnings` it prints: each names a row, column, week or file
+   that was left out. Fix the table and run again where that is possible.
+   No Python on the host: follow "No Python on the host" in `tables.md`.
 4. **What shipped.** From the other skills' records for those 13 weeks
-   (shoot files, drafts, pins records marked posted, emails sent in Kit):
-   date and one line each, newest first, eight at most. This is the
-   annotation beside the chart: a spike with a reel the day before has a
-   likely cause; a spike with nothing beside it does not.
+   (shoot files, drafts, pins records marked posted, email records): date
+   and one line each, newest first, eight at most. Read them from the
+   skills' local `data/` folders and from the evidence home through the
+   bounded listing `evidence-home.md` allows this mode (the 40 most
+   recently created files across the sub-folders), plus the emails sent in
+   Kit. This is the annotation beside the chart: a spike with a reel the
+   day before has a likely cause; a spike with nothing beside it does not.
 5. **Read it.** Start from the script's reads and flags, in this order:
    last week's decisions (done? did the number move?), then anything
    outside usual, then the list, then the path to a sale. For a channel or
@@ -158,66 +181,112 @@ sub-folder. If the local copy is missing or older, pull the newer one into
    `headline` (one sentence, the answer first), `decisions`, `shipped`,
    `list.window`, each social platform's top piece and any platform that
    is missing, and the product's name and price in `sales` (from
-   `../kitchen-email/references/3x5-method.md`).
+   `../kitchen-email/references/3x5-method.md`). Add words only; never
+   change a number the script wrote.
 7. **Write the brief**, `data/week-site-general-<stamp>.md`, in this order:
    the headline; the three decisions, each with its number, grade, command
    and the number expected to move; last week's decisions and what
    happened; views (top pages and everything else) and channels; the
    social platforms, each with the visits and sign-ups it sent; the list;
-   the path to a sale and revenue; what the data cannot tell (windows,
-   platforms that were not connected, anything thresholded); the platforms
-   read.
+   the path to a sale and revenue, with how many weeks of ad revenue were
+   counted (`sales.ad_weeks`); what the data cannot tell (windows,
+   platforms that were not connected, anything thresholded, every warning
+   the script left standing); the platforms read.
 8. **Check**, then **save and hand back**.
 
 ## month - the monthly review
 
 Run on the first week of a month, or when asked. Everything in `week`, plus
-the list under "The monthly review adds" in `metrics.md`. Fill the weekly
-tables for 26 weeks when the sources allow, and pull the same four weeks a
-year earlier for views, sign-ups, sales and ad revenue. Search Console
-supplies clicks by page and by query for 28 days against the same 28 days
-last year. Mark the file's `home.headline` as the month's, and name the
-brief `data/month-site-general-<stamp>.md`.
+the list under "The monthly review adds" in `metrics.md`.
+
+1. **Fill the weekly tables for 56 weeks** when the sources allow:
+   `site-weeks` first, then `subscribers`, `sales` and `ads` as far back as
+   each goes. With 56 weeks the script sets the last four weeks beside the
+   same four a year earlier (`year_ago` in `four_weeks`). With fewer it
+   leaves `year_ago` out, and the brief says the history is not there yet;
+   last year is never worked out by hand. Keep `top-pages` and
+   `page-signups` to the newest 13 weeks.
+2. **Run the script in `month` mode**, which saves its own kind of file:
+
+   ```bash
+   python3 <this folder>/scripts/analyze.py month --in <tables folder> \
+     --asof <last day of the newest complete week> \
+     --out <this folder>/data/month-site-general-<stamp>.json
+   ```
+
+3. **Read `four_weeks`**: each number's last four weeks, the four before
+   and, when the history exists, the same four a year earlier.
+   `revenue_per_1000_visits` is ad plus product revenue over sessions, for
+   the weeks that have both, with the two parts shown apart and the number
+   of weeks counted. Use these as written.
+4. Search Console supplies clicks by page and by query for 28 days against
+   the same 28 days last year. Those comparisons are read from the tool and
+   quoted with their window; the script does not see them.
+5. Write the brief, `data/month-site-general-<stamp>.md`, beside the file.
+   A month file does not feed the home page and is not read for "last
+   week's decisions"; next month reads this brief for last month's.
 
 ## pages - page by page
 
-1. Fill `site-weeks`, `top-pages` (top 25 a week) and `page-signups`, run
-   the script as in `week`.
-2. From Search Console, for the pages the script marks slipping: clicks,
-   impressions and position, the last 28 days against the same days last
-   year. A page is a refresh candidate only with a second sign
-   (`metrics.md`). "Impressions steady, clicks falling, position steady" is
-   a changed results page, not a tired post: say so and leave the post.
+1. Fill `site-weeks`, `top-pages` (top 25 a week) and `page-signups`, and
+   run the script in `pages` mode, with
+   `--out <this folder>/data/pages-site-general-<stamp>.json`. The file
+   holds the page states and `pages_window`, the weeks both the views and
+   the sign-ups are counted over; say that window in the brief. When Kit's
+   sign-up window is not the 13 weeks the rules expect, pass
+   `--signup-weeks <N>`.
+2. From Search Console, for the pages the script marks slipping: clicks
+   for the last 28 days against the same days last year (clicks only: see
+   the reading rule in `metrics.md`), and clicks, impressions and position
+   for the last 28 days against the 28 before. A page is a refresh
+   candidate only with a second sign (`metrics.md`). "Impressions steady,
+   clicks falling, position steady" between those two recent periods is a
+   changed results page, not a tired post: say so and leave the post. For
+   each refresh candidate, list the searches it still earns clicks for.
 3. From Search Console, the searches in reach: positions 11 to 30 with real
    impressions, grouped by page.
-4. Write `data/pages-site-general-<stamp>.md`: four short lists (spiking
-   now; refresh candidates with both signs; busy with few sign-ups; signs
-   up well with few views), then searches in reach, each line with its
-   numbers and the command that acts on it. Top steady pages are named as
-   "leave alone".
+4. Write `data/pages-site-general-<stamp>.md` beside the file: four short
+   lists (spiking now; refresh candidates with both signs; busy with few
+   sign-ups; signs up well with few views), then searches in reach, each
+   line with its numbers and the command that acts on it. Top steady pages
+   are named as "leave alone". A pages file does not feed the home page.
 
 ## funnel - the path to a sale
 
 1. Load `references/tracking.md`, section 3. Fill `funnel.csv` with its four
    rows for the last 4 weeks (13 when sales are fewer than 10): site
    visits, sales page visits, buy-button clicks, purchases. A step that is
-   not measured keeps its row with an empty count.
-2. Add sales-page visits by source, and for the sales in the window a
+   not measured keeps its row with an empty count. Say the window in the
+   brief and in `sales.note`.
+2. Work out sales-page visits by source, and for the sales in the window a
    **tally** of the buyers' sign-up source and form (from Kit). Count them
    in the session; save only the tally, and only when it has five or more
-   sales in it, so no line can point at one person.
-3. Run the script as in `week`, then write `data/funnel-site-general-<stamp>.md`:
-   the rates between steps with their ranges; what is not tracked and what
-   that hides; where sales-page visits come from; the tally. State plainly
-   that which visit produced which sale cannot be known with this set-up.
+   sales in it, so no line can point at one person. If the by-source
+   numbers are written down as a table, name it
+   `visits-to-sales-page-by-source.csv` and keep it out of the tables
+   folder: the script reads only the tables in `tables.md`, and names any
+   other file it finds under `warnings`.
+3. Run the script in `funnel` mode, with
+   `--out <this folder>/data/funnel-site-general-<stamp>.json`, add
+   `product`, `price`, `currency` and `note` to `home.sales`, then write
+   `data/funnel-site-general-<stamp>.md`: the rates between steps with
+   their ranges; what is not tracked and what that hides; where sales-page
+   visits come from; the tally. State plainly that which visit produced
+   which sale cannot be known with this set-up. When this file is newer
+   than the newest week file, the home page takes its `home.sales` for the
+   "Sales" view; nothing else on the page changes.
 
 ## ideas - what to make next
 
 1. Load `references/idea-scoring.md`. Get the list from the connected
    ideas table (`sources.md`), or from the `[list]` given.
 2. Take the readings into `ideas.csv` as that file describes: one shared
-   anchor term in every chart, medians not best cases, a check for a twin
-   already posted. A reading that cannot be taken stays empty.
+   anchor term in every chart, with the anchor's own reading from that
+   chart beside each idea (`google_anchor`, `pinterest_anchor`), medians
+   not best cases, a check for a twin already posted. A reading that cannot
+   be taken stays empty. The script words an empty cell as "no reading",
+   and an idea with no reading at all comes back "Not scored", never "Low
+   demand".
 3. Run the script:
 
    ```bash
@@ -226,9 +295,12 @@ brief `data/month-site-general-<stamp>.md`.
      --out <this folder>/data/ideas-site-general-<stamp>.json
    ```
 
-4. Add `anchor` to the file. Write `data/ideas-site-general-<stamp>.md`:
-   the dated work first, then the strongest two or three bets with the
-   format to shoot, then what changed since the last ideas file.
+4. Read the file's `warnings` (a column or a `ties_to` it could not read)
+   and fix the table if any. Add `anchor` to the file. Write
+   `data/ideas-site-general-<stamp>.md`: the dated work first, then the
+   strongest two or three bets with the format to shoot, then the ideas
+   that are not scored and which reading each is missing, then what changed
+   since the last ideas file.
    `kitchen-hooks trends` reads this file as its external-demand rung.
 
 ## tracking - what we can and cannot see
@@ -254,7 +326,9 @@ One batch, then stop:
   (`grep -c "$(printf '\342\200\224')" <file>` returns 0), no emoji.
 - Provenance: every number has a source, a window and a grade; no Inferred
   cause reads as Measured; every "too few to call" from the script is still
-  "too few to call" in the prose.
+  "too few to call" in the prose; no percentage stands where the script
+  left `change_pct` empty; every line in `warnings` is either fixed or said
+  in the brief.
 - Privacy: no email address, name of a subscriber, account id or key
   anywhere in the brief or the JSON.
 
@@ -264,9 +338,11 @@ Fix once, re-check once, ship.
 
 This skill publishes no page of its own. Its numbers live in the analytics
 views of the kitchen home page (15.14), which `/kitchen home` fills from the
-newest week, ideas and tracking files (`references/snapshot.md`). The views
-are "This week", "Email list", "Sales" and "What to make next"; each has
-its own address on the home page (`#week`, `#list`, `#sales`, `#ideas`).
+newest week, ideas and tracking files (`references/snapshot.md`). A funnel
+file newer than the week file supplies the "Sales" view; month and pages
+files do not feed the page. The views are "This week", "Email list",
+"Sales" and "What to make next"; each has its own address on the home page
+(`#week`, `#list`, `#sales`, `#ideas`).
 
 ## Save and hand back
 

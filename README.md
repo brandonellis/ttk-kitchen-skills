@@ -20,9 +20,9 @@ content-generation skill.
 |---|---|
 | **`kitchen`** | Router. `full` runs the hooks-and-post pipeline; `guide` walks it with checkpoints; `update` reworks one piece of a creation that already ran; `setup` checks the install; `home` publishes the kitchen home page; `instagram` / `post` / `email` / `pins` / `evidence` / `analytics` dispatch to the workers. |
 | **`kitchen-hooks`** | Instagram reel hooks tailored to real footage (`shoot`), plus `trends` and `refresh`. `analyze` and `study` still work and are handed to `kitchen-evidence`. |
-| **`kitchen-post`** | A fresh blog post from the shoot, in the site's measured voice, delivered on the same creation kit. Net-new by default; pivots to a complementary angle when a post on the recipe already exists. |
-| **`kitchen-email`** | The weekly Sunday email in Kit: 1-3 seasonal recipes from the site, a starter intro for Ali to rewrite, a 3x5 Dinner Prep Method sale box in sale windows and a 3x5 P.S. every week, in the TTK palette. Saves an **unsent Kit draft** only; Ali schedules it. Runs on its own, not as part of `full`. |
-| **`kitchen-pins`** | Three researched Pinterest pins for a live post, built in **Canva** on the Toddler Kitchen brand kit, each with title, description, alt text and a tracked link, on one review page per recipe. Also `next` (what to pin this week), `update` and `posted`. Never posts to Pinterest. Runs on its own, after a post is live. |
+| **`kitchen-post`** | A fresh blog post from the shoot, in the site's measured voice, delivered on the same creation kit. Net-new by default; pivots to a complementary angle when a post on the recipe already exists. Drafts and recipe card data are saved with dated names and shared with both accounts. |
+| **`kitchen-email`** | The weekly Sunday email in Kit, skimmable on a phone: one featured recipe (the newest post), a short seasonal roundup of up to nine more in two or three groups with their photos, one dietitian tip written through a responsive feeding lens, a 3x5 Dinner Prep Method sale box in sale windows and a 3x5 P.S. every week, in the TTK palette. Every curated tip carries a source check and waits for Ali's approval (`tip approve`), once per write-up. Saves an **unsent Kit draft** and a preview page only; Ali schedules it. Runs on its own, not as part of `full`. |
+| **`kitchen-pins`** | Three researched Pinterest pins for a live post, built in **Canva** from the suite's five layouts (by copying a saved template, or generating from a brief when no template exists yet), each with title, description, alt text, a suggested board and a tracked link, on one review page per recipe. Also `next` (what to pin this week), `update` and `posted`. Never posts to Pinterest. Runs on its own, after a post is live. |
 | **`kitchen-evidence`** | What is working, graded and cited: `scan` a platform and topic, `mine` a table of real hooks into patterns, `teardown` one reel or pin, and `results` for own numbers. Feeds `kitchen-pins` and `kitchen-hooks`. Read-only on every platform. |
 | **`kitchen-analytics`** | The business numbers, read against the site's own usual and turned into at most three decisions: `week` (site views split into top pages and everything else, where visits came from, how each social platform did, the list, the path to a sale), `month`, `pages` (spiking, slipping, busy with few sign-ups, searches in reach), `funnel`, `ideas` (a scored list of what to make next, with publish-by dates) and `tracking` (what cannot be measured yet, and who fixes it). Fills the numbers views of the kitchen home page. Read-only on every platform. |
 
@@ -60,6 +60,9 @@ the combined pipeline.
 kitchen/SKILL.md                        router: pipeline, setup, home
 kitchen/references/
   home-page.html                        the designed home page template, with the numbers views; style source for the other pages
+kitchen/scripts/
+  fill_page.py                          fills a page template's data slot safely (home page, email preview)
+  test_fill_page.py                     script tests, run by hand
 kitchen-hooks/SKILL.md                  reel hooks; analyze and study hand off to kitchen-evidence
 kitchen-hooks/references/
   hook-writing-floor.md                 the food-positive + catchy voice rules (four grep gates)
@@ -72,8 +75,10 @@ kitchen-post/references/
   recipe-structure.md                   WP Recipe Maker schema and create path
 kitchen-email/SKILL.md                  weekly Sunday Kit email (draft only)
 kitchen-email/references/
-  email-template.md                     email shape + measured email voice
-  kit-layout.md                         Kit template, brand palette, block build
+  email-template.md                     email shape, section rules, word budget + measured email voice
+  kit-layout.md                         palette, sizes, the Kit block for each part, fallbacks
+  email-preview.html                    the designed preview page: review notes, tip check, the email
+  tip-lens.md                           the responsive feeding lens, sources, the tip check, approval
   seasonal-calendar.md                  month-by-month fit + sale windows
   3x5-method.md                         3x5 product facts and off-limits claims
 kitchen-evidence/SKILL.md               scan, mine, teardown, results
@@ -131,17 +136,23 @@ one is available and degrade gracefully when it isn't.
 `/kitchen setup` reports each of these as ready or missing.
 
 **Canva connector - required for finished pins.** `kitchen-pins` builds every
-pin in Canva on the Toddler Kitchen brand kit and puts each design's edit
-link on the review page. The brand kit needs Canva Pro or above; without it,
-pins use the palette written in the Pinterest profile. Without the connector,
+pin in Canva and puts each design's edit link on the review page. The
+reliable route is five templates built once in Ali's Canva, one per layout
+(`kitchen-evidence/references/platforms/pinterest.md`, "As Canva
+templates"); the skill copies a template and swaps in the words and the
+photo. Until they exist it generates each pin from a written brief on the
+Toddler Kitchen brand kit, which needs Canva Pro or above; without the
+kit, pins use the palette written in the Pinterest profile. Saving an
+edited design asks for approval once per run. Without the connector,
 pins arrive as copy plus a design brief. For real pin previews on the review
 page, add `media.canva.com` and `export-download.canva.com` to the allowed
 domains (Settings, Capabilities).
 
 **Google Drive connector - required for the shared evidence folder.** A
 private folder named exactly `TTK Kitchen Evidence`, with sub-folders
-`kitchen-evidence`, `kitchen-hooks`, `kitchen-pins` and `kitchen-analytics`,
-shared with Ali's and Brandon's accounts only (no link sharing). `/kitchen setup` offers to
+`kitchen-evidence`, `kitchen-hooks`, `kitchen-pins`, `kitchen-analytics`,
+`kitchen-email` and `kitchen-post`, shared with Ali's and Brandon's accounts
+only (no link sharing). `/kitchen setup` offers to
 create it and asks first. Files there are never edited: every save is a new
 dated file. Without Drive, everything still works and is "saved locally
 only".
@@ -176,8 +187,8 @@ Passwords, then store (chmod 600):
 Prod posts are always created as **drafts**; a human publishes.
 
 **Instagram Graph API token - optional.** Only for *Measured* reel analysis
-(reach / saves / shares / watch time). The suite works without it, via
-user-provided Insights screenshots or a `/browse` read of the public grid.
+(reach / saves / shares / watch time), when no Instagram connection is on
+the account. The suite works without it, from a read of the public grid.
 Setup and endpoints in `kitchen-hooks/references/instagram-data.md`
 (`~/.config/ttk/ig-token`, `ig-user-id`, `app-id`, `app-secret`).
 
@@ -211,8 +222,14 @@ No analytics, brand kit id or Drive id is ever written into this repo.
    `/kitchen setup` offer to), share it with the two accounts only, and
    upload copies of the local `data/` files under dated names. The steps are
    in `kitchen-evidence/references/evidence-home.md`, "One-time setup". A
-   folder made before 0.4.0 needs one more sub-folder, `kitchen-analytics`.
-3. **Tracking, once.** Run `/kitchen analytics tracking` and work through
+   folder made earlier needs the newer sub-folders: `kitchen-analytics`
+   (0.4.0), `kitchen-email` and `kitchen-post` (0.5.0). `/kitchen setup`
+   offers to add them.
+3. **Pin templates, once.** Build the five pin templates in Canva from
+   "As Canva templates" in the Pinterest profile, named exactly as listed
+   there. The mock pins on the "Pin layouts" page show what each should
+   look like.
+4. **Tracking, once.** Run `/kitchen analytics tracking` and work through
    its fix list. The two that matter most: switch on Kit's automatic tags
    for email links (Ali), and make the buy-button click a key event in
    Google Analytics (Brandon). The steps are in
@@ -224,6 +241,7 @@ No analytics, brand kit id or Drive id is ever written into this repo.
 python3 kitchen-evidence/scripts/test_mine.py
 python3 kitchen-evidence/scripts/test_gates.py
 python3 kitchen-analytics/scripts/test_analyze.py
+python3 kitchen/scripts/test_fill_page.py
 ```
 
 `test_gates.py` runs the writing floor's four `grep -ciE` gates on a fixture
@@ -241,7 +259,7 @@ keep it green.
 | "Evidence saved locally only" | Drive was not connected, the folder was not found, or the write was refused. | Connect Drive or create the folder; the next connected run offers to upload what was missed. |
 | "Two folders named TTK Kitchen Evidence" | Drive search found two folders. | Keep one, rename or remove the other. |
 | `mine.py: error: no metric column found … Headers found: …` | The table has no column the platform's metric rule knows. | Say which column to rank on; the skill re-runs with `--metric "<column>"`. |
-| `mine.py: error: no hook column found …` | No title, hook or overlay column. | Rename the column, or export with titles included. |
+| `mine.py: error: no hook column found …` | No title, hook or overlay column. | Rename the column so the table carries the titles. |
 | "No own-numbers source connected" | `results` found no analytics source. | Connect one per platform; `/kitchen setup` lists what was found. |
 | `analyze.py: <file> has no column for <name>. Headers found: …` | A table's header does not match the shapes in `kitchen-analytics/references/tables.md`. | Rename the header; the skill never guesses a column. |
 | `analyze.py: no tables found in <folder>` | The weekly review had nothing to read: no analytics or social platform is connected in this chat. | Switch the connections on; `/kitchen setup` lists what was found. |
@@ -271,7 +289,13 @@ In the host where Ali works, after installing the seven folders:
    whether Google Trends and Pinterest Trends can be read in public from
    this host.
 
-Each finding becomes an issue and drives a 0.4.x revision.
+9. `/kitchen email`: whether Kit accepts every block in
+   `kitchen-email/references/kit-layout.md` (a row inside a row, borders,
+   two photos side by side on a phone), which fallbacks were needed, and
+   whether the preview page shows photos once the site's image address is
+   on the allowed list. Then `/kitchen email tip approve`.
+
+Each finding becomes an issue and drives a 0.5.x revision.
 
 ## Keeping this repo current
 

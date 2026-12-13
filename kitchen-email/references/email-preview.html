@@ -1,0 +1,703 @@
+<title>Sunday email preview</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="claude:viewport-fit-sides" content="cover">
+<!--
+  The Toddler Kitchen - Sunday email preview template (kitchen-email).
+
+  What it is: the page Ali and Brandon read before the Kit draft is
+  scheduled. It has two parts. Above, the review notes (send date, subject
+  options, preview text, the tip check, the Kit draft link, things to
+  confirm). They are not part of the email. Below, the email itself in a
+  600 px card, drawn only with things Kit's blocks can express, so what is
+  approved here is what gets built in Kit.
+
+  At run time ONLY the JSON line between the SLOT email-data markers
+  changes. Fill it with ../../kitchen/scripts/fill_page.py (slot id
+  email-data) and keep everything else byte for byte.
+
+  Rules for the JSON:
+  - Every key is optional. A missing section is left out (no sale box in a
+    normal week); an empty page shows its designed empty state.
+  - Write every "<" inside a JSON string value as the escape \u003c, so
+    text can never close the script tag or open a comment. Writing all
+    non-ASCII characters (emoji, accents) as \uXXXX escapes is safest too.
+  - Links must start with https:// - anything else is shown as plain text.
+  - Image "src" must be https://... or a data:image/(jpeg|png|webp);base64
+    URI. Anything else, an empty src, or an image that fails to load shows
+    a placeholder box carrying the alt text.
+  - Text is put on the page with textContent, never as HTML, so everything
+    fetched or written stays data.
+  - Images show at their own shape, as they will in Kit. Give the hero a
+    4:3 crop about 1120 px wide and each tile a square crop about 480 px
+    wide (on the site's image CDN: resize=1120,840 and resize=480,480).
+
+  Shape (see the layout notes in kit-layout.md for the full build sheet):
+    send_date, subjects[{text, recommended}], preview_text, kit_draft_url,
+    confirm[], banner{src, alt}, greeting, intro[], intro_draft,
+    hero{label, title, url, image{src, alt}, blurb, list_lead, list[],
+    button}, sale{heading, text[], button, url},
+    favourites{heading, intro, note_style, groups[{heading,
+    tiles[{src, alt, url}], links[{title, url, note}]}]},
+    tip{heading, opening, bullets[{lead, text}], bonus, related_lead,
+    related[{title, url}], status, approved_on, check[{statement, basis,
+    source, url, quote, source_date, checked}]},
+    signoff, name, ps{text, button, url}, bio{avatar{src, alt}, text},
+    social[{label, url}], footer, stack_tiles.
+  Three keys only change how the page draws: tip.status ("pending" shows
+  the TIP DRAFT label; "approved" and "own" do not), favourites.note_style
+  ("inline" puts each note after " - " on the title's line instead of on
+  its own line) and stack_tiles (true shows the photo tiles stacked at
+  200 px, the fallback if Kit stacks a row's columns on a phone).
+
+  Brand rules: TTK palette only - document #F5F4F5, card #FFFFFF, text
+  #32373C, headings #555555, teal band #E3EDEF, pink box #F9EEEF, tip border
+  and divider #72A6AF, recipe button #8DBEC7, 3x5 buttons #E4ACAD, gold
+  #EFC795 on the sale box only. Dark text on teal and pink, never white.
+  Links are dark and underlined (teal is too faint as text). System sans
+  only, no web fonts, no serif. One light look, no dark theme: an email is
+  light. Two buttons in a normal week (hero teal, P.S. pink); the sale box
+  adds a third. Everything else is a text link.
+-->
+<style>
+/* Two parts on the grey document background: the review notes (plain, on
+   the grey, never white) and the email (the one white card). Mobile first,
+   one type scale at every width because Kit has one. Spacing on a 4 px
+   grid; more space above a heading than below it. */
+:root {
+  color-scheme: light;
+  --doc: #F5F4F5;
+  --card: #FFFFFF;
+  --ink: #32373C;
+  --heading: #555555;
+  --teal: #72A6AF;
+  --teal-btn: #8DBEC7;
+  --teal-tint: #E3EDEF;
+  --pink: #E4ACAD;
+  --pink-tint: #F9EEEF;
+  --gold: #EFC795;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+}
+html { background: #F5F4F5; }
+body {
+  margin: 0;
+  background: #F5F4F5;
+  color: #32373C;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+.page {
+  box-sizing: border-box;
+  padding: 28px max(16px, env(safe-area-inset-right, 0px)) 56px max(16px, env(safe-area-inset-left, 0px));
+  background: var(--doc);
+  color: var(--ink);
+  font-family: var(--sans);
+  overflow-wrap: break-word;
+}
+.col { box-sizing: border-box; max-width: 600px; margin-left: auto; margin-right: auto; }
+/* reset at zero specificity, so every rule below can set its own spacing */
+:where(.page) :where(p, ul, ol, h1, h2, h3, h4) { margin: 0; padding: 0; }
+.page a { color: var(--ink); text-decoration: underline; text-underline-offset: 2px; }
+.page a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 2px; }
+.page strong { font-weight: 700; }
+
+/* ---------- review notes (not part of the email) ---------- */
+.review h1 { font-size: 24px; line-height: 1.25; font-weight: 700; color: var(--ink); text-wrap: balance; }
+.rv-sum { margin-top: 6px; color: var(--ink); }
+.rv-block { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--teal); }
+.rv-label {
+  margin-bottom: 8px;
+  font-size: 13px; line-height: 1.4; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--heading);
+}
+.rv-sub { margin-top: 16px; }
+.rv-empty { color: var(--heading); }
+.meta { display: block; font-size: 14px; line-height: 1.5; color: var(--heading); }
+.meta strong { color: var(--ink); }
+.subjects { padding-left: 22px; }
+.subjects li { margin-bottom: 12px; padding-left: 2px; }
+.subjects li:last-child { margin-bottom: 0; }
+.subj { font-weight: 400; }
+.subjects li.is-rec .subj { font-weight: 700; }
+.pill {
+  display: inline-block; margin-left: 8px; padding: 1px 10px;
+  border: 1px solid var(--teal); border-radius: 999px;
+  background: var(--teal-tint); color: var(--ink);
+  font-size: 13px; line-height: 1.5; font-weight: 700; white-space: nowrap;
+  vertical-align: 1px;
+}
+.status {
+  display: inline-block; padding: 4px 14px;
+  border: 1px solid var(--teal); border-radius: 999px;
+  background: var(--teal-tint); color: var(--ink);
+  font-size: 15px; line-height: 1.5; font-weight: 700;
+}
+.status.is-pending { border-color: var(--pink); background: var(--pink-tint); }
+.rv-how { margin-top: 10px; }
+.checks { list-style: none; margin-top: 14px; display: grid; gap: 10px; }
+.check { padding: 14px 16px; border-radius: 8px; background: var(--teal-tint); color: var(--ink); }
+.check.is-gap { padding: 12px 14px; border: 2px solid var(--pink); background: var(--pink-tint); }
+.check-statement { font-weight: 700; }
+.check-row { margin-top: 6px; }
+.check-quote { margin-top: 4px; font-style: italic; }
+.check .meta { margin-top: 4px; color: var(--ink); }
+.gap-flag { margin-top: 6px; font-weight: 700; }
+.warn {
+  margin-top: 12px; padding: 12px 14px;
+  border: 2px solid var(--pink); border-radius: 8px;
+  background: var(--pink-tint); color: var(--ink); font-weight: 700;
+}
+.rv-list { padding-left: 22px; }
+.rv-list li { margin-bottom: 6px; padding-left: 2px; }
+.rv-list li:last-child { margin-bottom: 0; }
+.email-caption {
+  margin-top: 36px; margin-bottom: 10px; padding-top: 16px;
+  border-top: 1px solid var(--teal);
+  font-size: 13px; line-height: 1.4; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase; color: var(--heading);
+}
+
+/* ---------- the email ----------
+   Only what a Kit block can carry: no letter-spacing, no balanced wrapping,
+   no shadows or gradients; one size per text style at every width. */
+.card { background: var(--card); color: var(--ink); padding: 28px 20px 24px; }
+.card p { font-size: 16px; line-height: 1.6; }
+.card img { display: block; width: 100%; height: auto; }
+.page a.img-link { display: block; text-decoration: none; }
+.banner { margin-bottom: 24px; }
+.greeting { margin-bottom: 16px; }
+.card p.draft-label { margin-bottom: 8px; font-size: 14px; line-height: 1.4; font-weight: 700; color: var(--ink); }
+.intro p + p { margin-top: 12px; }
+
+/* placeholder for a missing, refused or broken image */
+.ph {
+  box-sizing: border-box; width: 100%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  padding: 12px; border: 1px solid var(--teal); border-radius: 8px;
+  background: var(--teal-tint); color: var(--ink); text-align: center; overflow: hidden;
+}
+.ph-tag { font-size: 13px; line-height: 1.4; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--heading); }
+.ph-alt { font-size: 14px; line-height: 1.4; }
+.ph.is-hero { aspect-ratio: 4 / 3; }
+.ph.is-banner { aspect-ratio: 4 / 1; }
+.ph.is-tile { aspect-ratio: 1 / 1; padding: 8px; border-radius: 6px; background: var(--card); }
+.ph.is-tile .ph-alt { font-size: 13px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+.ph.is-avatar { width: 72px; height: 72px; padding: 0; border-radius: 50%; font-size: 24px; line-height: 1; font-weight: 700; color: var(--heading); }
+
+/* hero: the one thing that leads */
+.hero { margin-top: 32px; }
+/* The label is a ribbon: a full-width teal band that sits flush on top of
+   the featured photo, so the eye lands on "new" before anything else. */
+.card p.hero-label {
+  margin: 0; padding: 10px 16px;
+  background: var(--teal-btn); color: var(--ink);
+  font-size: 16px; line-height: 1.3; font-weight: 700; text-transform: uppercase;
+  border-radius: 8px 8px 0 0;
+}
+.hero img, .banner img { border-radius: 8px; }
+.hero.has-label img, .hero.has-label .ph { border-radius: 0 0 8px 8px; }
+.hero.no-img p.hero-label { border-radius: 8px; }
+.hero-title { margin-top: 18px; font-size: 28px; line-height: 1.2; font-weight: 700; color: var(--heading); }
+.hero-blurb { margin-top: 10px; }
+.hero-lead { margin-top: 16px; font-weight: 700; }
+.mini { margin-top: 6px; padding-left: 22px; }
+.mini li { margin-bottom: 2px; padding-left: 2px; }
+.btn-row { margin-top: 20px; }
+.btn {
+  box-sizing: border-box; display: inline-block; max-width: 100%; min-height: 46px;
+  padding: 13px 24px; border-radius: 8px;
+  font-size: 16px; line-height: 20px; font-weight: 700; text-align: center;
+}
+.page a.btn, .page span.btn { color: var(--ink); text-decoration: none; }
+.btn-teal { background: var(--teal-btn); }
+.btn-pink { background: var(--pink); }
+.page a.btn:hover { text-decoration: underline; }
+
+/* boxes: sale (pink tint, gold border), band (teal tint), tip (teal border), P.S. (pink tint) */
+.fun { font-size: 22px; line-height: 1.25; font-weight: 700; color: var(--heading); }
+.sale { margin-top: 32px; padding: 22px 20px 24px; border: 2px solid var(--gold); border-radius: 8px; background: var(--pink-tint); }
+.sale p { margin-top: 8px; }
+.band { margin-top: 36px; padding: 24px 20px 26px; border-radius: 8px; background: var(--teal-tint); }
+.band-intro { margin-top: 6px; }
+.group { margin-top: 28px; }
+.group-title { font-size: 18px; line-height: 1.3; font-weight: 700; color: var(--heading); }
+.tiles { margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.tiles img { border-radius: 6px; }
+.tiles.is-stacked { grid-template-columns: 1fr; }
+.tiles.is-stacked .tile { max-width: 200px; }
+.picks { margin-top: 14px; }
+.pick + .pick { margin-top: 12px; }
+.pick-title { font-weight: 700; }
+.tip { margin-top: 36px; padding: 22px 20px 24px; border: 2px solid var(--teal); border-radius: 8px; background: var(--card); }
+.tip-open { margin-top: 8px; }
+.tip-list { margin-top: 10px; padding-left: 22px; }
+.tip-list li { margin-bottom: 8px; padding-left: 2px; }
+.tip-list li:last-child { margin-bottom: 0; }
+.tip-bonus, .tip-related { margin-top: 12px; }
+.tip-related a { font-weight: 700; }
+.signoff { margin-top: 32px; }
+.signoff p + p { margin-top: 4px; }
+.ps { margin-top: 28px; padding: 22px 20px 24px; border-radius: 8px; background: var(--pink-tint); }
+
+/* kept from her template: bio row, divider, social links, footer */
+.bio { margin-top: 36px; display: flex; align-items: center; gap: 16px; }
+.bio img { flex: none; width: 72px; height: 72px; border-radius: 50%; object-fit: cover; }
+.bio .ph { flex: none; }
+.rule { margin-top: 24px; border: 0; border-top: 2px solid var(--teal); height: 0; }
+.social { margin-top: 12px; text-align: center; }
+.social a, .social span { display: inline-block; margin: 0 8px; padding: 8px 4px; }
+.footer { padding: 20px 20px 0; text-align: center; color: var(--heading); }
+.footer p { font-size: 14px; line-height: 1.6; }
+.footer .links span { text-decoration: underline; text-underline-offset: 2px; color: var(--ink); }
+.empty-email { color: var(--heading); }
+</style>
+
+<div class="page">
+  <section class="col review" id="review" aria-label="Review notes, not part of the email"></section>
+  <p class="col email-caption" id="email-caption">The email, as a reader sees it</p>
+  <article class="col" id="email" aria-label="The email"></article>
+  <noscript><p class="col">This page needs JavaScript to show the email.</p></noscript>
+</div>
+
+<!-- SLOT email-data: /kitchen-email replaces the JSON below. Keep the tags. -->
+<script type="application/json" id="email-data">
+{"send_date": "", "subjects": [], "preview_text": "", "kit_draft_url": "", "confirm": [], "greeting": "", "intro": [], "intro_draft": true, "hero": null, "sale": null, "favourites": null, "tip": null, "signoff": "", "name": "", "ps": null, "bio": null, "social": [], "footer": ""}
+</script>
+<!-- /SLOT email-data -->
+
+<script>
+(function () {
+  "use strict";
+  var DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  var DOT = " \u00B7 ";
+
+  var data = {};
+  try { data = JSON.parse(document.getElementById("email-data").textContent) || {}; }
+  catch (e) { data = {}; }
+  if (typeof data !== "object" || Array.isArray(data)) data = {};
+
+  /* ---------- helpers ---------- */
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined && text !== null) n.textContent = String(text);
+    return n;
+  }
+  function txt(s) { return document.createTextNode(String(s)); }
+  function str(v) { return typeof v === "string" ? v.trim() : (typeof v === "number" ? String(v) : ""); }
+  function list(v) { return Array.isArray(v) ? v : []; }
+  function obj(v) { return v && typeof v === "object" && !Array.isArray(v) ? v : null; }
+  function paras(v) {
+    var a = typeof v === "string" ? [v] : list(v);
+    return a.map(str).filter(function (s) { return s !== ""; });
+  }
+  function safeUrl(u) { return typeof u === "string" && /^https:\/\/[^\s]+$/i.test(u) ? u : null; }
+  function safeImg(u) {
+    if (typeof u !== "string") return null;
+    if (/^https:\/\/[^\s]+$/i.test(u)) return u;
+    if (/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(u)) return u;
+    return null;
+  }
+  /* A link when the address is https, the same words as plain text when not. */
+  function link(label, url, cls) {
+    var href = safeUrl(url);
+    var a = el(href ? "a" : "span", cls, label);
+    if (href) { a.href = href; a.rel = "noopener"; a.target = "_blank"; }
+    return a;
+  }
+  function parseDate(s) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str(s));
+    if (!m) return null;
+    var d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+    if (isNaN(d.getTime()) || d.getUTCMonth() !== Number(m[2]) - 1) return null;
+    return d;
+  }
+  function longDate(s) {
+    var d = parseDate(s);
+    return d ? DAYS[d.getUTCDay()] + " " + d.getUTCDate() + " " + MONTHS[d.getUTCMonth()] + " " + d.getUTCFullYear() : str(s);
+  }
+  function shortDate(s) {
+    var d = parseDate(s);
+    return d ? d.getUTCDate() + " " + MONTHS[d.getUTCMonth()].slice(0, 3) + " " + d.getUTCFullYear() : str(s);
+  }
+  function chars(s) { return Array.from(String(s)).length; }
+  function placeholder(alt, kind) {
+    var box = el("div", "ph is-" + kind);
+    box.setAttribute("role", "img");
+    box.setAttribute("aria-label", alt || "Photo");
+    if (kind === "avatar") {
+      box.textContent = (alt || str(data.name) || "A").charAt(0).toUpperCase();
+    } else {
+      box.appendChild(el("span", "ph-tag", "Photo"));
+      if (alt) box.appendChild(el("span", "ph-alt", alt));
+    }
+    return box;
+  }
+  /* An image, or its placeholder when the src is missing, refused or broken. */
+  function picture(img, kind) {
+    img = obj(img) || {};
+    var alt = str(img.alt), src = safeImg(img.src);
+    if (!src) return placeholder(alt, kind);
+    var im = el("img");
+    im.alt = alt;
+    im.decoding = "async";
+    im.addEventListener("error", function () {
+      if (im.parentNode) im.parentNode.replaceChild(placeholder(alt, kind), im);
+    });
+    im.src = src;
+    return im;
+  }
+  function linkedPicture(img, kind, url) {
+    var pic = picture(img, kind), href = safeUrl(url);
+    if (!href) return pic;
+    var a = el("a", "img-link");
+    a.href = href; a.rel = "noopener"; a.target = "_blank";
+    a.appendChild(pic);
+    return a;
+  }
+  function countWords(root) {
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n = 0, node;
+    while ((node = walker.nextNode())) {
+      var p = node.parentNode, skip = false;
+      while (p && p !== root) {
+        if (p.classList && (p.classList.contains("draft-label") || p.classList.contains("ph"))) { skip = true; break; }
+        p = p.parentNode;
+      }
+      if (skip) continue;
+      node.nodeValue.split(/\s+/).forEach(function (t) { if (/[A-Za-z0-9]/.test(t)) n += 1; });
+    }
+    return n;
+  }
+
+  var notes = [];           /* layout notes for the review strip */
+  var tip = obj(data.tip);
+  var tipStatus = "";
+  if (tip) {
+    tipStatus = str(tip.status).toLowerCase();
+    if (tipStatus !== "approved" && tipStatus !== "own") tipStatus = "pending";
+  }
+
+  /* ---------- the email ---------- */
+  var mail = document.getElementById("email");
+  var card = el("div", "card");
+  var body = el("div", "email-body");   /* greeting to P.S.: the part that is counted */
+  var hasContent = false;
+
+  var banner = obj(data.banner);
+  if (banner) { var bn = el("div", "banner"); bn.appendChild(picture(banner, "banner")); card.appendChild(bn); }
+
+  var greeting = str(data.greeting);
+  if (greeting) { body.appendChild(el("p", "greeting", greeting)); hasContent = true; }
+
+  var intro = paras(data.intro);
+  if (intro.length) {
+    hasContent = true;
+    if (data.intro_draft !== false) body.appendChild(el("p", "draft-label", "INTRO DRAFT - Ali to rewrite"));
+    var introBox = el("div", "intro");
+    intro.forEach(function (p) { introBox.appendChild(el("p", null, p)); });
+    body.appendChild(introBox);
+  }
+
+  var hero = obj(data.hero);
+  if (hero && (str(hero.title) || str(hero.blurb) || obj(hero.image))) {
+    hasContent = true;
+    var h = el("section", "hero" + (str(hero.label) ? " has-label" : "") + (obj(hero.image) ? "" : " no-img"));
+    if (str(hero.label)) h.appendChild(el("p", "hero-label", str(hero.label)));
+    if (obj(hero.image)) h.appendChild(linkedPicture(hero.image, "hero", hero.url));
+    if (str(hero.title)) h.appendChild(el("h2", "hero-title", str(hero.title)));
+    if (str(hero.blurb)) h.appendChild(el("p", "hero-blurb", str(hero.blurb)));
+    var mini = paras(hero.list);
+    if (mini.length) {
+      if (str(hero.list_lead)) h.appendChild(el("p", "hero-lead", str(hero.list_lead)));
+      var ul = el("ul", "mini");
+      mini.forEach(function (item) { ul.appendChild(el("li", null, item)); });
+      h.appendChild(ul);
+      if (mini.length !== 3) notes.push("The hero list has " + mini.length + " items; the format asks for 3.");
+    }
+    var heroBtn = str(hero.button) || str(hero.title);
+    if (heroBtn) { var hb = el("p", "btn-row"); hb.appendChild(link(heroBtn, hero.url, "btn btn-teal")); h.appendChild(hb); }
+    if (!safeUrl(hero.url)) notes.push("The featured recipe has no https link, so its button and photo are not linked.");
+    body.appendChild(h);
+  }
+
+  var sale = obj(data.sale);
+  if (sale && (str(sale.heading) || paras(sale.text).length)) {
+    hasContent = true;
+    var s = el("section", "sale");
+    if (str(sale.heading)) s.appendChild(el("h3", "fun", str(sale.heading)));
+    paras(sale.text).forEach(function (p) { s.appendChild(el("p", null, p)); });
+    var saleBtn = str(sale.button);
+    if (saleBtn) { var sb = el("p", "btn-row"); sb.appendChild(link(saleBtn, sale.url, "btn btn-pink")); s.appendChild(sb); }
+    body.appendChild(s);
+  }
+
+  var fav = obj(data.favourites);
+  var groups = fav ? list(fav.groups).map(obj).filter(Boolean) : [];
+  if (fav && (str(fav.heading) || groups.length)) {
+    hasContent = true;
+    var band = el("section", "band");
+    if (str(fav.heading)) band.appendChild(el("h3", "fun", str(fav.heading)));
+    if (str(fav.intro)) band.appendChild(el("p", "band-intro", str(fav.intro)));
+    var inlineNotes = str(fav.note_style).toLowerCase() === "inline";
+    if (groups.length > 3) notes.push("There are " + groups.length + " groups in the roundup; only the first 3 are shown.");
+    groups.slice(0, 3).forEach(function (g) {
+      var box = el("div", "group");
+      var gname = str(g.heading);
+      if (gname) box.appendChild(el("h4", "group-title", gname));
+      var tiles = list(g.tiles).map(obj).filter(Boolean);
+      if (tiles.length > 2) notes.push("\u201C" + (gname || "A group") + "\u201D has " + tiles.length + " photo tiles; only the first 2 are shown.");
+      if (tiles.length) {
+        var row = el("div", "tiles" + (data.stack_tiles === true ? " is-stacked" : ""));
+        tiles.slice(0, 2).forEach(function (t) {
+          var cell = el("div", "tile");
+          cell.appendChild(linkedPicture(t, "tile", t.url));
+          row.appendChild(cell);
+        });
+        box.appendChild(row);
+      }
+      var links = list(g.links).map(obj).filter(function (l) { return l && str(l.title); });
+      if (links.length) {
+        var picks = el("div", "picks");
+        links.forEach(function (l) {
+          var p = el("p", "pick");
+          p.appendChild(link(str(l.title), l.url, "pick-title"));
+          if (str(l.note)) {
+            /* the note sits on its own line under the title; "inline" keeps it after " - " */
+            if (inlineNotes) p.appendChild(txt(" - " + str(l.note)));
+            else { p.appendChild(el("br")); p.appendChild(txt(str(l.note))); }
+          }
+          picks.appendChild(p);
+        });
+        box.appendChild(picks);
+        if (links.length !== 3) notes.push("\u201C" + (gname || "A group") + "\u201D has " + links.length + " links; the format asks for 3.");
+      }
+      band.appendChild(box);
+    });
+    body.appendChild(band);
+  }
+
+  if (tip && (str(tip.heading) || str(tip.opening) || list(tip.bullets).length)) {
+    hasContent = true;
+    var t = el("section", "tip");
+    if (tipStatus === "pending") t.appendChild(el("p", "draft-label", "TIP DRAFT - Ali to approve"));
+    if (str(tip.heading)) t.appendChild(el("h3", "fun", str(tip.heading)));
+    if (str(tip.opening)) t.appendChild(el("p", "tip-open", str(tip.opening)));
+    var bullets = list(tip.bullets).map(function (b) { return typeof b === "string" ? { text: b } : obj(b); })
+      .filter(function (b) { return b && (str(b.lead) || str(b.text)); });
+    if (bullets.length) {
+      var tl = el("ul", "tip-list");
+      bullets.forEach(function (b) {
+        var li = el("li");
+        if (str(b.lead)) li.appendChild(el("strong", null, str(b.lead)));
+        if (str(b.text)) li.appendChild(txt((str(b.lead) ? " " : "") + str(b.text)));
+        tl.appendChild(li);
+      });
+      t.appendChild(tl);
+      if (bullets.length > 3) notes.push("The tip has " + bullets.length + " bullets; the format allows up to 3.");
+    }
+    if (str(tip.bonus)) {
+      var bonus = el("p", "tip-bonus");
+      bonus.appendChild(el("strong", null, "Bonus:"));
+      bonus.appendChild(txt(" " + str(tip.bonus).replace(/^bonus:\s*/i, "")));
+      t.appendChild(bonus);
+    }
+    var related = list(tip.related).map(obj).filter(function (r) { return r && str(r.title); }).slice(0, 2);
+    if (related.length) {
+      var rel = el("p", "tip-related");
+      rel.appendChild(txt((str(tip.related_lead) || "Try it with:") + " "));
+      related.forEach(function (r, i) {
+        if (i > 0) rel.appendChild(txt(" and "));
+        rel.appendChild(link(str(r.title), r.url, null));
+      });
+      rel.appendChild(txt("."));
+      t.appendChild(rel);
+    }
+    body.appendChild(t);
+  }
+
+  var signoff = str(data.signoff), name = str(data.name);
+  if (signoff || name) {
+    hasContent = true;
+    var so = el("div", "signoff");
+    if (signoff) so.appendChild(el("p", null, signoff));
+    if (name) so.appendChild(el("p", null, name));
+    body.appendChild(so);
+  }
+
+  var ps = obj(data.ps);
+  if (ps && str(ps.text)) {
+    hasContent = true;
+    var pbox = el("section", "ps");
+    var pp = el("p");
+    pp.appendChild(el("strong", null, "P.S."));
+    pp.appendChild(txt(" " + str(ps.text).replace(/^p\.\s?s\.\s*/i, "")));
+    pbox.appendChild(pp);
+    var pb = el("p", "btn-row");
+    pb.appendChild(link(str(ps.button) || "See the 3x5 Dinner Prep Method", ps.url, "btn btn-pink"));
+    pbox.appendChild(pb);
+    if (!safeUrl(ps.url)) notes.push("The P.S. button has no https link.");
+    body.appendChild(pbox);
+  }
+
+  var words = 0;
+  if (hasContent) {
+    card.appendChild(body);
+    var bio = obj(data.bio), social = list(data.social).map(obj).filter(function (x) { return x && str(x.label); });
+    if (bio && (str(bio.text) || obj(bio.avatar))) {
+      var b = el("div", "bio");
+      if (obj(bio.avatar)) b.appendChild(picture(bio.avatar, "avatar"));
+      if (str(bio.text)) b.appendChild(el("p", null, str(bio.text)));
+      card.appendChild(b);
+    }
+    if (bio || social.length) card.appendChild(el("hr", "rule"));
+    if (social.length) {
+      var sr = el("p", "social");
+      social.forEach(function (x) { sr.appendChild(link(str(x.label), x.url, null)); });
+      card.appendChild(sr);
+    }
+    mail.appendChild(card);
+    var foot = el("div", "footer");
+    if (str(data.footer)) foot.appendChild(el("p", null, str(data.footer)));
+    var fl = el("p", "links");
+    fl.appendChild(el("span", null, "Unsubscribe"));
+    fl.appendChild(txt(DOT));
+    fl.appendChild(el("span", null, "Preferences"));
+    foot.appendChild(fl);
+    mail.appendChild(foot);
+    words = countWords(body);
+  } else {
+    card.appendChild(el("p", "empty-email", "No email has been drafted yet. This card fills in when /kitchen-email drafts a Sunday email."));
+    mail.appendChild(card);
+  }
+
+  /* ---------- review notes ---------- */
+  var review = document.getElementById("review");
+  function block(label) {
+    var b = el("div", "rv-block");
+    b.appendChild(el("h2", "rv-label", label));
+    review.appendChild(b);
+    return b;
+  }
+
+  var sendDay = parseDate(data.send_date);
+  review.appendChild(el("h1", null, str(data.send_date) ? "Review notes for " + longDate(data.send_date) : "Review notes"));
+  var sum = el("p", "rv-sum");
+  sum.appendChild(txt("Not part of the email. "));
+  if (hasContent) {
+    sum.appendChild(txt("The email below runs "));
+    sum.appendChild(el("strong", null, words + " words"));
+    sum.appendChild(txt(" from the greeting to the P.S. "));
+    var jump = el("a", null, "Jump to the email");
+    jump.href = "#email-caption";
+    sum.appendChild(jump);
+    sum.appendChild(txt("."));
+  } else {
+    sum.appendChild(txt("Nothing has been drafted yet."));
+  }
+  review.appendChild(sum);
+  if (sendDay && sendDay.getUTCDay() !== 0) notes.push("The send date is a " + DAYS[sendDay.getUTCDay()] + ", not a Sunday.");
+
+  var subjects = list(data.subjects).map(function (x) { return typeof x === "string" ? { text: x } : obj(x); })
+    .filter(function (x) { return x && str(x.text); });
+  var sb2 = block("Subject options");
+  if (subjects.length) {
+    var ol = el("ol", "subjects");
+    subjects.forEach(function (x) {
+      var li = el("li", x.recommended === true ? "is-rec" : null);
+      li.appendChild(el("span", "subj", str(x.text)));
+      if (x.recommended === true) li.appendChild(el("span", "pill", "Recommended"));
+      var n = chars(str(x.text)), m = el("span", "meta");
+      if (n > 60) { m.appendChild(el("strong", null, n + " characters, over the 60 limit")); }
+      else m.textContent = n + " of 60 characters";
+      li.appendChild(m);
+      ol.appendChild(li);
+    });
+    sb2.appendChild(ol);
+  } else {
+    sb2.appendChild(el("p", "rv-empty", "No subject options yet."));
+  }
+  var pv = el("div", "rv-sub");
+  pv.appendChild(el("h2", "rv-label", "Preview text"));
+  if (str(data.preview_text)) {
+    pv.appendChild(el("p", null, str(data.preview_text)));
+    var pn = chars(str(data.preview_text)), pm = el("span", "meta");
+    if (pn > 90) pm.appendChild(el("strong", null, pn + " characters, over the 90 limit"));
+    else pm.textContent = pn + " of 90 characters";
+    pv.appendChild(pm);
+  } else {
+    pv.appendChild(el("p", "rv-empty", "No preview text yet."));
+  }
+  sb2.appendChild(pv);
+
+  if (tip) {
+    var tb = block("Tip check");
+    var statusWords = tipStatus === "own" ? "Ali\u2019s own writing"
+      : tipStatus === "approved" ? "Approved by Ali" + (str(tip.approved_on) ? " on " + shortDate(tip.approved_on) : " (no date recorded)")
+      : "Waiting for Ali\u2019s approval";
+    var st = el("p");
+    st.appendChild(el("span", "status" + (tipStatus === "pending" ? " is-pending" : ""), statusWords));
+    tb.appendChild(st);
+    if (tipStatus === "pending") {
+      var how = el("p", "rv-how");
+      how.appendChild(txt("To approve it as written, type "));
+      how.appendChild(el("strong", null, "/kitchen-email tip approve"));
+      how.appendChild(txt(". Edit it in Kit first if you want different wording."));
+      tb.appendChild(how);
+    }
+    var checks = list(tip.check).map(obj).filter(Boolean);
+    if (checks.length) {
+      var cl = el("ul", "checks");
+      checks.forEach(function (c) {
+        var source = str(c.source), quote = str(c.quote);
+        var gap = !source || !quote;
+        var li = el("li", "check" + (gap ? " is-gap" : ""));
+        li.appendChild(el("p", "check-statement", str(c.statement) || "No statement recorded"));
+        if (gap) li.appendChild(el("p", "gap-flag", "No source recorded"));
+        var basis = str(c.basis).toLowerCase();
+        var basisWords = basis === "guidance" ? "Guidance" : basis === "own post" ? "Her own post" : "Basis not recorded";
+        if (source) {
+          var row = el("p", "check-row");
+          row.appendChild(txt("Rests on: "));
+          row.appendChild(el("strong", null, basisWords));
+          row.appendChild(txt(" - "));
+          row.appendChild(link(source, c.url, null));
+          li.appendChild(row);
+        }
+        if (quote) li.appendChild(el("p", "check-quote", "\u201C" + quote.replace(/^[\u201C"]+|[\u201D"]+$/g, "") + "\u201D"));
+        if (source || quote) {
+          var when = (str(c.source_date) || "Page date not recorded") + DOT +
+            (str(c.checked) ? "opened " + shortDate(c.checked) : "open date not recorded");
+          li.appendChild(el("span", "meta", when));
+        }
+        cl.appendChild(li);
+      });
+      tb.appendChild(cl);
+    } else if (tipStatus !== "own") {
+      tb.appendChild(el("p", "warn", "This tip has no check yet."));
+    }
+  }
+
+  var kb = block("Kit draft");
+  if (safeUrl(data.kit_draft_url)) {
+    var kp = el("p");
+    kp.appendChild(link("Open the draft in Kit", data.kit_draft_url, null));
+    kb.appendChild(kp);
+  } else {
+    kb.appendChild(el("p", "rv-empty", "Not saved to Kit yet."));
+  }
+
+  var confirm = paras(data.confirm).concat(notes);
+  var cb = block("To confirm");
+  if (confirm.length) {
+    var cu = el("ul", "rv-list");
+    confirm.forEach(function (c) { cu.appendChild(el("li", null, c)); });
+    cb.appendChild(cu);
+  } else {
+    cb.appendChild(el("p", "rv-empty", "Nothing to confirm."));
+  }
+})();
+</script>

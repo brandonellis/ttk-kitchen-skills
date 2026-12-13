@@ -19,10 +19,12 @@ Three rules follow from that:
   platform is not connected in this chat, say so, list it as "missing" with
   what it would add, and build the review from the rest. `/kitchen setup`
   shows what is switched on. If Ali offers a number herself, use it and
-  list it as "given in chat".
+  list its source as "supplied" (`snapshot.md`).
 - **One number has no connection anywhere: ad revenue.** The ad network
   offers no connector and no public reporting (checked 2026-11-29). Ask
-  once for the week's total and move on if there is no answer.
+  once for the week's total and move on if there is no answer. Each amount
+  she gives is carried forward from one week file to the next (`tables.md`,
+  `ads.csv`), so she is never asked for the same week twice.
 
 Everything here is **read-only**. Some connectors also carry tools that
 write (Kit and the ideas table both do). This skill never calls one. If a
@@ -84,6 +86,10 @@ Through the connected Search Console tool: clicks, impressions, click rate
 and average position by query and by page, for the newest 28 days against
 the 28 days before, and against the same 28 days a year ago when the
 history exists. Used by `pages` and `month`.
+
+Compare clicks only when one side of a comparison falls between 13 May
+2025 and 27 April 2026: impressions, click rate and position were logged
+wrongly for those dates (`metrics.md`, "Reading rules").
 
 Limits: the newest two or three days are incomplete; rare queries are
 withheld, so query rows never add up to the page total; the report of
@@ -170,7 +176,8 @@ All of these are graded Public.
 | Own proof | The Instagram numbers above; the week file's pages | The closest reel's views against the account's typical reel, and any page on the same theme with its weekly views. |
 
 A reading that cannot be taken is reported as "no reading", never
-estimated.
+estimated, and never worded as a finding such as "too few searches". An
+idea with no reading at all is "Not scored" (`idea-scoring.md`).
 
 ## What is not available anywhere, so nobody goes looking
 

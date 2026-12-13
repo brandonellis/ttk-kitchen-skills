@@ -1,5 +1,5 @@
 {
-  "about": "Starting vocabulary for kitchen-evidence/scripts/mine.py. Runs never edit this file. Suggested changes go in a results brief under 'vocabulary suggestions' and land in a later repo revision. Patterns are matched in order; the first match is a hook's primary pattern, and every match is recorded. Regexes are Python, matched against the hook in lower case with curly apostrophes made straight.",
+  "about": "Starting vocabulary for kitchen-evidence/scripts/mine.py. Runs never edit this file. Suggested changes go in a results brief under 'vocabulary suggestions' and land in a later repo revision. Re-engineer patterns are checked first, then the platform's patterns, in order; the first match is a hook's primary pattern, and every match is recorded. Regexes are Python, matched against the hook in lower case with curly apostrophes made straight.",
   "version": "0.3.0",
   "platforms": {
     "pinterest": {
@@ -56,12 +56,14 @@
     }
   },
   "reengineer": {
-    "about": "Patterns built on fear, shame, secrecy or hype. Checked before the platform patterns, logged under 're-engineer', and never offered as a skeleton.",
+    "about": "Patterns built on fear, shame, secrecy, hype, food negativity or clinical overreach. Checked before the platform patterns, logged under 're-engineer', and never offered as a skeleton. Together they cover every term the four gates in kitchen-hooks/references/hook-writing-floor.md match (scripts/test_mine.py runs fixtures/gates.txt through them), so change the gates and these together. 'never', 'stop', 'avoid' and 'before you' count only with what follows them ('never feed', 'stop making'), so a plain line such as 'These muffins never last the week' stays offerable.",
     "patterns": [
-      {"name": "warning-fear", "regex": "\\b(never|stop|avoid|warning|mistakes?|dangers?|dangerous|scary|before you|killing|ruining)\\b|\\bdon't (ever|feed|give|make|let|buy)\\b"},
-      {"name": "you-are-wrong", "regex": "\\byou're\\b.*\\bwrong\\b|\\bwrong way\\b|\\bdoing it wrong\\b|\\bunpopular opinion\\b"},
+      {"name": "warning-fear", "regex": "\\bnever (feed|give|serve|offer|buy|make|let|use)\\b|\\bnever do (this|that)\\b|\\bstop (doing|making|feeding|giving|serving|offering|buying|using)\\b|\\bavoid (this|these|those|feeding|giving|serving)\\b|\\b(warning|mistakes?|dangers?|dangerous|scary|killing|ruining|harming)\\b|\\b(watch|read|see) this before\\b|\\bbefore you (feed|give|serve|offer|buy)\\b|\\bdon't (ever|feed|give|make|let|buy)\\b"},
+      {"name": "you-are-wrong", "regex": "\\byou'?re\\b.*\\b(wrong|mistake)|\\bwrong way\\b|\\bdoing it wrong\\b|\\bunpopular opinion\\b|\\bparenting fail|\\byou should be\\b|\\bwhy you shouldn'?t\\b|\\bred flag"},
       {"name": "secret-gap", "regex": "\\bsecret\\b|\\bnobody (tells|talks)\\b|\\bno one (tells|talks)\\b|\\bsneaky\\b|\\bsneak(s|ing|ed)? (in|it|them|some|more|the|veg)|\\bhid(e|es|ing|den) (the )?veg"},
-      {"name": "hype", "regex": "\\bgame[- ]?chang|\\blife[- ]?chang|\\bmind[- ]?blow|\\byou won.{0,3}t believe\\b|\\bwait for it\\b|\\binsane\\b|\\bcrazy\\b|\\bobsessed\\b|\\bviral\\b|\\bbest ever\\b"}
+      {"name": "hype", "regex": "\\bgame[- ]?chang|\\blife[- ]?chang|\\bmind[- ]?blow|\\byou won.{0,3}t believe\\b|\\bwait for it\\b|\\binsane\\b|\\bcrazy\\b|\\bobsessed\\b|\\bviral\\b|\\bbest ever\\b|\\bsecret weapon\\b|\\bhack your\\b|\\bunlock|\\belevate|\\btransform your\\b"},
+      {"name": "food-negativity", "regex": "\\b(bad|worst|junk) foods?\\b|\\btoxic|\\bpoison|\\bhidden danger|\\baddicted to sugar\\b|\\bsugar is\\b|\\bprocessed garbage\\b|\\bclean eating\\b|\\bguilt[- ]free\\b|\\bcheat (day|meal)|\\bempty calories\\b"},
+      {"name": "clinical-overreach", "regex": "\\bcure[ds]?\\b|\\bfix (your )?picky|\\bguarantee|\\bproven to\\b|\\bboost immunity\\b|\\bsuperfood|\\bdetox|\\bgut[- ]heal"}
     ]
   },
   "benefit_words": ["easy", "quick", "freezer-friendly", "make-ahead", "one-pan", "no added sugar", "iron-rich", "lunchbox", "healthy", "kid-friendly", "toddler-friendly", "batch", "simple", "soft", "self-feeding", "high-protein", "fibre"]

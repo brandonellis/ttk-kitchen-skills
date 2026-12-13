@@ -23,6 +23,7 @@ import mine  # noqa: E402
 FIX = HERE / "fixtures"
 VOCAB = HERE.parent / "references" / "vocabulary.json"
 FLOOR = HERE.parent.parent / "kitchen-hooks" / "references" / "hook-writing-floor.md"
+GATES = FIX / "gates.txt"
 
 
 def run_cli(*args):
@@ -191,10 +192,141 @@ class Patterns(Base):
         start = floor.index("\n## Patterns that fit this account\n")
         end = floor.find("\n## ", start + 1)
         section = floor[start:end if end != -1 else len(floor)]
-        named = {re.sub(r"\s+", "-", m.lower()) for m in re.findall("^- \\*\\*([^*]+)\\*\\* \u2014", section, re.M)}
+        named = {re.sub(r"\s+", "-", m.lower()) for m in re.findall(r"^- \*\*([^*]+)\*\* -", section, re.M)}
         for pat in self.vocab["platforms"]["instagram-reel"]["patterns"]:
             with self.subTest(pattern=pat["name"]):
                 self.assertIn(pat["name"], named)
+
+
+class Reengineer(Base):
+    """The re-engineer buckets and the floor's four gates have to agree."""
+
+    def gate_lines(self):
+        for line in GATES.read_text(encoding="utf-8").splitlines():
+            if line.strip() and not line.startswith("#"):
+                expect, _, text = line.partition("\t")
+                yield expect.strip(), text
+
+    def test_every_gate_line_lands_in_a_reengineer_bucket(self):
+        """36 of the 67 must-hit lines used to mine as offerable."""
+        checked = 0
+        for platform in mine.PLATFORMS:
+            plat = self.vocab["platforms"][platform]
+            for expect, text in self.gate_lines():
+                if expect == "pass":
+                    continue
+                checked += 1
+                with self.subTest(platform=platform, gate=expect, text=text):
+                    name, reengineer = mine.match_patterns(text, plat, self.vocab)[0]
+                    self.assertTrue(reengineer, f"{text!r} mined as offerable ({name})")
+        self.assertEqual(checked, 2 * 67)
+
+    def test_must_pass_gate_lines_stay_offerable(self):
+        plat = self.vocab["platforms"]["pinterest"]
+        for expect, text in self.gate_lines():
+            if expect == "pass":
+                with self.subTest(text=text):
+                    self.assertFalse(mine.match_patterns(text, plat, self.vocab)[0][1])
+
+    def test_plain_never_and_stop_stay_offerable(self):
+        plat = self.vocab["platforms"]["pinterest"]
+        for hook in ("These muffins never last the week", "One-Stop Lunchbox Guide",
+                     "Before You Start Solids: A Prep List", "Non-stop snack ideas for road trips",
+                     "Avoid the morning rush with freezer muffins"):
+            with self.subTest(hook=hook):
+                hits = mine.match_patterns(hook, plat, self.vocab)
+                self.assertFalse(hits[0][1], hits)
+
+    def test_food_negative_and_clinical_hooks_are_named(self):
+        plat = self.vocab["platforms"]["pinterest"]
+        for hook, bucket in (("Guilt-Free Banana Muffins for Toddlers", "food-negativity"),
+                             ("No Junk Food Lunchbox Ideas", "food-negativity"),
+                             ("Detox Popsicles for Kids", "clinical-overreach"),
+                             ("Superfood Smoothie That Boosts Immunity", "clinical-overreach"),
+                             ("Never feed this before one", "warning-fear"),
+                             ("Stop Making Two Dinners", "warning-fear")):
+            with self.subTest(hook=hook):
+                self.assertEqual(mine.match_patterns(hook, plat, self.vocab)[0], (bucket, True))
+        names = [p["name"] for p in self.vocab["reengineer"]["patterns"]]
+        self.assertEqual(names, ["warning-fear", "you-are-wrong", "secret-gap", "hype", "food-negativity",
+                                 "clinical-overreach"])
+
+
+class Standing(Base):
+    def fifty(self):
+        return self.csv_file("fifty.csv", ["Title", "Saves"],
+                             [[("3-Ingredient Oat Bars %d" if i > 25 else "Easy Oat Bars %d") % i, i]
+                              for i in range(1, 51)])
+
+    def test_every_row_stays_and_top_only_limits_top(self):
+        """--top 40 used to drop 10 of the 13 bottom-quartile rows from the file."""
+        res = self.mine_file(self.fifty(), "pinterest", top=40)
+        self.assertEqual((len(res["ranked"]), len(res["top"]), len(res["laggards"])), (50, 40, 12))
+        self.assertEqual(res["rows"], {"read": 50, "ranked": 50, "shown": 40, "skipped": 0, "quartile": 12})
+        self.assertEqual([r["metric"] for r in res["laggards"]], [float(n) for n in range(12, 0, -1)])
+        self.assertEqual(res["top"], res["ranked"][:40])
+        self.assertEqual(sum(len(v) for v in res["buckets"].values()), 50)
+        self.assertEqual(dict(res["benefit_word_frequency"])["easy"], 25)
+        self.assertEqual(self.mine_file(self.fifty(), "pinterest")["top"], res["ranked"])
+
+    def test_each_pattern_reports_its_median_and_quartile_shares(self):
+        res = self.mine_file(self.fifty(), "pinterest", top=5)
+        got = {p["name"]: p for p in res["patterns"]}
+        self.assertEqual([p["name"] for p in res["patterns"]], ["ingredient-count", "keyword-plain"])
+        self.assertEqual(got["ingredient-count"], {
+            "name": "ingredient-count", "reengineer": False, "n": 25, "median": 38.0,
+            "in_top_quartile": 12, "in_bottom_quartile": 0,
+            "top_quartile_share_pct": 100.0, "bottom_quartile_share_pct": 0.0})
+        self.assertEqual((got["keyword-plain"]["median"], got["keyword-plain"]["bottom_quartile_share_pct"]),
+                         (13.0, 100.0))
+        proc = run_cli(self.fifty(), "--platform", "pinterest", "--out", self.dir / "o.json")
+        self.assertIn("100.0% of the top quartile, 0.0% of the bottom", proc.stdout)
+
+    def test_asc_metric_puts_the_worst_positions_under_laggards(self):
+        path = self.csv_file("scan.csv", ["Title", "Search position"], [[f"Pin {n}", n] for n in range(1, 9)])
+        res = self.mine_file(path, "pinterest")
+        self.assertEqual([r["hook"] for r in res["laggards"]], ["Pin 7", "Pin 8"])
+
+    def test_too_few_rows_for_quartiles(self):
+        path = self.csv_file("three.csv", ["Title", "Saves"], [["A pin", 3], ["B pin", 2], ["C pin", 1]])
+        res = self.mine_file(path, "pinterest")
+        self.assertEqual((res["laggards"], res["patterns"][0]["top_quartile_share_pct"]), ([], None))
+
+
+class Inputs(Base):
+    def test_unit_words_are_not_read_as_millions(self):
+        """parse_num("12 min") used to be 12,000,000."""
+        for text, value in (("12 min", 12), ("45 minutes", 45), ("3 months", 3), ("5 boards", 5),
+                            ("12m", 12_000_000), ("12m views", 12_000_000), ("1.5b", 1_500_000_000)):
+            with self.subTest(text=text):
+                self.assertEqual(mine.parse_num(text), value)
+
+    def test_line_break_inside_a_quoted_cell_is_kept_as_a_space(self):
+        path = self.dir / "ml.csv"
+        path.write_text('Caption,Likes\n"Easy muffins\nfor toddlers",10\n"Second hook",5\n', encoding="utf-8")
+        res = self.mine_file(path, "instagram-reel")
+        self.assertEqual([r["hook"] for r in res["ranked"]], ["Easy muffins for toddlers", "Second hook"])
+
+    def test_snapshot_json_is_mined_like_a_table(self):
+        """kitchen-hooks runs mine on the snapshot; a .json path used to exit 3."""
+        snap = [{"url": "https://example.com/reel/a1", "date": "2026-11-02", "hook": "What a dietitian packs for daycare",
+                 "caption_first_line": "Daycare lunches", "metrics": {"plays": 31000, "saves": 610, "shares": 220},
+                 "grades": {"plays": "Public", "saves": "Measured"}, "tags": {"topic": "lunch"}},
+                {"url": "https://example.com/reel/a2", "date": "2026-11-09", "hook": "Three lunches from one batch of these",
+                 "metrics": {"plays": 22000, "saves": 530, "shares": 140}, "grades": {"plays": "Public"}}]
+        path = self.dir / "snapshot-instagram-reel-general-2026-11-29-101010.json"
+        path.write_text(json.dumps({"kind": "snapshot", "reels": snap}), encoding="utf-8")
+        out = self.dir / "mined.json"
+        proc = run_cli(path, "--platform", "instagram-reel", "--out", out)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        res = json.loads(out.read_text(encoding="utf-8"))
+        self.assertEqual((res["hook_column"], res["metric"]["columns"]), ("hook", ["shares", "saves"]))
+        self.assertEqual([r["metric"] for r in res["ranked"]], [830.0, 670.0])
+        bad = self.dir / "bad.json"
+        bad.write_text('{"kind": "snapshot"}', encoding="utf-8")
+        proc = run_cli(bad, "--platform", "instagram-reel")
+        self.assertEqual(proc.returncode, mine.EXIT_INPUT)
+        self.assertIn("not a list of records", proc.stderr)
 
 
 class HookFlag(Base):
@@ -230,11 +362,15 @@ class Output(Base):
         proc = run_cli(FIX / "pinterest.csv", "--platform", "pinterest", "--top", "3", "--out", out)
         self.assertEqual(proc.returncode, 0, proc.stderr)
         res = json.loads(out.read_text(encoding="utf-8"))
-        self.assertEqual(len(res["ranked"]), 3)
+        # Changed: --top used to cut "ranked" to 3 rows. Every row now stays in the ranking and
+        # the counts; --top only limits what is written under "top".
+        self.assertEqual(len(res["top"]), 3)
+        self.assertEqual(len(res["ranked"]), 9)
         self.assertEqual(res["rows"]["shown"], 3)
         self.assertEqual(res["rows"]["ranked"], 9)
-        for key in ("source", "platform", "hook_column", "metric", "rows", "stats", "ranked",
-                    "buckets", "reengineer", "benefit_word_frequency", "skipped_rows", "encoding"):
+        for key in ("source", "platform", "hook_column", "metric", "rows", "stats", "patterns", "top",
+                    "laggards", "ranked", "buckets", "reengineer", "benefit_word_frequency", "skipped_rows",
+                    "encoding"):
             self.assertIn(key, res)
         for key in ("rule", "metric", "columns", "order", "grade"):
             self.assertIn(key, res["metric"])

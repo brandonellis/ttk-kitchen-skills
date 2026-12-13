@@ -1,7 +1,9 @@
 # Tracking - what can be measured, what cannot yet, and the fixes
 
-Loaded by `kitchen-analytics` in `tracking` and `funnel` modes, and by any
-skill that writes a link (`kitchen-pins`, `kitchen-email`, `kitchen-hooks`).
+Loaded by `kitchen-analytics` in `tracking` and `funnel` modes. The link
+standard in section 1 is the one every skill that writes a link follows:
+`kitchen-email` reads it here, and `kitchen-pins` carries the pin row in
+its Pinterest profile (`../../kitchen-evidence/references/platforms/pinterest.md`).
 Facts about named tools were checked on 2026-11-29; each carries its source.
 An item marked "test first" is not documented by the vendor and needs one
 real check before anyone relies on it.
@@ -70,9 +72,12 @@ not connected in this chat.
 | 7 | A click on the buy button is a key event. | Key events by name (section 3). | Brandon |
 | 8 | Sales can be read. | `list_purchases` returns the product's sales. | Ali (the connector) |
 | 9 | AI assistants are their own channel. | A custom channel group exists, or the skill builds the row from session source each run (`sources.md`). | Brandon |
-| 10 | Ad revenue reaches the weekly review. | Whether the week's total was given in the last 4 weekly runs. It has no connection, so it is the one number that is asked for. | Ali |
-| 12 | Every social platform in use is connected. | Which of Instagram, Pinterest, YouTube and TikTok return numbers. | Ali |
+| 10 | Ad revenue reaches the weekly review. | `sales.ad_weeks` in the newest week file: how many of the last 4 weeks have an amount (each week's amount is carried forward in `home.weeks[]`). It has no connection, so it is the one number that is asked for. | Ali |
 | 11 | Nothing is counted twice. | Outbound clicks and form submits compared with Kit's own counts for the same days. A count near double means two plugins are tracking the same thing. | Brandon |
+| 12 | Every social platform in use is connected. | Which of Instagram, Pinterest, YouTube and TikTok return numbers. | Ali |
+| 13 | The Pinterest profile is set up, once. | Read the public profile: the site is claimed (Pinterest's own advice, and what ties visits to the account), the display name says what the account offers, the bio says who it is for and points to a free download, board names carry keywords, and a pin saved from a recipe post shows the recipe's details drawn from the page (a recipe rich pin; if it does not, list it for Brandon to check the page's recipe markup against Pinterest's current help page, since how rich pins are switched on has changed). Report what is there; the wording is Ali's. | Ali |
+| 14 | The confirmation email comes from the site's own address. | In Kit, the sender of the confirmation email: an address on the site's domain, set up and verified there, not a free mail address. Kit names a free mail sender as one reason confirmation emails land in spam (help.kit.com/en/articles/2502655-the-confirmation-email, as read 2026-12-13). Worth checking first when the share that confirms is low. | Ali, with Brandon for the domain records |
+| 15 | A published recipe carries its recipe details once. | Open the newest recipe post's live page: one block of recipe details in the page's data, matching the card a reader sees. Two blocks, or none, goes to Brandon. | Brandon |
 
 For each gap write: what it is, what it hides ("affects"), the fix in one
 sentence, and who. Order the list by what it hides, costliest first: a gap

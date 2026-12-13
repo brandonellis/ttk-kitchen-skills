@@ -42,7 +42,7 @@ Only when both attempts fail does the stop below apply.
 - The writing floor: `../kitchen-hooks/references/hook-writing-floor.md`
 - The voice profile: `../kitchen-hooks/references/ttk-voice.md`
 - The Pinterest profile: `../kitchen-evidence/references/platforms/pinterest.md`
-  (every character limit, the design brief, the three layouts, the colour
+  (every character limit, the design brief, the five layouts, the colour
   pairs, the palette fallback, the link format, the lead time)
 - The vocabulary: `../kitchen-evidence/references/vocabulary.json`
 - The evidence home rules: `../kitchen-evidence/references/evidence-home.md`
@@ -76,7 +76,7 @@ floor's four.
 | `<post-url>` | Three pins for one live post: research, copy, Canva designs, review page, record. |
 | `next` | About five posts worth pinning this week, with a one-line reason and grade each. Makes no pins; answers in chat. |
 | `update <recipe> [pin N \| copy]` | Rework one pin, or the copy only, for a recipe that already has pins. Same page address. |
-| `posted <recipe>` | Record that this recipe's pins are live on Pinterest. Writes a new dated record; the home page moves the recipe to "pins posted". |
+| `posted <recipe>` | Record that this recipe's pins are live on Pinterest. Writes a new dated record with the posting dates added; the home page moves the recipe to "pins posted". |
 | `help` | Print this table and stop. Unknown args: print it and ask, never guess. |
 
 ## `<post-url>` - three pins for one post
@@ -112,11 +112,12 @@ On `refuse`, stop and say: "That isn't a Toddler Kitchen post address
 
 ### 2. Ground
 
-1. **Pull (E3)** the newest `pins-<post-slug>-` record from the evidence
-   home's `kitchen-pins` sub-folder, as `evidence-home.md` describes.
+1. **Pull (E3)** the newest `pins-<post-slug>-` record (ending `.md`) from
+   the evidence home's `kitchen-pins` sub-folder, as `evidence-home.md`
+   describes.
 2. **Records for this recipe**, in `data/` here and in the evidence home,
-   listed by prefix `pins-<post-slug>-`, at most 200 (the pins-records
-   exception in `evidence-home.md`). If one exists, this run is
+   listed by prefix `pins-<post-slug>-` ending `.md`, at most 200 (the
+   pins-records exception in `evidence-home.md`). If one exists, this run is
    an update: ask once whether to add new angles or rework existing ones.
    **If two records name two different review pages, stop and ask which page
    is the real one (H3).** Do nothing else until it is answered.
@@ -129,8 +130,9 @@ On `refuse`, stop and say: "That isn't a Toddler Kitchen post address
    short one with `kitchen-evidence scan pinterest <recipe terms>`. Budget:
    the newest scan, the newest mined file, the top 40 rows (H13).
 4. **Shoot record.** Look for `../kitchen-hooks/data/shoot-<dish>-*.md`; it
-   holds the creation kit address and the lead hook. None found: carry on
-   without it.
+   holds the dish name, the creation kit address and the lead hook. None
+   found: carry on without it; the dish name is then the recipe's name in
+   the post, and the creation kit is "none yet".
 5. Write the **one-sentence core message** of the post for a parent.
 
 ### 3. Read the post
@@ -157,12 +159,27 @@ On `refuse`, stop and say: "That isn't a Toddler Kitchen post address
 - **Three angles**, each a distinct reason to save the pin, each with its own
   keyword phrase from the cluster, each true of this recipe. If two angles
   compete for one search, replace one.
-- **Assign a layout to each** from `pinterest.md`: the strongest-demand angle
-  gets Top band, an attribute angle gets Lower box, a use-case or how-to
-  angle gets Split. No two pins share a layout.
-- **Assign a colour pair to each** from the approved pairs in `pinterest.md`:
-  pink band with #32373C text by default; white with #32373C over a busy
-  photo; teal with #32373C for large bold words only; charcoal with white.
+  On a repeat run for a post that already has pins records, read them
+  first and choose angles, keywords and overlays not used before: a fresh
+  pin for an old post is a new idea, not the old pin again.
+- **Assign a layout to each** from the five in `pinterest.md`: the
+  strongest-demand angle gets Top band, or List when the post is a roundup
+  whose title carries a number; an attribute or use that fits a short chip
+  (no added sugar, freezer-friendly, for the lunchbox) gets Label; a
+  use-case or how-to angle gets Pair when the post has a second, different
+  photo, and Frame when it does not. With one usable photo the set is Top
+  band, Label and Frame. No two pins share a layout. The layout also sets
+  how that pin's overlay is laid out - a lead of supporting words and the
+  dish noun, with its number and accent on List - and what one extra fact
+  it may carry: a number and a word in Top band's badge, a phrase on
+  Label's chip. All of it stays inside the limits in `pinterest.md`.
+- **Assign a colour pair to each** from the approved pairs in `pinterest.md`,
+  keeping to the pairs its layout takes: pink band with #32373C text by
+  default; white with #32373C and a pink seam beside a busy photo; teal
+  with #32373C on Pair and Frame only, where every word is large; charcoal
+  with white on one pin at most. The second colour - the badge ring, the
+  chip - comes with the band colour, from the same table. The three pins
+  take three different band colours where the photos allow.
 - **Assign photos**: a different hero per pin where the post has enough; the
   hero shot for the strongest-demand angle; a process or ingredient shot for
   a how-to or "easy" angle. Fewer than three usable photos: reuse with
@@ -182,11 +199,14 @@ the pattern each uses. With no scan or mined evidence, use the patterns in
 For each pin, following `pinterest.md` ("Producer notes", "Copy") and every
 limit in its Specs table:
 
-- **Title**: keyword first, Title Case, well inside the limit.
+- **Title**: keyword first and inside the first 40 characters, Title Case,
+  well inside the limit.
 - **Description**: the keyword in the first sentence, two or three related
   phrases, one or two true details, a soft call to action, no hashtags, at
   most one exclamation mark; inside the limit and near the aim.
 - **Alt text**: describe the image and quote the overlay, keyword once.
+- **Board**: the one board this pin belongs on, chosen as `pinterest.md`
+  ("Boards") describes, or a suggested new board when none fits.
 
 Voice follows `ttk-voice.md`: Canadian spellings (flavour, colour,
 favourite, fibre), "yogurt", the spaced hyphen " - ", no emoji, the brand's
@@ -212,52 +232,134 @@ Fix once, re-check once. **Copy that has not passed the gate is never built.**
 
 ### 8. Build in Canva
 
-The skills run from Claude, where the Canva connector lives.
+The skills run from Claude, where the Canva connector lives. Canva's tools
+change often (read 2026-12-13; two of the tools below arrived in November
+2026), so look at the tools the chat actually has before starting. The
+names below are the connector's own. If the chat offers
+`start-editing-transaction` in place of `read-design` and `edit-design`, it
+has Canva's developer tool set: say so and deliver briefs (the fallback at
+the end), because those steps differ.
 
-**With the Canva connector:**
+**There are two routes. Use route A whenever its template exists.** A
+generator is not promised to use only the photo it is given, to follow a
+layout or to keep a font. A copied template keeps all three, which is why
+Canva's own guidance for repeatable work is a template.
 
-1. **Brand kit.** Call `list-brand-kits` and pick the Toddler Kitchen kit by
-   name. If none or several match, ask once; with no answer, use the
-   palette fallback in `pinterest.md` and say so (H5). If `list-brand-kits`
-   is missing or refused, say that the brand kit needs Canva Pro or above,
-   then use the palette fallback in `pinterest.md` (H5).
-2. **Photos.** Upload each chosen photo from its blog address with
-   `upload-asset-from-url`, named after the recipe and what the photo shows.
-3. **Generate** one design per pin with `create-design`: format "Pinterest
-   Pin", the brand kit, the photo asset as reference, and that pin's design
-   brief from `pinterest.md` written out in plain words with its assigned
-   layout and colour pair, because the generator has no other context. Name
-   it `TTK Pin - <post-slug> - <angle>` (H5). When the tool says to, wait on
-   `get-create-design-async-job`.
-4. **Read back** each design with `read-design`; fix wording, size or
-   contrast with `edit-design`. These are new drafts made for this run, so
-   committing fixes to them is expected.
-5. **Export** each as a PNG 1000 px wide with `export-design`.
-6. **Look at each exported image** against this checklist: the real recipe
-   photo is used; the photo fills at least 60 percent; the overlay reads at
-   236 px wide; contrast holds; the bottom-right corner is clear; colours are
-   from the TTK palette and the overlay uses an approved colour pair; the
-   overlay is not in a script face; the layout is the one assigned to that
-   pin. Fix or regenerate once.
-7. A failed generation is retried once; then that pin is delivered as a
-   brief (H5). A pin that cannot be viewed is marked "Not visually checked".
-8. **Fonts.** Canva tools cannot change a font family. If the overlay is
-   still in a script face after one regeneration, keep the pin and flag a
+**Photos first, for either route.** Upload each chosen photo with
+`upload-asset-from-url`: `url` is its blog address, `name` is the recipe and
+what the photo shows. Keep the id that comes back. `fetch_failed` means the
+address did not answer as a public image: check it and try once more.
+
+**Route A - copy a template (the default).** The templates are designs in
+Ali's Canva named exactly `TTK Template - <layout name>`, one per layout,
+built once from "As Canva templates" in `pinterest.md`.
+
+1. **Find the template** for this pin's layout: `search-designs` with its
+   exact name. None found: use route B for this pin, and say in the
+   handback that a template for that layout would make it repeatable.
+2. **Copy it** with `copy-design`, with `page_numbers` for the one page
+   that fits: each template has a page per band colour, and List has a
+   one-photo page and a four-photo page for each. The copy is this run's
+   draft; never edit the template itself.
+3. **Open it**: `read-design` on the copy with `open_transaction: true`, and
+   find each text field by its placeholder words and the photo frame by its
+   placeholder photo, as the template spec names them.
+4. **Fill it** with `edit-design` and `finalize: "keep_open"`: this pin's
+   words into the fields its layout has (`lead`, `noun`, and where the
+   layout has them `accent`, `number`, `badge-number` and `badge-word`),
+   with `find_and_replace_text` or `replace_text`, and each uploaded photo
+   into its frame (`update_fill` with the photo's id). Set the `noun` size
+   as the template spec gives it for the word's length (`format_text`). A
+   pin with no fact for its badge has the badge group removed
+   (`delete_element`). The colour comes from the page that was copied, so
+   change no colour. Touch nothing else: the fonts, the seam, the footer
+   and the layout are the template's.
+5. Go to "Check, save and export" below.
+
+**Route B - generate (only when no template exists for the layout).**
+
+1. **Brand kit.** `list-brand-kits` and pick the Toddler Kitchen kit by
+   name (it returns names and ids only). None or several match: ask once;
+   with no answer, or when the tool is missing or refused (brand kits need
+   Canva Pro or above), state the palette from `pinterest.md` in the brief
+   and say so (H5).
+2. **Generate** with `create-design`: `brief` is that layout's brief from
+   `pinterest.md`, written out in full with the exact overlay words, the
+   words "portrait Pinterest pin, 1000 x 1500 px" first and "use only the
+   supplied photo; add no other image" stated plainly; `format` is
+   "Pinterest Pin"; `references` holds the photo's id; `brand_kit_id` when
+   there is one. Wait on `get-create-design-async-job` as its replies say
+   (`wait_seconds`, and always the newest `continuation_token`).
+   `quota_exceeded` or `quota_cooldown`: stop, tell the user, do not retry.
+   Any other failure: retry once, then deliver that pin as a brief (H5).
+3. **Check the size** with `get-design-pages`. 1000 x 1500, or any other
+   2:3 size, is fine. Anything else (an unrecognized format comes out
+   square): regenerate once with the size stated first; if it is still
+   wrong, `resize-design` to a custom 1000 x 1500 (Canva Pro or above; it
+   makes a new design, so use the new id), or deliver that pin as a brief.
+4. **Open it** with `read-design` and `open_transaction: true`. Check the
+   wording against the gated copy, and check with `get-assets` that the
+   only photo on the pin is the one uploaded. Fix what is wrong with
+   `edit-design` and `finalize: "keep_open"`: wording
+   (`find_and_replace_text`), the photo (`update_fill`), an extra image
+   (`delete_element`), size and colour (`format_text`), placement
+   (`position_element`, `resize_element`).
+5. **Fonts.** The tools cannot change a font family. A pin whose overlay is
+   in a script face after one regeneration is kept and flagged for a
    one-click font swap in Canva.
-9. **Edit links.** Every pin's Canva edit link goes on the review page and
-   into the record, so each design stays editable in Canva.
-10. **Previews.** Download each export and embed it in the page. If Canva's
-    file host cannot be reached, show the pin as a card with its overlay
-    words and an "Open in Canva" button, and say once that adding
-    `media.canva.com` and `export-download.canva.com` to the allowed domains
-    (Settings, Capabilities) gives real previews next time.
 
-The tool names above come from the emailed skill; `create-design`,
-`export-design` and `list-brand-kits` are on Canva's own tools page, and the
-others are unconfirmed. If a named tool is missing, name it in the handback,
-and carry on with the rest where the step allows (without
-`upload-asset-from-url`, give the photo's blog address in the design brief;
-the visual check then confirms the real photo was used).
+**Check, save and export (both routes).**
+
+1. **Look at each pin's preview** (the thumbnail the edit returns) against
+   this checklist: the real recipe photo is used, unaltered, and nothing
+   covers the food - the only things that touch the photo are the scalloped
+   seam along the band and, on Top band, the badge on a corner that shows
+   background or plate rim; the photo fills at least 60 percent; only the
+   given words appear, spelled as given, with no line added; every word
+   sits on a solid fill - a band, the chip or the badge centre - 60 px or
+   more from each edge; the dish noun is on one line and reads at 236 px
+   wide; contrast holds; the bottom-right corner is clear; colours are from
+   the TTK palette, the band uses an approved colour pair that its layout
+   takes, and no white text sits on teal or pink; the type is one heavy
+   sans, with Georgia italic once at most (the badge word, the chip or the
+   List accent), not a script face and not all capitals, with no shadow or
+   outline; the address is in the footer strip at the bottom left; the
+   layout is the one assigned to that pin, with its pieces where
+   `pinterest.md` puts them; there is at most one badge or chip, and
+   nothing is added to the template's pieces - no invented logo, extra
+   sticker or gradient; on route B the pin is the plain build, with
+   straight band edges and nothing tilted.
+   Fix or, on route B, regenerate once.
+2. **Save.** Canva asks for the user's approval before an edit is saved.
+   Show the three previews together and ask once. Approved: `edit-design`
+   with `finalize: "commit"` and no operations, for each pin. A commit
+   that fails because the design changed in the meantime: `finalize:
+   "cancel"`, open it again, re-apply, commit. Declined: `finalize:
+   "cancel"` and deliver the pins as briefs.
+3. **Name** each saved design `TTK Pin - <post-slug> - <angle>` (H5), in the
+   copy or the generation step when the tool takes a title, otherwise note
+   the name for Ali in the handback.
+4. **Export** each with `export-design`, `format: {"type": "png", "width":
+   1000}`. `license_required`: the design holds a paid element; replace it
+   or hand over the edit link. **Download the file at once**: the link
+   Canva returns expires within a day, so it never goes on the page or into
+   the record.
+5. **Edit links.** Every pin's Canva edit link (from the copy or the
+   generation reply) goes on the review page and into the record, so each
+   design stays editable in Canva.
+6. **Previews.** Embed each downloaded image in the page. If Canva's file
+   host cannot be reached, show the pin as a card with its overlay words
+   and an "Open in Canva" button, and say once that adding
+   `media.canva.com` and `export-download.canva.com` to the allowed domains
+   (Settings, Capabilities) gives real previews next time.
+7. A pin that cannot be viewed is marked "Not visually checked". A missing
+   scope (`Missing scopes: [...]` in a reply) means the connector needs
+   disconnecting and reconnecting: say so once.
+
+These tool names and settings were read from the connector's published
+tool list on 2026-12-13, not from a live run. If a named tool is missing or
+takes different settings, name it in the handback, use what the tool's own
+description says, and carry on where the step allows.
 
 **Fallback only, when the Canva connector is not connected in this session:**
 say so in one line, name the connector to turn on (Canva, in the host's
@@ -270,7 +372,9 @@ photo and overlay). Every card is then "Brief only".
 Each pin's destination is the post URL plus the tracking tags in
 `pinterest.md` ("Links and tracking"), with `utm_content` set to
 `<angle-slug>-<yyyymmdd>`. No personal data in any tag. Suggest three posting
-days, days apart.
+days, days apart, and say that all three can be scheduled in one sitting
+with Pinterest's own scheduler, so nothing has to be remembered. The skill
+itself never schedules or posts.
 
 ### 10. The review page
 
@@ -299,6 +403,8 @@ from the home page template, `../kitchen/references/home-page.html` (its
      Description, Link, Alt text**, each with a Copy button and, for Title,
      Description and Alt text, a count against its limit from `pinterest.md`
      (for example "412 / <description limit from pinterest.md>");
+   - **Board**: the board to save this pin to, or "No board fits yet" with
+     the suggested board name and description;
    - a closed "Other overlay options" disclosure holding the two alternates;
    - "Edit in Canva".
 4. **Suggested posting days**: three dates, days apart.
@@ -349,12 +455,31 @@ time from the conversation). Never edit an old one. If `data/` cannot be
 written, follow "When the skill's own `data/` folder cannot be written" in
 `evidence-home.md`.
 
+**Four header lines, right under the title, in every pins record.** They
+are how the suite joins one recipe's records across skills (the shoot file,
+the post draft, these pins), so write them exactly like this:
+
+```
+Recipe: <dish name>
+Creation kit: <address or "none yet">
+Post slug: <slug>
+Post URL: <address>
+```
+
+`Recipe` is the dish name from the shoot record when there is one, else the
+recipe's name in the post. `Post URL` is the plain post address, with no
+tracking tags. A record written by `update` or `posted` repeats the four
+lines.
+
 - **Run level:** post URL and its modified date; primary keyword with reason
   and grade; evidence files used; review page address and the account that
   owns it; creation kit address when known; what this run changed.
-- **Per pin:** status, angle, keyword, pattern, hypothesis (what this pin
-  tests), overlay, the two alternates, title, description, alt text,
-  destination link, Canva design name and edit link.
+- **Per pin:** build status (one of the review page's labels: "Checked",
+  "Not visually checked", "Font needs a swap in Canva", "Brief only"),
+  posted date (empty until `posted` records one), angle, keyword, pattern,
+  hypothesis (what this pin tests), overlay, the two alternates, title,
+  description, alt text, board, destination link, Canva design name and edit
+  link.
 
 Upload it to the evidence home's `kitchen-pins` sub-folder as a new file. Not
 reachable: keep it local and say "evidence saved locally only".
@@ -379,7 +504,8 @@ record was saved; what was skipped and why. Then rebuild the home page
    without season and say so (H17).
 3. **Drop** anything pinned in the last 8 weeks, according to the pins
    records: local, plus the evidence home's records listed by prefix
-   `pins-`, at most 200 (the pins-records exception in `evidence-home.md`).
+   `pins-` ending `.md`, at most 200 (the pins-records exception in
+   `evidence-home.md`).
 4. **Rank up** posts that own numbers show earning Pinterest sessions, when
    a source on the profile's ladder is connected. When `kitchen-analytics`
    has saved a week file (`../kitchen-analytics/data/week-site-general-*.json`,
@@ -395,28 +521,42 @@ record was saved; what was skipped and why. Then rebuild the home page
 1. Load the newest record for the recipe (pull first). No record: say so and
    offer `<post-url>`. Two records naming two pages: stop and ask (H3).
 2. Change only the asked piece: `pin N` reworks that pin's design and copy;
-   `copy` reworks titles, descriptions and alt text only, designs untouched.
-   Piece omitted: infer it from what was asked, or ask once.
-3. The changed piece goes through steps 5 to 8 exactly as a fresh run.
+   `copy` reworks titles, descriptions and alt text only, with overlays and
+   designs untouched. Piece omitted: infer it from what was asked, or ask
+   once.
+3. Read the post again (step 3), so every fact in the new copy still comes
+   from the post. Then:
+   - `pin N` goes through steps 5 to 8 (hooks, copy, gate, Canva build)
+     exactly as a fresh run, for that pin only.
+   - `copy` goes through the copy steps only: step 6 (copy) and step 7
+     (gate). No new overlay is written, nothing is built or changed in
+     Canva, and the alt text keeps quoting the overlay already on the pin.
+   A pin's destination link, with its `utm_content`, stays as recorded, so
+   its visits keep counting against the same pin.
 4. Republish to the same page address; changed cards carry "Updated" and the
    date.
-5. Write a new dated record that says what changed, upload it, hand back.
+5. Write a new dated record with the four header lines, the full state of
+   all three pins and one line on what changed, upload it, hand back.
 
 ## `posted <recipe>`
 
 1. Load the newest record for the recipe (pull first). No record: say so.
 2. Ask once which pins went live if it is not clear, defaulting to all three.
-3. Write a new dated record: the previous record's contents, each posted
-   pin's status set to "posted" with today's date, and "what this run
-   changed: marked posted". Upload it.
+3. Write a new dated record: the previous record's contents, with the four
+   header lines, and for each posted pin a posted date (today's, unless the
+   user gives the day it went up). The build status of every pin stays as
+   it was: "posted" is a date beside it, never a replacement for it. Add
+   "what this run changed: marked posted". Upload it.
 4. Rebuild the home page, which now shows the recipe at "pins posted", and
    end with its link.
 
 ## The link register
 
-The set of destination links across all pins records. Each `utm_content`
+The set of destination links in the newest pins record for each recipe
+(older records for the same recipe repeat its links). Each `utm_content`
 value maps to one pin, its angle, pattern and hypothesis.
-`kitchen-evidence results pinterest` reads it to tie sessions back to wording.
+`kitchen-evidence results pinterest` reads it to tie sessions back to
+wording, through the bounded listing `evidence-home.md` allows it.
 
 ## Linking with the creation kit
 

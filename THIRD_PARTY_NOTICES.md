@@ -55,3 +55,20 @@ SOFTWARE.
   per-input grading.
 - **content-factory** (infometa/workbuddyskills) was read for ideas.
   Nothing is copied from it.
+
+## coreyhaines31/marketingskills (MIT)
+
+One method is adapted, in our own words, from
+[coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills)
+(`skills/copy-editing/references/content-refresh.md`): before a slipping
+post is refreshed, list the searches it still earns clicks for, protect
+those sections, and change one thing at a time. It is in
+`kitchen-analytics/references/metrics.md` and `kitchen-analytics/SKILL.md`.
+No text or code from that repository is included. Its licence is MIT,
+"Copyright (c) 2025 Corey Haines".
+
+A review of that repository and of
+[kostja94/marketing-skills](https://github.com/kostja94/marketing-skills)
+(MIT, "Copyright (c) 2025 kostja94") also pointed us to several platform
+pages. Facts taken from those pages are cited to the platforms themselves
+where they appear.

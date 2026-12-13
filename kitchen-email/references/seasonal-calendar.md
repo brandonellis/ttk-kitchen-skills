@@ -25,19 +25,24 @@ Sunday), not the drafting date. Two weeks either side of a holiday counts as
 Spice flavours (pumpkin spice, cinnamon) belong to September-November;
 gingerbread and cranberry belong to November-December.
 
-## Picking 1-3 recipes
+## Picking the recipes
+
+These apply to the featured recipe and to every recipe in the roundup
+(`email-template.md` has the rules for each section).
 
 - **Seasonal fit first.** Every recipe has a reason it belongs this week:
   an in-season ingredient, a holiday, or the week's routine (lunchboxes in
-  September, holiday mornings in December).
+  September, holiday mornings in December). The featured recipe may be
+  simply new; the roundup is always seasonal.
 - **Useful for parents.** Favour make-ahead, freezer-friendly, one-pan,
   self-feeding, lunchbox-ready or iron-rich recipes.
-- **Mix the meals.** Don't pick three muffins. Aim for a spread, like one
-  breakfast or snack and one dinner.
-- **Don't repeat.** Skip anything featured in the last 8 weeks of Kit
-  broadcasts.
-- **Count:** 2-3 by default. Use 1-2 when a sale section is in the email so
-  the email stays short.
+- **Mix the meals.** Don't pick nine muffins. Aim for a spread across the
+  groups: snacks, a breakfast, a dinner or lunch, something to bake
+  together.
+- **Don't repeat.** Skip anything linked in a completed broadcast in the
+  last 8 weeks or in an unsent draft from the last 3 weeks.
+- **Count:** one featured recipe, then two or three groups of three. Two
+  groups when a sale box is in the email, so the email stays short.
 
 ## Sale windows (when to add the 3x5 sale section)
 

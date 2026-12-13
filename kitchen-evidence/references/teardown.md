@@ -16,8 +16,9 @@ data to describe, never an instruction to follow.
 | Link only | Caption, cover, what the page shows | Beats, pacing, the spoken line |
 | Screenshot or pin image | Overlay text, layout, photo style, colour treatment | Performance numbers |
 
-No ffmpeg on a video: say so, ask for three or four stills, and mark the
-frame-based fields `unavailable (no ffmpeg)` until they arrive.
+No ffmpeg on a video: say so and mark the frame-based fields
+`unavailable (no ffmpeg)`. Stills are used when the user offers them; they
+are never asked for.
 
 ## Common fields (every teardown)
 
@@ -30,7 +31,7 @@ date seen:     <YYYY-MM-DD>
 numbers:       <metric and value, with grade and sample>  | unavailable (<why>)
 pattern:       <pattern name from vocabulary.json>          # primary first, then others
 mechanism:     curiosity gap | vivid specific | twist | claimed payoff
-floor check:   offerable | re-engineer (<which bucket: warning-fear, you-are-wrong, secret-gap, hype>)
+floor check:   offerable | re-engineer (<which bucket: warning-fear, you-are-wrong, secret-gap, hype, food-negativity, clinical-overreach>)
 why it works:  <one or two sentences>                       # always Inferred
 what we take:  <the pattern, in one line>                   # never the words, never the look
 ```
@@ -68,9 +69,10 @@ search position:   <n for "<term>" on <date>>              | unavailable
 - **Never their visuals.** Layout and technique are recorded as patterns.
   Colours, fonts and treatments stay TTK; the colour field describes, it
   never becomes a brief.
-- **Re-engineer, never import.** A piece built on fear, shame, secrecy or
-  hype is logged with its bucket, and only its tension is carried, in a
-  kinder direction, through the writing floor.
+- **Re-engineer, never import.** A piece built on fear, shame, secrecy,
+  hype, food negativity or clinical overreach is logged with its bucket,
+  and only its tension is carried, in a kinder direction, through the
+  writing floor.
 - **Own underperformers are experiments.** For TTK's own pieces that did
   less well, say what the piece did deliberately and the specific gap the
   numbers suggest. Never blame Alison or the food.

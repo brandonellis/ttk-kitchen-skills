@@ -52,7 +52,7 @@ outcome. No refunds are offered, so never write "risk-free" or
 
 Lead with relief and time, which are the benefits the page claims:
 
-- The 4pm scramble: dinner is mostly done before the witching hour.
+- The 5pm scramble (the sales page's own words, read 2026-12-13): dinner is mostly done before the witching hour.
 - One meal for everyone, with responsive feeding built in.
 - Short bursts instead of a Sunday prep marathon.
 - Seasonal tie-in: a busy season (back to school, holidays, New Year

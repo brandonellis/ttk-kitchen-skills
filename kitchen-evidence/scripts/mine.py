@@ -5,20 +5,26 @@ Adapted from mine_hooks.py in Ootto-AI/claude-content-skills (MIT License,
 Copyright (c) 2026 Ootto). See THIRD_PARTY_NOTICES.md at the repo root for
 the full notice. What changed: the patterns, the word list and the metric
 rules now come from ../references/vocabulary.json, one set per platform; the
-metric is picked by rule, not by guessing; fear, shame and hype patterns go
-to a re-engineer bucket; headers match ignoring case, spacing and
-punctuation; failures exit with a clear message.
+metric is picked by rule, not by guessing; fear, shame, hype, food-negative
+and clinical patterns go to a re-engineer bucket; headers match ignoring
+case, spacing and punctuation; every row stays in the ranking, with the top
+rows, the bottom quartile and each pattern's standing written beside it;
+failures exit with a clear message.
 
 This is the mechanical half of mining. Writing new hooks from the patterns is
 the skill's job (kitchen-evidence/SKILL.md, through the writing floor).
 
-  mine.py <csv> --platform <pinterest|instagram-reel> [--hook <column>] [--metric <column>] [--top N] [--out <path>]
+  mine.py <csv or snapshot.json> --platform <pinterest|instagram-reel> [--hook <column>] [--metric <column>] [--top N] [--out <path>]
   mine.py --selftest
+
+Every row is ranked and counted. --top only limits the rows written under
+"top". A .json input is a list of records, such as a results snapshot.
 
 Standard library only.
 """
 import argparse
 import csv
+import io
 import json
 import re
 import statistics
@@ -55,9 +61,12 @@ def norm_text(text):
 
 
 def parse_num(value):
-    """'64.8k' -> 64800, '3.1M' -> 3100000, '1,234' -> 1234. No digit -> None (row skipped)."""
+    """'64.8k' -> 64800, '3.1M' -> 3100000, '1,234' -> 1234, '12 min' -> 12. No digit -> None (row skipped).
+
+    k, m and b count only when they sit right after the digits and end the
+    word, so the m of 'min' or 'months' is never read as millions."""
     s = str(value if value is not None else "").strip().lower().replace(",", "")
-    m = re.search(r"(-?\d+(?:\.\d+)?)\s*([kmb])?", s)
+    m = re.search(r"(-?\d+(?:\.\d+)?)(?:([kmb])(?![a-z]))?", s)
     if not m:
         return None
     mult = {"k": 1_000, "m": 1_000_000, "b": 1_000_000_000}.get(m.group(2) or "", 1)
@@ -116,7 +125,7 @@ def read_csv(path):
         text, encoding = raw.decode("utf-8-sig"), "utf-8"
     except UnicodeDecodeError:
         text, encoding = raw.decode("latin-1"), "latin-1"
-    reader = csv.DictReader(text.splitlines())
+    reader = csv.DictReader(io.StringIO(text, newline=""))   # keeps a line break inside a quoted cell
     fields = [f for f in (reader.fieldnames or []) if f is not None]
     rows = list(reader)
     if not fields:
@@ -124,6 +133,43 @@ def read_csv(path):
     if not rows:
         raise MineError(f"file has a header row but no data rows: {path}", EXIT_INPUT)
     return fields, rows, encoding
+
+
+def read_json(path):
+    """A list of flat records, such as a results snapshot: each record becomes a
+    row. A "metrics" object is opened up (its plays become the plays column);
+    any other nested object keeps its own name in front, so a grade never
+    passes for a number."""
+    path = Path(path)
+    if not path.is_file():
+        raise MineError(f"file not found: {path}", EXIT_INPUT)
+    try:
+        data = json.loads(path.read_text(encoding="utf-8-sig"))
+    except (json.JSONDecodeError, UnicodeDecodeError) as e:
+        raise MineError(f"file is not valid JSON: {path} ({e})", EXIT_INPUT)
+    if isinstance(data, dict):
+        lists = [v for v in data.values() if isinstance(v, list) and v and all(isinstance(x, dict) for x in v)]
+        data = lists[0] if len(lists) == 1 else None
+    if not (isinstance(data, list) and data and all(isinstance(x, dict) for x in data)):
+        raise MineError(f"file is not a list of records: {path}. A snapshot is a list with one "
+                        "record per reel or pin.", EXIT_INPUT)
+    fields, rows = [], []
+    for rec in data:
+        flat = {}
+        for key, value in rec.items():
+            if isinstance(value, dict):
+                for inner, v in value.items():
+                    if not isinstance(v, (dict, list)):
+                        flat[str(inner) if norm_header(key) == "metrics" else f"{key} {inner}"] = v
+            elif not isinstance(value, list):
+                flat[str(key)] = value
+        rows.append({k: "" if v is None else str(v) for k, v in flat.items()})
+        fields += [k for k in flat if k not in fields]
+    return fields, rows, "utf-8"
+
+
+def read_table(path):
+    return read_json(path) if str(path).lower().endswith(".json") else read_csv(path)
 
 
 # ---------- metric rule ----------
@@ -268,21 +314,48 @@ def mine(fields, rows, platform, vocab, metric_name=None, top=None, source="", h
     for rank, d in enumerate(scored, 1):
         d["rank"] = rank
     stats = quartiles(sorted(d["metric"] for d in scored))
+
+    # Every row stays in the ranking and the counts. --top only limits "top".
+    quarter = len(scored) // 4
+    winners, laggards = scored[:quarter], scored[len(scored) - quarter:] if quarter else []
     shown = scored[:top] if top else scored
 
     buckets, reengineer = defaultdict(list), defaultdict(list)
-    for d in shown:
+    for d in scored:
         (reengineer if d["reengineer"] else buckets)[d["primary"]].append(d["rank"])
-    words = Counter(w for d in shown for w in d["benefit_words"])
+    words = Counter(w for d in scored for w in d["benefit_words"])
+
+    patterns = []
+    for name in list(buckets) + list(reengineer):
+        own = [d for d in scored if d["primary"] == name]
+        in_top = sum(1 for d in winners if d["primary"] == name)
+        in_bottom = sum(1 for d in laggards if d["primary"] == name)
+        patterns.append({
+            "name": name,
+            "reengineer": name in reengineer,
+            "n": len(own),
+            "median": statistics.median(d["metric"] for d in own),
+            "in_top_quartile": in_top,
+            "in_bottom_quartile": in_bottom,
+            "top_quartile_share_pct": round(in_top / quarter * 100, 1) if quarter else None,
+            "bottom_quartile_share_pct": round(in_bottom / quarter * 100, 1) if quarter else None,
+        })
+    # best standing first: most of the top quartile, then the better median, then the more examples
+    patterns.sort(key=lambda p: (-(p["top_quartile_share_pct"] or 0),
+                                 -p["median"] if reverse else p["median"], -p["n"], p["name"]))
 
     return {
         "source": source,
         "platform": platform,
         "hook_column": hook_col,
         "metric": metric,
-        "rows": {"read": len(rows), "ranked": len(scored), "shown": len(shown), "skipped": len(skipped)},
+        "rows": {"read": len(rows), "ranked": len(scored), "shown": len(shown), "skipped": len(skipped),
+                 "quartile": quarter},
         "stats": stats,
-        "ranked": shown,
+        "patterns": patterns,
+        "top": shown,
+        "laggards": laggards,
+        "ranked": scored,
         "buckets": dict(sorted(buckets.items(), key=lambda kv: -len(kv[1]))),
         "reengineer": dict(sorted(reengineer.items(), key=lambda kv: -len(kv[1]))),
         "benefit_word_frequency": words.most_common(20),
@@ -297,18 +370,24 @@ def report(res):
         f"hook column   : {res['hook_column']}",
         f"metric        : {m['metric']} ({', '.join(m['columns'])}; {m['order']}; grade {m['grade']})",
         f"rows          : {res['rows']['read']} read, {res['rows']['ranked']} ranked, "
-        f"{res['rows']['skipped']} skipped, {res['rows']['shown']} shown",
+        f"{res['rows']['skipped']} skipped, {res['rows']['shown']} written under top, "
+        f"{len(res['laggards'])} under laggards",
         f"median        : {res['stats']['median']}  (q1 {res['stats']['q1']}, q3 {res['stats']['q3']})",
         "",
-        "patterns (offerable):",
+        f"patterns (offerable), best standing first; a quartile is {res['rows']['quartile']} rows:",
     ]
     by_rank = {d["rank"]: d for d in res["ranked"]}
-    for name, ranks in res["buckets"].items():
-        lines.append(f"  {name:20s} {len(ranks):3d}   e.g. {by_rank[ranks[0]]['hook'][:70]!r}")
+
+    def line(p):
+        share = ("too few rows for quartiles" if p["top_quartile_share_pct"] is None else
+                 f"{p['top_quartile_share_pct']}% of the top quartile, {p['bottom_quartile_share_pct']}% of the bottom")
+        first = by_rank[(res["reengineer"] if p["reengineer"] else res["buckets"])[p["name"]][0]]
+        return f"  {p['name']:20s} n {p['n']:3d}   median {p['median']}   {share}   e.g. {first['hook'][:60]!r}"
+
+    lines += [line(p) for p in res["patterns"] if not p["reengineer"]]
     if res["reengineer"]:
         lines.append("re-engineer (logged, never a skeleton):")
-        for name, ranks in res["reengineer"].items():
-            lines.append(f"  {name:20s} {len(ranks):3d}")
+        lines += [line(p) for p in res["patterns"] if p["reengineer"]]
     words = ", ".join(f"{w} ({n})" for w, n in res["benefit_word_frequency"][:12]) or "none"
     lines.append(f"benefit words : {words}")
     return "\n".join(lines)
@@ -332,6 +411,9 @@ def selftest(vocab_path=DEFAULT_VOCAB):
     assert res["ranked"][0]["hook"] == "12 Lunchbox Ideas for Toddlers"
     assert "warning-fear" in res["reengineer"], res["reengineer"]
     assert parse_num("64.8k") == 64_800 and parse_num("3.1M") == 3_100_000 and parse_num("n/a") is None
+    assert parse_num("12 min") == 12 and len(res["ranked"]) == 3 and res["top"] == res["ranked"]
+    hits = match_patterns("These muffins never last the week", vocab["platforms"]["pinterest"], vocab)
+    assert not hits[0][1], hits
     print("selftest OK")
     return 0
 
@@ -355,7 +437,7 @@ def main(argv=None):
             return selftest(args.vocab)
         if not args.csv:
             ap.print_usage(sys.stderr)
-            print("mine.py: error: a CSV path is required", file=sys.stderr)
+            print("mine.py: error: a CSV or snapshot path is required", file=sys.stderr)
             return EXIT_USAGE
         if not args.platform:
             print("mine.py: error: --platform is required (pinterest or instagram-reel)", file=sys.stderr)
@@ -365,7 +447,7 @@ def main(argv=None):
             return EXIT_USAGE
 
         vocab = load_vocab(args.vocab)
-        fields, rows, encoding = read_csv(args.csv)
+        fields, rows, encoding = read_table(args.csv)
         res = mine(fields, rows, args.platform, vocab, args.metric, args.top, source=str(args.csv),
                    hook_name=args.hook)
         res["encoding"] = encoding

@@ -4,6 +4,105 @@ All notable changes to the TTK Kitchen Skills suite.
 
 ## [Unreleased]
 
+## [0.5.0] - not yet tagged
+
+A new weekly email, a tip Ali can verify and approve, and the fixes from an
+audit of all seven skills.
+
+### Added
+- **`kitchen-email`, new format** - one featured recipe (the newest post,
+  found from the site's feed), a seasonal roundup of up to nine more in two
+  or three groups with two photos each, one dietitian tip, and the P.S.
+  Two buttons in the whole email; everything else is a text link. Word
+  budget per part, 300 to 400 words in all.
+- **The dietitian tip** is written through a responsive feeding lens
+  (`references/tip-lens.md`: the lens, a "never" list, what each topic can
+  say and which source it rests on, where authorities disagree). Every
+  statement gets a row in a check: source, link, quoted passage, dates. A
+  curated tip waits for Ali's approval, once per write-up: `tip approve`,
+  `tip decline`, `tips`, and `tip "<topic>"` to choose the topic.
+- **`email-preview.html`** - the email's design as a page, with review
+  notes above it: subject options with their lengths, preview text, the
+  tip check and what to confirm.
+- **`kitchen/scripts/fill_page.py`** with tests - fills a page template's
+  data slot, escaping as it goes. Used for the home page and the email
+  preview.
+- **Tip and email records** in `kitchen-email/data/`, and post drafts with
+  recipe card data in `kitchen-post/data/`, each with a sub-folder in the
+  evidence home (six in all).
+- **Four header lines in every record** (`Recipe`, `Creation kit`, `Post
+  slug`, `Post URL`) so the home page joins a recipe's shoot, post and pins
+  reliably.
+- **`/kitchen setup`** gains a ninth check, WordPress.
+- **Five pin layouts** (Top band, Label, Pair, List, Frame) replace the
+  three. One signature runs through all of them: a scalloped seam where the
+  colour band meets the photo. The dish's key word is set very large, one
+  short phrase may sit in Georgia italic on a tilted chip or a round badge,
+  and every pin has a footer strip with the site address. Nothing covers
+  the food. Each layout has exact measurements, a generator brief with
+  explicit "do not" lines, and a piece-by-piece spec for building it as a
+  Canva template from standard elements. A roundup now has its own layout.
+- **Pins built from templates.** The Canva step copies a saved template
+  and swaps the words and the photo, and generates from a brief only when
+  no template exists. It checks the size, asks once before saving, and
+  downloads each export instead of linking it.
+- **A suggested board for each pin**, the keyword inside the first 40
+  characters of every title, new angles on a repeat run for a post, and a
+  note that the three pins can be scheduled in one sitting.
+- **A one-time Pinterest profile check** in the tracking audit.
+- **Search against last year is read on clicks only.** Search Console
+  logged impressions, click rate and position wrongly from 13 May 2025 to
+  27 April 2026 (Google's own anomalies page), so the refresh check no
+  longer uses places lost against last year.
+- **Tracking audit:** the sender of the confirmation email, and one recipe
+  block on a published recipe page.
+- **Posts:** FAQ questions taken from what people actually ask, one line on
+  what the post adds, a hero image at least 1,200 px wide. FAQ blocks no
+  longer earn a Google result of their own (since 7 May 2026).
+- **Reels:** five hashtags at most and the dish's plain name once in the
+  caption.
+- **Refreshes** protect the searches a post still earns clicks for.
+- **`analyze.py`** - a `warnings` list; anchor columns and a "Not scored"
+  verdict for ideas; `year_ago` and total revenue per 1,000 visits for the
+  monthly review; `ad_weeks`.
+- **`mine.py`** - `top`, `laggards` and each pattern's standing;
+  re-engineer buckets that cover every line the writing gates catch.
+
+### Changed
+- **Email colours** - the recipe button is dark text on teal and links are
+  dark and underlined; white on teal and teal as text are gone.
+- **No export or screenshot is asked for anywhere.** The connected
+  platform is the source; a file the user offers is used, never requested.
+- **`kitchen-post`** finds shared files with the same stop as the other
+  skills, checks for duplicates on the live site first, and rebuilds the
+  home page.
+- **`/kitchen home`** reads the evidence home by time, groups a run's
+  files into one row, builds the numbers from whichever files exist, and
+  carries the setup result over on rebuilds instead of re-checking.
+- **`kitchen-analytics`** - `month`, `pages` and `funnel` save under their
+  own names; every threshold is in `rules.json`.
+- `kitchen-evidence` records each scan and results page address in its
+  brief.
+
+### Fixed
+- A `pages`, `funnel` or `month` run replaced the week on the home page.
+- Ad revenue per 1,000 visits was divided by weeks that had no ad revenue.
+- Percentages were shown on counts under 30.
+- A missing optional column was read as zero; unreadable dates and
+  amounts were dropped silently; a table could be picked by a look-alike
+  file name; `--asof` did not apply to the page table.
+- Page sign-up rates compared different pages and windows.
+- An idea could be marked "Already made" by a word inside another word,
+  and empty readings were worded as findings.
+- A large page listed for the first time read "new" instead of "spiking".
+- `mine.py --top` dropped the laggards; "12 min" parsed as twelve million.
+- Home page: the saved-where pill, setup gaps without a date, unreadable
+  data, and time stamps in file-name form.
+- The escape for `<` in page data had been lost from two instruction
+  files.
+- Pinterest title, description and size limits now cite Pinterest's own
+  page, opened and read, instead of secondary sources.
+
 ## [0.4.0] - not yet tagged
 
 The business numbers join the suite. One new skill, seven in all, and the
@@ -153,27 +252,27 @@ Adds a fourth skill, `kitchen-email`, alongside the performance and recipe
 references built since 0.1.0.
 
 ### Added
-- **`kitchen-email`** — weekly Sunday Kit email: 1-3 seasonal recipes from
+- **`kitchen-email`** - weekly Sunday Kit email: 1-3 seasonal recipes from
   the site, a starter intro for Ali, a 3x5 Dinner Prep Method sale box in
   sale windows (Black Friday, New Year, back to school, or on request), a
   3x5 P.S. every week, built in the TTK palette on her "Monthly Newsletter"
   Kit template. Saves an unsent draft only. Reachable as `/kitchen email`.
-- **Performance & trends** (`performance-and-trends.md`) — the metric hierarchy
+- **Performance & trends** (`performance-and-trends.md`) - the metric hierarchy
   (shares/saves/follows/watch-time over likes), attribution method, and a
   ranked trend-source list (own account, peers, Google/Pinterest Trends,
   seasonality). New `trends` mode; `analyze` now ranks on growth metrics and
   tags each post by topic/ingredient/format.
-- **Recipe structure** (`recipe-structure.md`) — WP Recipe Maker schema
+- **Recipe structure** (`recipe-structure.md`) - WP Recipe Maker schema
   (grounded in the live site), the reliable create path via
   `WPRM_Recipe_Saver::create_recipe`, and API connection via WP-CLI/SSH or
   Application Passwords. `kitchen-post` now emits a structured WPRM recipe
   block so recipe drafts ship as real cards.
 
 ### Changed
-- **`kitchen`** router — new `email` (or `newsletter`) route to
+- **`kitchen`** router - new `email` (or `newsletter`) route to
   `kitchen-email`; it runs on its own and is not part of `full`.
-- **`sync-from-project.sh`** — syncs `kitchen-email` too.
-- **README** — four skills, the email skill's files, and Kit connector setup.
+- **`sync-from-project.sh`** - syncs `kitchen-email` too.
+- **README** - four skills, the email skill's files, and Kit connector setup.
 
 ## [0.1.0] - 2026-09-02
 
@@ -181,27 +280,27 @@ First published version. Built over two sessions from a single request
 ("a skill for Instagram hooks") into a three-skill suite.
 
 ### Added
-- **`kitchen-hooks`** — reel hooks tailored to real footage (`shoot`), account
+- **`kitchen-hooks`** - reel hooks tailored to real footage (`shoot`), account
   analysis (`analyze`), inspiration study of other accounts (`study`), and a
   drift-reporting `refresh`. Accepts a file, a folder, or a dish name; scouts
   directories and converts iPhone HEIC automatically.
-- **`kitchen-post`** — a fresh blog post from a shoot, delivered on the shared
+- **`kitchen-post`** - a fresh blog post from a shoot, delivered on the shared
   creation-kit artifact. Net-new by default; complementary angle when a post on
   the recipe already exists. WordPress update package only on explicit request.
-- **`kitchen`** — router with `full`, `guide` (checkpointed), `update`
+- **`kitchen`** - router with `full`, `guide` (checkpointed), `update`
   (rework one piece), and pass-through dispatch to the workers.
-- **Shared writing floor** (`hook-writing-floor.md`) — grep-gated bans on food
+- **Shared writing floor** (`hook-writing-floor.md`) - grep-gated bans on food
   negativity, parent shaming, clinical overreach, and hype; plus the catchy
   floor requiring every hook to name its catch mechanism.
-- **Measured voice profile** (`ttk-voice.md`) — derived from all 143 published
+- **Measured voice profile** (`ttk-voice.md`) - derived from all 143 published
   posts (183,908 words): Canadian spellings, spaced-hyphen dash, no emoji, the
   brand vocabulary, the three proven openers, and the post skeleton.
-- **Instagram data ladder** (`instagram-data.md`) — Graph API insights →
+- **Instagram data ladder** (`instagram-data.md`) - Graph API insights →
   Business Discovery → scraping, each with its provenance grade.
 
 ### Notes
 - Voice corpus covers the site through 2026-07-13 (the mirror's newest post);
   refresh after the next DB import.
-- Instagram caption voice not yet measured — the `analyze` mode adds it on
+- Instagram caption voice not yet measured - the `analyze` mode adds it on
   first run.
 - `data/` working folders are excluded from this repo by design.

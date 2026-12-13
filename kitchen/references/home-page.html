@@ -5,9 +5,12 @@
   The Toddler Kitchen - kitchen home page template (kitchen-skills 0.4.0).
 
   Filled by `/kitchen home` (see ../SKILL.md, "Home mode"). The page holds no
-  content of its own: replace ONLY the JSON inside
-  <script type="application/json" id="kitchen-data"> with the records read
-  at run time, keep everything else byte for byte, and publish.
+  content of its own: replace ONLY the JSON line in the kitchen-data slot
+  (the JSON script block between the two "SLOT kitchen-data" markers near
+  the end of this file) with the records read at run time, keep everything
+  else byte for byte, and publish. ../scripts/fill_page.py does exactly
+  that. The slot's opening tag is not quoted in this comment on purpose:
+  it must appear only once in the file, so a fill can never land here.
 
   The optional "analytics" key fills the four analytics views (#week, #list,
   #sales, #ideas). It is filled from `kitchen-analytics` snapshots, and its
@@ -20,9 +23,9 @@
     text from a record can never close the script tag or open a comment
     that hides it. This covers a closing script tag and a comment opener
     followed by a script tag. JSON.parse turns \u003c back into "<".
-  - Links must start with https:// - anything else is shown as plain text.
+  - Links must start with https:// - anything else is left out.
   - Text is put on the page with textContent, never as HTML, so record
-    contents stay data (H8).
+    contents stay data.
 
   Brand: TTK palette only (teal #72A6AF, pink #E4ACAD, text #32373C,
   headings #555555, teal light #D5E4E7, pink light #FAEEEF, white). System
@@ -497,6 +500,7 @@ footer p { max-width: 70ch; }
 .sources { display: grid; gap: var(--gap-s); }
 .sources li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.6rem; min-width: 0; }
 .sources .note { flex-basis: 100%; }
+.warnings { padding-top: var(--gap-m); border-top: 1px solid var(--rule); }
 
 /* social platforms: a few numbers each; a platform that is not connected has words, never zeros */
 .metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap-m); }
@@ -706,9 +710,9 @@ footer p { max-width: 70ch; }
   var STAGES = ["shoot", "hooks", "post draft", "post published", "pins made", "pins posted", "results"];
   var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-  var data = {};
+  var data = {}, unreadable = false;
   try { data = JSON.parse(document.getElementById("kitchen-data").textContent) || {}; }
-  catch (e) { data = {}; }
+  catch (e) { data = {}; unreadable = true; }
 
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -726,10 +730,18 @@ footer p { max-width: 70ch; }
     return a;
   }
   function cap(s) { s = String(s || ""); return s.charAt(0).toUpperCase() + s.slice(1); }
+  /* a date, or a date and time: "YYYY-MM-DD HH:MM:SS", the same with a T, without the
+     seconds, or as a file name carries it, "YYYY-MM-DD-HHMMSS". k is a key to sort on:
+     a date alone sorts as that day's first moment, and anything unreadable sorts last. */
+  var STAMP = /^(\d{4})-(\d{2})-(\d{2})(?:[ T-](\d{2}):?(\d{2})(?::?(\d{2}))?)?(?!\d)/;
   function stamp(s) {
-    var m = /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):?(\d{2}):?(\d{2}))?/.exec(String(s || ""));
-    if (!m) return { d: String(s || ""), t: "" };
-    return { d: Number(m[3]) + " " + MONTHS[Number(m[2]) - 1] + " " + m[1], t: m[4] ? m[4] + ":" + m[5] + ":" + m[6] : "" };
+    var raw = String(s || ""), m = STAMP.exec(raw);
+    if (!m || !MONTHS[Number(m[2]) - 1]) return { d: raw, t: "", k: "" };
+    return {
+      d: Number(m[3]) + " " + MONTHS[Number(m[2]) - 1] + " " + m[1],
+      t: m[4] ? m[4] + ":" + m[5] + (m[6] ? ":" + m[6] : "") : "",
+      k: m[1] + m[2] + m[3] + (m[4] || "00") + (m[5] || "00") + (m[6] || "00")
+    };
   }
   function list(v) { return Array.isArray(v) ? v : []; }
   function empty(target, parts) {
@@ -748,7 +760,9 @@ footer p { max-width: 70ch; }
 
   /* header line */
   var built = document.getElementById("built");
-  if (data.built) {
+  if (unreadable) {
+    built.textContent = "The saved records on this page could not be read, so every part below is empty. Type /kitchen home to rebuild it.";
+  } else if (data.built) {
     var b = stamp(data.built);
     built.textContent = "";
     built.appendChild(document.createTextNode("Rebuilt "));
@@ -808,7 +822,8 @@ footer p { max-width: 70ch; }
   /* runs */
   var ru = document.getElementById("run-list");
   var runs = list(data.runs).slice().sort(function (a, b) {
-    return String(b.when || "").localeCompare(String(a.when || ""));
+    var ka = stamp(a.when).k, kb = stamp(b.when).k;
+    return ka < kb ? 1 : ka > kb ? -1 : 0;
   }).slice(0, 20);
   count("runs", runs.length);
   if (!runs.length) empty(ru, ["No runs saved yet. Each kitchen run lands here, newest first."]);
@@ -829,8 +844,10 @@ footer p { max-width: 70ch; }
     var file = link("Open the saved file", r.file_url, "Open the saved file " + (r.file || ""));
     if (file) where.appendChild(file);
     else if (r.file) where.appendChild(el("span", "path", r.file));
-    var local = String(r.saved || "").toLowerCase().indexOf("local") === 0;
-    if (r.saved) where.appendChild(el("span", "pill " + (local ? "local" : "home"), local ? "Saved locally only" : "In the evidence home"));
+    /* "evidence home" or "local only". Any wording that says local counts as local, and
+       a value that says neither shows no pill, so nothing is called shared by default. */
+    var saved = String(r.saved || "").toLowerCase(), local = saved.indexOf("local") >= 0;
+    if (local || saved.indexOf("evidence home") === 0) where.appendChild(el("span", "pill " + (local ? "local" : "home"), local ? "Saved locally only" : "In the evidence home"));
     li.appendChild(where);
     ru.appendChild(li);
   });
@@ -872,8 +889,8 @@ footer p { max-width: 70ch; }
   var sl = document.getElementById("setup-list");
   var setup = data.setup;
   var missing = setup ? list(setup.missing) : [];
-  count("setup", setup ? missing.length + " off" : "");
-  if (!setup || !setup.checked) {
+  count("setup", setup && (setup.checked || missing.length) ? missing.length + " off" : "");
+  if (!setup || (!setup.checked && !missing.length)) {
     empty(sl, ["Setup has not been checked from this account yet. Type ", { code: "/kitchen setup" }, "."]);
   } else if (!missing.length) {
     empty(sl, ["Everything the last setup check looked at was switched on (" + stamp(setup.checked).d + ")."]);
@@ -885,7 +902,7 @@ footer p { max-width: 70ch; }
       if (m.fix) li.appendChild(el("p", null, "Fix: " + m.fix));
       sl.appendChild(li);
     });
-    sl.appendChild(el("li", "sub", "Checked " + stamp(setup.checked).d + "."));
+    if (setup.checked) sl.appendChild(el("li", "sub", "Checked " + stamp(setup.checked).d + "."));
   }
 
   /* ================= analytics views =================
@@ -1388,6 +1405,14 @@ footer p { max-width: 70ch; }
       } else {
         ws.appendChild(hint(["The sources for this read were not recorded. Type ", { code: CMD_WEEK }, "."]));
       }
+      /* warnings: sentences about what to keep in mind when reading these numbers */
+      var warnings = list(an.warnings).filter(function (x) { return typeof x === "string" && x; });
+      if (warnings.length) {
+        var wn = el("ul", "sources warnings");
+        wn.setAttribute("aria-label", "Notes on these numbers");
+        warnings.forEach(function (x) { wn.appendChild(add(el("li"), el("span", "note", x))); });
+        ws.appendChild(wn);
+      }
     })();
 
     /* ---- Email list ---- */
@@ -1505,11 +1530,13 @@ footer p { max-width: 70ch; }
       var sale = obj(an.sales), track = obj(an.tracking), stages = rows(sale.stages), gaps = rows(track.gaps);
       var cur = typeof sale.currency === "string" && sale.currency ? sale.currency : "CA$";
       var over = isNum(sale.weeks_counted) ? ", last " + many(sale.weeks_counted, "week", "weeks") : "";
+      /* ad revenue can cover fewer weeks than sales do: ad_weeks says how many */
+      var adOver = isNum(sale.ad_weeks) && sale.ad_weeks > 0 ? ", last " + many(sale.ad_weeks, "week", "weeks") : over;
       var tiles = [
         ["Sales" + over, isNum(sale.sales) ? fmt(sale.sales) : null],
         ["Revenue" + over, isNum(sale.revenue) ? money(sale.revenue, cur) : null],
         ["Revenue per 1,000 views", isNum(sale.revenue_per_1000_views) ? money(sale.revenue_per_1000_views, cur) : null],
-        ["Ad revenue" + over, isNum(sale.ad_revenue) ? money(sale.ad_revenue, cur) : null],
+        ["Ad revenue" + adOver, isNum(sale.ad_revenue) ? money(sale.ad_revenue, cur) : null],
         ["Ad revenue per 1,000 visits", isNum(sale.session_rpm) ? money(sale.session_rpm, cur) : null]
       ].filter(function (t) { return t[1] !== null; });
 
