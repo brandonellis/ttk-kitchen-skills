@@ -429,14 +429,15 @@ placeholder picture, a plate of the site's fruit drawings.
 **Data fields.** The `templates` mode tags each field above as a Canva
 data field, named as the field with underscores for hyphens (`lead_top`,
 `badge_number`, `photo_1`), `text` for words and `image` for photos, the
-same name on every page. A pin is then filled by name with
-`autofill-design`, which makes a new design holding every page of the
-template, all filled: the pin is the page for its colour, and the others
-are spare colourways. Autofill keeps the layout, fonts and colours exactly
-as designed and does not size a line, so steps 2 to 5 below still follow.
-A template that has not been tagged is filled by finding the sample words.
-Read from Canva's published skills (github.com/canva-sdks/canva-skills) on
-2026-12-13; not run live.
+same name on every page. A pin starts as a copy of the one page for its
+colour, so every pin is its own one-page design, and the copy is filled
+by name with `autofill-design`. Autofill keeps the layout, fonts and
+colours exactly as designed and does not size a line, so steps 2 to 5
+below still follow. A copy with no data fields is filled by finding the
+sample words: that covers a template that has not been tagged and a Canva
+plan below Pro, which Canva says autofill needs. Read from Canva's
+published skills (github.com/canva-sdks/canva-skills) and its developer
+pages on 2026-12-13; not run live.
 
 Filling a copy, in this order:
 

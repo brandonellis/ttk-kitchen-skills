@@ -144,9 +144,11 @@ pin in Canva and puts each design's edit link on the review page. The
 reliable route is the suite's five pin templates, one per layout. They ship
 as PowerPoint files in `kitchen-pins/templates/`, and `/kitchen pins
 templates` imports them into Ali's Canva as editable designs and tags their
-fields; after that the skill fills a template by field name with Canva's
-autofill, then sizes each line. A template can be dressed further in Canva
-and still fills the same way. Until they
+fields; after that each pin is a one-page copy of a template page, filled
+by field name with Canva's autofill and then sized line by line. Canva
+says autofill needs Canva Pro or above; without it the copy is filled by
+finding the template's sample words. A template can be dressed further in
+Canva and still fills the same way. Until they
 are set up it generates each pin from a written brief on the
 Toddler Kitchen brand kit, which needs Canva Pro or above; without the
 kit, pins use the palette written in the Pinterest profile. Saving an

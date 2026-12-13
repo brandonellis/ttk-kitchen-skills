@@ -261,32 +261,45 @@ address did not answer as a public image: check it and try once more.
 **Route A - fill a template (the default).** The templates are designs in
 Ali's Canva named exactly `TTK Template - <layout name>`, one per layout,
 set up once by this skill's `templates` mode, which also tags each text
-field and photo slot as a named data field.
+field and photo slot as a named data field. A template has one page per
+colour. Every pin becomes its own one-page design, so nothing unfinished
+can be exported or posted with it, and a template is never edited.
 
 1. **Find the template** for this pin's layout: `search-designs` with its
    exact name. None found: use route B for this pin, and say in the
    handback that a template for that layout would make it repeatable.
-2. **Read its data fields** with `get-design-dataset`. The names that come
-   back are the only valid keys, exact and case-sensitive. They are the
-   field names in `pinterest.md` with underscores for hyphens (`lead_top`,
-   `badge_number`, `photo_1`). An empty answer means the template has not
-   been tagged: use "By hand" below, and say in the handback that
-   `/kitchen pins templates` tags it.
-3. **Fill it** with `autofill-design`: `design_id` is the template, `title`
-   is `TTK Pin - <post-slug> - <angle>`, and `data` holds every field this
-   pin has, `{"type": "text", "text": "..."}` for words and `{"type":
-   "image", "asset_id": "..."}` for an uploaded photo. Leave out a field
-   the pin does not have. This makes a new design and leaves the template
-   untouched; never pass `update_in_place`. Fill the first pin alone and
-   look at it before the other two: a mapping mistake repeated is three
-   designs to remove.
-4. **Open the new design**: `read-design` with `open_transaction: true`. It
-   holds every page of the template, all filled. The pin is the page for
-   its colour (`pinterest.md` lists the page order); the other pages stay
-   as spare colourways and are not edited.
-5. **Finish the pin's page** with `edit-design` and `finalize:
-   "keep_open"`, in the order `pinterest.md` gives under "Filling a copy".
-   Autofill does not size a line, so:
+2. **Copy the pin's page** into a new design with `copy-design`:
+   `page_numbers` holds the one page that fits (`pinterest.md` lists each
+   template's pages in order; List has a one-photo page and a four-photo
+   page for each colour). This copy is the pin. Name it `TTK Pin -
+   <post-slug> - <angle>` where the tool takes a title.
+3. **Read the copy's data fields** with `get-design-dataset`. The names
+   that come back are the only valid keys, exact and case-sensitive. They
+   are the field names in `pinterest.md` with underscores for hyphens
+   (`lead_top`, `badge_number`, `photo_1`). An empty answer means there is
+   nothing to fill by name: the template has not been tagged, the copy did
+   not keep its tags, or the Canva plan has no data fields (Canva says
+   autofill needs Canva Pro or above). Go to step 5 and fill by hand, and
+   say which it was in the handback.
+4. **Fill by name** with `autofill-design`: `design_id` is the copy,
+   `update_in_place` is true, and `data` holds every field this pin has,
+   `{"type": "text", "text": "..."}` for words and `{"type": "image",
+   "asset_id": "..."}` for an uploaded photo. Leave out a field the pin
+   does not have. `update_in_place` overwrites the design it is given, so
+   it is passed only for this run's own copy, never for a template. If the
+   account refuses it, fill without it: that makes a second design, which
+   is then the pin, and the first copy is named in the handback as one Ali
+   can remove. Fill the first pin alone and look at it before the other
+   two: a mapping mistake repeated is three designs to redo.
+5. **Open the pin**: `read-design` with `open_transaction: true`. When step
+   3 found no fields, fill it by hand here with `edit-design` and
+   `finalize: "keep_open"`: find each text field by its sample words and
+   each photo slot by its placeholder picture, as the template spec lists
+   them, and put in this pin's words (`find_and_replace_text` or
+   `replace_text`) and photos (`update_fill` with the photo's id).
+6. **Finish the page** with `edit-design` and `finalize: "keep_open"`, in
+   the order `pinterest.md` gives under "Filling a copy". Neither way of
+   filling sizes a line, so:
    - each line's size from its letters ("Line size"), with `format_text`;
    - each strip, and the keyline behind it, to the width that line needs
      ("Strip width"), with `resize_element`, positions left alone;
@@ -297,20 +310,11 @@ field and photo slot as a named data field.
    - each photo looked at in its slot: the dish fills the slot as the
      placeholder did. A photo that arrived small or off-centre is cropped
      or moved inside its slot until it does.
-   The colour comes from the page, so change no colour. Touch nothing
-   else: the fonts, the tilts, the fruit, the confetti, the pill, the
-   layout and anything Ali added to the template are the template's.
-6. Go to "Check, save and export" below.
-
-**By hand, when the template has no data fields.** Copy the template with
-`copy-design`, with `page_numbers` for the one page that fits (each
-template has a page per colour, and List has a one-photo page and a
-four-photo page for each). Open the copy with `read-design` and
-`open_transaction: true`, find each text field by its sample words and each
-photo slot by its placeholder picture, as the template spec lists them, and
-put in this pin's words (`find_and_replace_text` or `replace_text`) and
-photos (`update_fill` with the photo's id). Then finish the page as in
-step 5. The copy is this run's draft; never edit the template itself.
+   The colour comes from the page that was copied, so change no colour.
+   Touch nothing else: the fonts, the tilts, the fruit, the confetti, the
+   pill, the layout and anything Ali added to the template are the
+   template's.
+7. Go to "Check, save and export" below.
 
 **Route B - generate (only when no template exists for the layout).**
 
@@ -394,19 +398,18 @@ redrew the referenced photo in Canva's own testing.
    Declined: `finalize: "cancel"` and deliver the pins as briefs. A tool
    call that succeeds is not a visual check: look at the saved page again.
 3. **Name** each saved design `TTK Pin - <post-slug> - <angle>` (H5), in the
-   fill, the copy or the generation step when the tool takes a title, otherwise note
+   copy, the fill or the generation step when the tool takes a title, otherwise note
    the name for Ali in the handback.
-4. **Export** each pin's own page, and only that page, with
-   `export-design`, `format: {"type": "png", "width": 1000}` (where
-   `get-export-formats` is offered, it shows how a page is chosen).
-   `license_required`: the design holds a paid element; replace it or hand
-   over the edit link. **Download the file at once**: the link Canva
-   returns expires within a day, so it never goes on the page or into the
-   record.
-5. **Edit links.** Every pin's Canva edit link (from the fill, the copy or
+4. **Export** each with `export-design`, `format: {"type": "png", "width":
+   1000}`. A pin from a template is a one-page design; a generated design
+   with more than one page is exported for its first page only (the
+   format's `pages` setting). `license_required`: the design holds a paid
+   element; replace it or hand over the edit link. **Download the file at
+   once**: the link Canva returns expires within a day, so it never goes
+   on the page or into the record.
+5. **Edit links.** Every pin's Canva edit link (from the copy, the fill or
    the generation reply) goes on the review page and into the record, so
-   each design stays editable in Canva, with the pin's page number when
-   the design holds spare pages.
+   each design stays editable in Canva.
    **A link that opens Canva ready to post.** Take the design's plain edit
    link (`https://www.canva.com/design/<id>/<ext>/edit`) and add
    `ui=eyJBIjp7IkQiOnsiRSI6eyJBIjoiQUFIQUFBbFFXcVkifX19fQ`, after `?`, or
@@ -416,7 +419,8 @@ redrew the referenced photo in Canva's own testing.
    value exactly; never build or change it. Never add it to a link that
    carries a token such as `_sat`, and never show such a link: give the
    plain edit link and say the publish link was not available. Only for a
-   saved, checked design. The value is from Canva's published skills
+   saved, checked, one-page design, so nothing else can be posted with
+   it. The value is from Canva's published skills
    (`references/publish-links.md`, last verified by Canva 2026-12-08,
    production Canva only) and has not been run here; if it stops landing
    on Pinterest's publish screen, drop it. The skill still never posts or
@@ -637,7 +641,8 @@ folder, one file per layout and one slide per page colour, built by
 an editable design, so nobody has to build a template by hand. This mode
 imports them, repairs what the import moved, and tags each text field and
 photo slot as a named data field, which is what lets a pin be filled by
-name. Read from Canva's developer pages and its published skills on
+name (Canva says data fields and autofill need Canva Pro or above; on a
+plan without them the templates still work and pins are filled by hand). Read from Canva's developer pages and its published skills on
 2026-12-13; not yet run against a live account.
 
 1. **Canva connected, and the import tool present?** Look for

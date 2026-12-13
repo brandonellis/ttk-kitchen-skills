@@ -59,14 +59,15 @@ audit of all seven skills.
   and reports what still needs a touch. The files name Lilita One for the
   title.
 - **Pins built from templates, filled by name.** `/kitchen pins templates`
-  tags each template's text fields and photo slots as Canva data fields,
-  and a pin is filled with Canva's autofill, which makes a new design and
-  keeps the template exactly as designed, including anything added to it
-  in Canva's editor. The skill then sizes each line and strip, checks the
-  photo sits well in its slot, asks once before saving, and downloads the
-  pin's page instead of linking it. An untagged template is filled by
-  finding its sample words, and a brief is generated only when no
-  template exists. Generation never stands in for the photo: Canva's own
+  tags each template's text fields and photo slots as Canva data fields.
+  Each pin is a one-page copy of the template page for its colour, filled
+  by name with Canva's autofill, which keeps the design exactly as made,
+  including anything added to the template in Canva's editor. The skill
+  then sizes each line and strip, checks the photo sits well in its slot,
+  asks once before saving, and downloads the export instead of linking
+  it. A copy with no data fields (an untagged template, or a Canva plan
+  below Pro) is filled by finding its sample words, and a brief is
+  generated only when no template exists. Generation never stands in for the photo: Canva's own
   guidance says it tends to redraw a lifestyle photo, so the real photo is
   put back and compared at full size.
 - **A "Post from Canva" link on each pin card**, which opens the saved
