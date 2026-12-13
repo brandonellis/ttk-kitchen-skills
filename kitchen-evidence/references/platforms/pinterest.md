@@ -44,7 +44,7 @@ Rank against the account's own median, never against other accounts.
 | Description | 800 characters at most. Aim for 300 to 500. | The same page: "Pin description: Up to 800 characters." The 300 to 500 aim is house guidance: enough for the keyword, two or three related phrases and a true detail. | 2026-12-13 |
 | Alt text | 500 characters at most. Aim for 150 to 300. | Limit: as for the title. Aim: the emailed `kitchen-pins` skill. | 2026-11-29 |
 | Link | 2,048 characters at most. | As for the title. | 2026-11-29 |
-| Overlay | 3 to 7 words in two parts: a lead of supporting words and the dish noun, plus the number and accent on List. Noun: one line, at most 14 characters, 96 px or more on the canvas, about 23 px when shown 236 px wide, the phone grid width. Lead: at most 20 characters a line; two lines on Top band, one elsewhere; at most 16 on Label, 14 on Frame and on a teal band, 8 on List. The one extra fact is not counted in the 3 to 7: the accent on Label, at most 16 characters; the badge on Top band, a number of at most 3 characters and one word of at most 11. List number: at most 4 characters; its accent, at most 12. | Word count: house rule from the emailed `kitchen-pins` skill and design review DD5. Lead, noun, accent, badge and number limits: the layout review of 2026-12-13, second pass, from mock pins rendered at 1000 x 1500 and at 236 px; they leave room for a heading face up to a third wider than the system sans in the mocks. Not a Pinterest limit. | 2026-12-13 |
+| Overlay | 3 to 7 words in two parts: a lead of supporting words and the dish noun, plus the count on List. Each line sits on its own strip and takes its size from its letters ("Line size", under the design brief), never below 96 px on the canvas, about 23 px when shown 236 px wide, the phone grid width. Noun: one line, at most 16 characters. Lead: at most 16 characters a line, and 14 or fewer keeps it at full size; two lines on Top band (`lead-top` above `lead`), one elsewhere; at most 11 characters on Pair, so the fruit has room, and 7 on List. The one extra fact is not counted in the 3 to 7: the accent on Label, at most 16 characters; the sticker on Top band, a number of at most 3 characters and one word of at most 11. List number: at most 4 characters; its accent, at most 12. | Word count: house rule from the emailed `kitchen-pins` skill and design review DD5. Line limits: the layout review of 2026-12-13, fourth pass, from the template files drawn at 1000 x 1500 and at 236 px in Lilita One, the face the files name. Not a Pinterest limit. | 2026-12-13 |
 | Hashtags | None. Pinterest ranks on keywords, and the site has never used them. Add them only when asked. | House rule from the emailed `kitchen-pins` skill. | 2026-11-29 |
 | Bottom-right corner | Keep 180 x 180 px clear. Pinterest places its buttons there. | Emailed `kitchen-pins` skill; size from design review DD5. | 2026-11-29 |
 
@@ -137,14 +137,17 @@ comment or pin.
 ### Design brief for each pin (sent to Canva in plain words)
 
 Used on route B, when a layout has no template yet. A generator cannot be
-trusted with the scalloped seam, the badge, a tilt or the fruit row, so the
-brief asks for the plain build of the layout: straight band edges, nothing
-rotated, nothing on the photo. Those pieces belong to the templates. The
-generator has no other context, so the brief carries every rule. Send the
-block below with its blanks filled, followed by the block for that pin's
-layout from "The five layouts". Sizes go in px and colours as hex codes.
-The lines are in order of importance: when a generator cannot do
-everything, the first lines are the ones that must hold.
+trusted with tilted strips, a keyline, the sticker or the fruit row, so the
+brief asks for the plain build of the layout: flat bands with straight
+edges, nothing rotated, nothing on the photo. The labels belong to the
+templates. The generator has no other context, so the brief carries every
+rule. Send the block below with its blanks filled, followed by the block
+for that pin's layout from "The five layouts". Sizes go in px and colours as
+hex codes. The lines are in order of importance: when a generator cannot do
+everything, the first lines are the ones that must hold. On route B the
+band takes the page colour, except that a teal page becomes pink on Top
+band, Label and List, whose plain build has words under 96 px. A mango
+page takes a mango band with #32373C words.
 
 > Make one Pinterest pin, 1000 x 1500 px, vertical 2:3. Follow every line.
 >
@@ -191,64 +194,94 @@ On either route, the words and the photo are fitted to the layout first:
 
 - **Lead and noun.** Split the overlay in two: the noun is the dish word
   or two at its end ("Quesadillas", "Breakfast Bars"), and the lead is the
-  supporting words before it ("Sheet Pan Black Bean"). Limits are in
-  Specs, "Overlay". When a keyword will not fit, move a word to the pin
-  title, which still carries the whole keyword. The noun never wraps and
-  never goes below 96 px.
-- **Noun size.** A Canva text box does not shrink to fit, so the size is
-  set from the noun's length: 1350 divided by its characters, in px,
-  rounded down, no more than the layout's largest size and no less than
-  96. That holds for a heading face up to a third wider than a plain
-  system sans.
+  supporting words before it ("Sheet Pan Black Bean"). On Top band a long
+  lead goes on two lines, `lead-top` above `lead`, split where the phrase
+  breaks ("Sheet Pan" / "Black Bean"); a short one uses `lead` alone.
+  Limits are in Specs, "Overlay". When a keyword will not fit, move a word
+  to the pin title, which still carries the whole keyword. No line wraps.
+- **Line size.** A Canva text box does not shrink to fit, so each line's
+  size is set from its letters. Count them: i, j, l, capital I, spaces and
+  punctuation count a half; m and w, small or capital, count one and a
+  half; every other character counts one. The size in px is 1590 divided
+  by that count, rounded down, and never more than 116 for a lead line or
+  170 for the noun. Under 96 px the line is too long: move a word to the
+  pin title. "Quesadillas" counts 9.5, so 167 px; "Breakfast Bars" counts
+  13.5, so 117 px. The 1590 was measured for Lilita One, the face the
+  files name.
+- **Strip width.** A strip hugs its line. A line's room is its count x
+  its size x 0.54, in px. A strip is 146 px wider than its line's room,
+  and the white keyline behind it 20 px wider again. The lead strip on
+  List, which does not run off the edge, is 92 px wider than its line's
+  room. The tape on Label is 88 px plus 42 px for each character of the
+  accent.
 - **The one extra fact** (optional), from the post only: a number and one
-  word for Top band's badge ("28 minutes", "6 ingredients"), or a short
-  phrase for Label's chip ("no added sugar", "for the lunchbox"). It is
-  set in Georgia italic, and it is that pin's only Georgia. List's accent
-  is its Georgia. Pair and Frame have none.
+  word for Top band's sticker ("28 minutes", "6 ingredients"), or a short
+  phrase for Label's tape ("no added sugar", "for the lunchbox"). It is
+  set in Georgia italic, and it is that pin's only Georgia. On List the
+  sticker carries the count and its unit ("25+ easy ideas"). Pair and
+  Frame have none. In the sticker the number is 139 px for one or two
+  characters, 109 for three and 84 for four; the word is 50 px up to 8
+  characters, 42 for 9 or 10 and 36 for 11 or 12.
 - **Photo.** The post's own photo, with no words on it already (a labelled
   ingredient shot or an older pin graphic is not usable) and no other
   brand's packaging in the crop. Crop medium or tight, so one dish fills
-  the frame. The seam covers the first 50 px of the photo along the band,
-  and Top band's badge covers the photo's top-right corner, 280 px across:
-  crop so that both fall on background or plate rim, never on food. No
-  such corner: leave the badge off.
-- **Busy photo** (many items or many colours): the white band, whose seam
-  and chip are pink, and a tighter crop.
-- **Decor.** The seam, the badge, the tilted pieces and the fruit row stay
+  the frame.
+- **Where the labels land.** On Top band the strips cover the photo's top
+  left, down to about 700 px, and the sticker with its fruit covers a
+  patch about 430 px across on the right, centred 830 px down: crop so the
+  food sits in the lower half and both fall on background or plate rim. No
+  such patch: leave the sticker group off. No clear top: use Label. On
+  Pair the strips cover the join, about 170 px of the upper photo and
+  215 px of the lower one: keep each subject in the middle of its own
+  photo. On Label, List and Frame only the tape and the fruit touch the
+  photo's edge.
+- **Busy photo** (many items or many colours): Label, List or Frame, where
+  the words sit on the colour field.
+- **Decor.** The tilts, the rounded strips and keylines, the sticker, the
+  fruit, the confetti, the tape, the scalloped join and the fruit row stay
   out of a generated pin: a generator draws its own. They belong to the
   templates below.
 
 ### The five layouts
 
-One family with one signature: the scalloped seam. Wherever the colour band
-meets the photo, a row of half-circles in the band colour runs along the
-edge. It is the fluted rim of the muffin liners in so many of the site's
-photos, it is the one edge in a feed of recipe pins that is not straight,
-and in Canva it is ten plain circles tucked half behind the band. The dish
-noun is the largest type on the pin, the supporting words are smaller, and
-each layout adds one piece of its own. A pale teal footer carries the
-address. Positions are px on the 1000 x 1500 canvas, from its top-left
-corner.
+One family: labels, made to read as a toddler's food at a glance. The photo
+runs as large as it can, and each line of the title sits on its own rounded
+strip of colour with a white keyline, in a chunky rounded face. The lines
+of a stack tilt opposite ways, 2.5 degrees up and 1.5 down, like stickers
+put on by hand. Lead lines are 116 px and the dish noun up to 170 px, so
+every line reads at phone-grid size. The one extra fact rides on a
+scalloped sticker, the fluted rim of the muffin liners in so many of the
+site's photos, or on a strip of white tape. Each layout carries one of the
+site's own fruit drawings as a cut-out sticker, and each colour field is
+scattered with confetti dots, like the spotted plates in the photos. Where
+a field meets a photo, scallops run along the join. A white pill at the
+bottom left carries the address and the fruit row. Positions are px on the
+1000 x 1500 canvas, from its top-left corner.
 
-| Layout | Job | Use it for | Its own piece | Takes | Photo share |
-|---|---|---|---|---|---|
-| **Top band** | Names the dish. | The strongest-demand angle of a recipe post. | The liner badge: a number and one Georgia italic word in a scalloped circle, tilted, on the photo's top-right corner. | pink with a teal badge, white with a teal badge, charcoal with a pink badge | 60.5 percent; 64 without the badge |
-| **Label** | Says one attribute or use under the dish name. | An attribute or use angle (no added sugar, freezer-friendly, for the lunchbox). | The chip: the attribute in Georgia italic on a rounded bar, tilted like a strip of tape. | white with a pink chip, pink with a white chip | 62.7 percent |
-| **Pair** | Two different photos: the finished dish large, a step or a second setting small. | A how-to or use-case angle, when the post has a second, different photo. | The snapshot: the second photo on a white backing, tilted, on the colour block. | teal, pink, charcoal | 61.6 percent |
-| **List** | Leads with the count. | The strongest-demand angle of a roundup whose title carries a number. | The number, 180 px, with its unit in Georgia italic beside it. | pink, white, charcoal | 62 percent; 60.5 as a grid |
-| **Frame** | The band colour wraps the photo, so a repeated photo reads as a different pin. | The third pin when the post has one usable photo, or a photo with cluttered edges. | The card: colour on three sides of the photo, the seam along its top. | teal, pink, charcoal | 60.2 percent |
+| Layout | Job | Use it for | How it is built | Its own piece | Its fruit | Photo |
+|---|---|---|---|---|---|---|
+| **Top band** | Names the dish. | The strongest-demand angle of a recipe post, when the top of the photo is background or plate rim. | The photo fills the pin. Two or three strips at the top left. | The sticker: a number and one Georgia italic word on a scalloped ring, 330 px, tilted, on the photo's right. | Strawberry, tucked against the sticker | The whole pin |
+| **Label** | Says one attribute or use under the dish name. | An attribute or use angle (no added sugar, freezer-friendly, for the lunchbox), and any photo with no clear space, because nothing sits on it. | The photo on top, 900 px tall, and a colour field below with a scalloped join. Two strips on the field. | The tape: the attribute in Georgia italic on white, across the join. | Peach, at the tape's left end | 60 percent, uncovered |
+| **Pair** | Two different photos: the finished dish large, a step or a second setting below. | A how-to or use-case angle, when the post has a second, different photo. | The finished dish on top, 900 px tall, and the second photo below. Two strips across the join. | The join: the finished dish above the labels, the step below them. | Mango, sitting on the noun strip's right end | Two photos, the first the larger |
+| **List** | Leads with the count. | The strongest-demand angle of a roundup whose title carries a number. | A colour field on top, 640 px tall, with a scalloped join, and one photo or four below. One strip beside the sticker and the noun strip under them. | The sticker carries the count and its unit. | Avocado, tucked against the sticker | 57 percent, uncovered |
+| **Frame** | The colour wraps the photo, so a repeated photo reads as a different pin. | The third pin when the post has one usable photo, or a photo with cluttered edges. | A colour field all round. The photo as a snapshot with a white border, tilted 2.5 degrees. Two strips over its top. | The snapshot. | Avocado, on the snapshot's lower left corner | 52 percent |
 
 A recipe post takes Top band, Label, and Pair or Frame. A roundup takes
 List, Label, and Pair or Top band. With one usable photo: Top band, Label
 and Frame, each cropped differently (medium, tight, wide). The three pins
-never share a layout, and Pair never shows two crops of one photo.
+never share a layout or a page colour, and Pair never shows two crops of
+one photo.
 
-Pop is not clutter. A pin holds at most three sets of words - the overlay,
-the one extra fact and the address - and at most one badge or chip.
-Georgia italic appears once on a pin at most. Nothing covers the food.
+Pop is not clutter. A pin holds at most three sets of words - the title,
+the one extra fact and the address - one sticker or tape at most, and one
+fruit. Georgia italic appears once on a pin at most. On Top band and Pair
+the strips sit on the photo, so the crop keeps the food clear of them; on
+Label, List and Frame nothing sits on the food. The fruit is the brand's
+decor, not an ingredient list: it stays the same whatever the recipe.
 
 The layout block that follows the brief on route B, one per pin. Each is
-the plain build: the template adds the seam and the layout's own piece.
+the plain build, with flat bands: the templates carry the labels, the
+sticker, the fruit and the tilt.
 
 > **Layout: Top band.**
 > - Band: full width, from the top edge down to 380 px, in the band colour.
@@ -317,29 +350,55 @@ Pinterest: Content that performs and ideas you can try"
 reports from its own analysis that naming the dish in a small, readable
 overlay often lined up with higher click rates (so the noun leads); that
 top pins often paired a short headline with a brief line such as "30
-minutes" or "freezer-friendly" (the badge and the chip); that most top
-pins showed one hero dish in a medium or tight crop (so Split's equal
-halves are gone); and that about 45 percent of top traffic-driving pins
-used more than one image to show steps or angles (so Pair stays, with two
-real photos). Tailwind's 2025 benchmark, part 2
+minutes" or "freezer-friendly" (the sticker and the tape); that most top
+pins showed one hero dish in a medium or tight crop (so Pair's first
+photo is the larger); and that about 45 percent of top traffic-driving
+pins used more than one image to show steps or angles (so Pair stays,
+with two real photos). Tailwind's 2025 benchmark, part 2
 (tailwindapp.com/pinterest-marketing/research/2025-benchmark-study-part-2,
 2024-12-09), flagged over-customized designs among viral pins, which is
-why a pin keeps to one signature and one piece of its own.
+why a pin keeps to one family and one piece of its own.
+
+One known trade. That Pinterest page says "small" for the overlay. The
+third pass, 2026-12-13, sets the overlay larger than that at the owner's
+direction, because the earlier, smaller pins read as bland in the feed.
+The overlay still names the dish and still stays off the food. If own
+numbers later show the smaller overlay earning more outbound clicks,
+that is the evidence to go back on.
 
 ### Approved overlay colour pairs (design review DD7)
 
 | Fill | Words | Contrast | Use |
 |---|---|---|---|
-| pink #E4ACAD | #32373C | 6.18:1 | the default band, at any type size; the chip on a white band; the seam under a white band; the badge ring on a charcoal band, with no words on the ring |
-| white #FFFFFF | #32373C | 12.02:1 | the band beside a busy photo, on Top band, Label and List, always with a pink seam; the chip on a pink band; the centre of every badge; never the band on Pair or Frame, where the backing or the frame has to show |
-| teal #72A6AF | #32373C | 4.46:1 | a band on Pair and Frame only, where every word is heavy and 96 px or more (3:1 is the bar for large bold type); elsewhere the badge ring, with no words on it; never under Georgia italic or the address |
-| charcoal #32373C | white #FFFFFF | 12.02:1 | the only fill that takes white text; a band on one pin of a set at most, never on Label |
-| teal light #D5E4E7 | #32373C | 9.20:1 | the footer strip on every pin |
+| pink #E4ACAD | #32373C | 6.18:1 | a strip, at any type size; a colour field; the sticker's ring and confetti, with no words on them |
+| white #FFFFFF | #32373C | 12.02:1 | lead strips on a colour field; the tape; the centre of every sticker; the address pill; the keyline round every strip and fruit, with no words on it |
+| teal #72A6AF | #32373C | 4.46:1 | a strip, where every word is heavy and 96 px or more (3:1 is the bar for large bold type); a colour field; the sticker's ring and confetti; never under Georgia italic or the address |
+| mango #E8C47A | #32373C | 7.42:1 | a strip, at any type size; a colour field; the sticker's ring and confetti. The yellow of the site's own mango drawing, approved by the owner for the pins on 2026-12-13 |
+| strawberry #E26B6B | none | - | the sticker's ring and confetti only, never under words. The red of the site's own strawberry drawing, approved by the owner for the pins on 2026-12-13 |
+| charcoal #32373C | white #FFFFFF | 12.02:1 | route B only, as a band. The templates use charcoal for words, not for fills |
 
-Never: white text on teal (2.70:1) or on pink (1.94:1); teal or pink text on
-white. Across the three pins of a set, use three different band colours
-where the photos allow, and never one colour three times. Ratios computed
-with the WCAG formula, 2026-11-29; teal light added 2026-12-13.
+Never: white text on teal (2.70:1), on pink (1.94:1) or on mango; teal, pink
+or mango text on white. Confetti also carries the leaf green of the fruit
+drawings (#7BA374), as dots only. Ratios computed with the WCAG formula,
+2026-11-29; mango added 2026-12-13.
+
+#### Page colours
+
+Every template has one page per colour, and the page sets every colour on
+the pin, so filling a copy never recolours anything. Across the three pins
+of a set, use three different page colours.
+
+| Layouts | Page | Lead strips | Noun strip | Colour field | Sticker ring |
+|---|---|---|---|---|---|
+| Top band, Pair (strips on the photo) | pink | mango | pink | none | strawberry |
+| Top band, Pair | teal | pink | teal | none | mango |
+| Top band, Pair | mango | teal | mango | none | strawberry |
+| Label, List, Frame (strips on a field) | pink | white | mango | pink | teal |
+| Label, List, Frame | teal | white | pink | teal | mango |
+| Label, List, Frame | mango | white | teal | mango | strawberry |
+
+Every word on a strip is #32373C. The tape is white with #32373C words on
+every page.
 
 ### As Canva templates
 
@@ -349,141 +408,210 @@ which a generator is not promised to do. The templates ship with the skill
 as PowerPoint files in `kitchen-pins/templates/`, one per layout, and the
 skill's `templates` mode imports each into Ali's Canva as an editable
 design, so nobody builds them by hand. Each file is 1000 x 1500 px, with one
-slide per page listed below, and every piece is a separate, named, native
-object at the place the piece tables give. The files are written by
-`kitchen-pins/scripts/build_templates.py` from one table of the same
-numbers, and `test_build_templates.py` fails when that table and the piece
-tables here disagree, so change both together. Name each imported design
-exactly as below. Each text field holds its own name as its placeholder
-words (`lead`, `noun`, `accent`, `number`, `badge-number`, `badge-word`),
-so the skill can find it and replace it; each photo slot holds a pale
-placeholder picture. Fields:
+slide per page listed below, and every piece is a separate, named object at
+the place the piece tables give. The files are written by
+`kitchen-pins/scripts/build_templates.py`, which holds the measurements;
+`build_templates.py --spec` prints the piece tables below, and
+`test_build_templates.py` fails when the two disagree, so change the script
+and paste its tables here. Name each imported design exactly as below. Each
+text field holds sample words, the same on every page of its template, so
+the skill can find the field and replace them; each photo slot holds the
+placeholder picture, a plate of the site's fruit drawings.
 
-| Template | File | Fields to fill | Pages, in order |
+| Template | File | Fields, with their sample words | Pages, in order |
 |---|---|---|---|
-| `TTK Template - Top band` | `ttk-template-top-band.pptx` | `photo`, `lead`, `noun`, `badge-number`, `badge-word` | 3: pink, white, charcoal. |
-| `TTK Template - Label` | `ttk-template-label.pptx` | `photo`, `lead`, `noun`, `accent` | 2: white, pink. |
-| `TTK Template - Pair` | `ttk-template-pair.pptx` | `photo-1`, `photo-2`, `lead`, `noun` | 3: teal, pink, charcoal. `photo-1` is the finished dish. |
-| `TTK Template - List` | `ttk-template-list.pptx` | `number`, `accent`, `lead`, `noun`, `photo` | 6: pink, white, charcoal, each first with one photo and then as the grid with `photo-1` to `photo-4`. |
-| `TTK Template - Frame` | `ttk-template-frame.pptx` | `photo`, `lead`, `noun` | 3: teal, pink, charcoal. |
+| `TTK Template - Top band` | `ttk-template-top-band.pptx` | `photo`; `lead-top` "Sheet Pan"; `lead` "Black Bean"; `noun` "Quesadillas"; `badge-number` "28"; `badge-word` "minutes" | 3: pink, teal, mango |
+| `TTK Template - Label` | `ttk-template-label.pptx` | `photo`; `lead` "Black Bean"; `noun` "Quesadillas"; `accent` "for the lunchbox" | 3: teal, pink, mango |
+| `TTK Template - Pair` | `ttk-template-pair.pptx` | `photo-1`, the finished dish, on top; `photo-2`; `lead` "How to Make"; `noun` "Quesadillas" | 3: mango, pink, teal |
+| `TTK Template - List` | `ttk-template-list.pptx` | `number` "25+"; `accent` "easy ideas"; `lead` "Healthy"; `noun` "Toddler Snacks"; `photo`, or `photo-1` to `photo-4` | 6: pink, teal, mango, each first with one photo and then with four |
+| `TTK Template - Frame` | `ttk-template-frame.pptx` | `photo`; `lead` "Easy Toddler"; `noun` "Breakfast Bars" | 3: teal, pink, mango |
+
+**Data fields.** The `templates` mode tags each field above as a Canva
+data field, named as the field with underscores for hyphens (`lead_top`,
+`badge_number`, `photo_1`), `text` for words and `image` for photos, the
+same name on every page. A pin is then filled by name with
+`autofill-design`, which makes a new design holding every page of the
+template, all filled: the pin is the page for its colour, and the others
+are spare colourways. Autofill keeps the layout, fonts and colours exactly
+as designed and does not size a line, so steps 2 to 5 below still follow.
+A template that has not been tagged is filled by finding the sample words.
+Read from Canva's published skills (github.com/canva-sdks/canva-skills) on
+2026-12-13; not run live.
+
+Filling a copy, in this order:
+
+1. **Words.** Replace each field's sample words with the pin's: by data
+   field when the template is tagged, by finding the sample words when it
+   is not.
+2. **Sizes.** Set each line's size from its letters ("Line size", above),
+   and the sticker's number and word to the sizes given under "The one
+   extra fact".
+3. **Strips.** Set each strip to the width "Strip width" gives for its new
+   line, and the keyline behind it to 20 px more. Leave their positions
+   alone: a strip grows and shrinks at its right end.
+4. **What the pin does not have.** A pin with a one-line lead on Top band
+   loses `lead-top`, `lead-top-strip` and `lead-top-keyline`. A pin with
+   no fact loses `badge-group`, which holds the sticker, its two words
+   and the fruit, or those four pieces if the group did not survive the
+   import. On Pair, a lead that runs past 11 characters loses `buddy`.
+5. **Photos.** Put each photo into its slot, by data field or by hand,
+   then look at it there: the dish fills the slot as the placeholder did.
+   Crop or move a photo that arrived small or off-centre.
+
+Nothing else changes: not a colour, a face, a tilt or a position.
 
 The piece tables are the reference for what each file contains, back to
-front. Position is the piece's top-left corner in px before any rotation;
-rotation is in degrees about the piece's own centre, and a minus sign turns
-it anticlockwise. Every object in a file carries its piece name.
+front. Position is the piece's own top-left corner in px, before its own
+turn; Turn is in degrees about the piece's own centre, and a minus sign is
+anticlockwise. Each line of a stack is laid out upright and then turned
+about the middle of its left end, which is why its pieces sit at uneven
+numbers and start left of the canvas: the files hold exactly these numbers.
+Every object in a file carries its piece name.
 
 **`TTK Template - Top band`**, back to front:
 
-| Piece | Object | Position x, y | Size | Fill and notes |
-|---|---|---|---|---|
-| `photo` | Picture | 0, 380 | 1000 x 1000 | Back layer |
-| `seam-1` to `seam-10` | Ten circles | x 0 to 900 in steps of 100, y 330 | 100 x 100 each | Band colour; pink on the white page. Behind `band`, so the lower half of each circle shows on the photo. Fallback: delete them for a straight edge |
-| `band` | Rectangle | 0, 0 | 1000 x 380 | Band colour |
-| `lead` | Text box, heading face, 76 px | 60, 60 | 880 x 79 | One or two lines. 64 px when a line runs past 17 characters |
-| `noun` | Text box, heading face | 60, 143 | 880 x 170 | One line, 170 px in the file. On filling: 1350 divided by its characters, in px; at most 170, at least 96. Under a two-line lead it moves to y 222 and is at most 150 px |
-| `fruit-row-large` | Picture: the fruit row | 660, 76 | 280 x 58 | Optional. Delete it unless every lead line ends left of x 620 |
-| `badge` | Circle | 660, 380 | 280 x 280 | Teal; pink on the charcoal page. Optional swap in Canva: a scalloped circle from Elements, same size and colour |
-| `badge-centre` | Circle | 694, 414 | 212 x 212 | #FFFFFF |
-| `badge-number` | Text box, heading face, 110 px, centred | 694, 450 | 212 x 99 | #32373C. 84 px for three characters |
-| `badge-word` | Text box, Georgia italic, 38 px, centred | 694, 549 | 212 x 40 | #32373C. 34 px past 8 characters. The four badge pieces are one group, `badge-group`, rotated -8. Delete the group when the pin has no fact for it |
+| Piece | Object | Position x, y | Size | Turn | Fill and notes |
+|---|---|---|---|---|---|
+| `photo` | Picture | 0, 0 | 1000 x 1500 | 0 |  |
+| `lead-top-keyline` | Rounded rectangle | -50, 85 | 699 x 172 | -2.5 | #FFFFFF; corners rounded 38 px |
+| `lead-top-strip` | Rounded rectangle | -40, 95 | 679 x 152 | -2.5 | lead strip colour; corners rounded 28 px |
+| `lead-top` | Text, heading face, 116 px | -40, 88 | 1000 x 152 | -2.5 | "Sheet Pan", #32373C; words start 100 px in |
+| `lead-keyline` | Rounded rectangle | -50, 305 | 730 x 172 | 1.5 | #FFFFFF; corners rounded 38 px |
+| `lead-strip` | Rounded rectangle | -40, 315 | 710 x 152 | 1.5 | lead strip colour; corners rounded 28 px |
+| `lead` | Text, heading face, 116 px | -40, 319 | 1000 x 152 | 1.5 | "Black Bean", #32373C; words start 100 px in |
+| `noun-keyline` | Rounded rectangle | -50, 470 | 1023 x 220 | -2.5 | #FFFFFF; corners rounded 38 px |
+| `noun-strip` | Rounded rectangle | -40, 480 | 1003 x 200 | -2.5 | noun strip colour; corners rounded 28 px |
+| `noun` | Text, heading face, 167 px | -40, 480 | 1000 x 200 | -2.5 | "Quesadillas", the noun strip's word colour; words start 100 px in |
+| `sticker` | Picture: the sticker | 631, 675 | 350 x 350 | 0 | in `badge-group` |
+| `badge-number` | Text, heading face, 139 px | 641, 752 | 330 x 126 | 0 | "28", #32373C; centred; in `badge-group` |
+| `badge-word` | Text, Georgia italic, 50 px | 641, 874 | 330 x 56 | 0 | "minutes", #32373C; centred; in `badge-group` |
+| `buddy` | Picture: the fruit | 525, 623 | 250 x 250 | -12 | in `badge-group` |
+| `badge-group` | Group of the 4 pieces above | | | 8 | turned as one |
 
 **`TTK Template - Label`**, back to front:
 
-| Piece | Object | Position x, y | Size | Fill and notes |
-|---|---|---|---|---|
-| `photo` | Picture | 0, 0 | 1000 x 980 | Back layer |
-| `seam-1` to `seam-10` | Ten circles | x 0 to 900 in steps of 100, y 930 | 100 x 100 each | Band colour; pink on the white page. Behind `band`, so the upper half of each circle shows on the photo |
-| `band` | Rectangle | 0, 980 | 1000 x 400 | Band colour |
-| `lead` | Text box, heading face, 84 px | 60, 1010 | 880 x 87 | One line |
-| `noun` | Text box, heading face | 60, 1101 | 880 x 124 | One line, 124 px in the file. On filling: 1350 divided by its characters; at most 124, at least 96 |
-| `chip` | Rounded rectangle, corner rounding 16 | 60, 1245 | 648 x 96 | Pink on the white page, white on the pink page. Rotated -2. 648 px holds 16 characters; for a shorter accent make it 56 px plus 37 for each character |
-| `accent` | Text box, Georgia italic, 80 px, middle-aligned, 28 px left inset | 60, 1245 | 648 x 96 | #32373C. The same box as the chip, rotated -2 with it. Fallback: no rotation on either |
+| Piece | Object | Position x, y | Size | Turn | Fill and notes |
+|---|---|---|---|---|---|
+| `photo` | Picture | 0, 0 | 1000 x 910 | 0 |  |
+| `seam-1` to `seam-10` | 10 circles | x 0 to 900 in steps of 100, y 850 | 100 x 100 each | 0 | field colour; behind `field`, so half of each circle shows on the photo |
+| `field` | Rectangle | 0, 900 | 1000 x 600 | 0 | field colour |
+| `confetti` | Picture: confetti | 0, 900 | 1000 x 600 | 0 |  |
+| `lead-keyline` | Rounded rectangle | -50, 933 | 730 x 172 | 1.5 | #FFFFFF; corners rounded 38 px |
+| `lead-strip` | Rounded rectangle | -40, 943 | 710 x 152 | 1.5 | lead strip colour; corners rounded 28 px |
+| `lead` | Text, heading face, 116 px | -40, 947 | 1000 x 152 | 1.5 | "Black Bean", #32373C; words start 100 px in |
+| `noun-keyline` | Rounded rectangle | -50, 1098 | 1023 x 220 | -2.5 | #FFFFFF; corners rounded 38 px |
+| `noun-strip` | Rounded rectangle | -40, 1108 | 1003 x 200 | -2.5 | noun strip colour; corners rounded 28 px |
+| `noun` | Text, heading face, 167 px | -40, 1108 | 1000 x 200 | -2.5 | "Quesadillas", the noun strip's word colour; words start 100 px in |
+| `tape` | Rounded rectangle | 180, 790 | 760 x 132 | -2 | #FFFFFF; corners rounded 24 px |
+| `accent` | Text, Georgia italic, 84 px | 180, 790 | 760 x 132 | -2 | "for the lunchbox", #32373C; words start 44 px in |
+| `buddy` | Picture: the fruit | 0, 742 | 236 x 236 | -10 |  |
 
 **`TTK Template - Pair`**, back to front:
 
-| Piece | Object | Position x, y | Size | Fill and notes |
-|---|---|---|---|---|
-| `photo-1` | Picture | 0, 0 | 1000 x 700 | Back layer. The finished dish |
-| `seam-1` to `seam-10` | Ten circles | x 0 to 900 in steps of 100, y 650 | 100 x 100 each | Band colour. Behind `band`, so the upper half of each circle shows on the photo |
-| `band` | Rectangle | 0, 700 | 1000 x 680 | Band colour |
-| `lead` | Text box, heading face, 76 px | 60, 730 | 880 x 79 | One line. On the teal page it is 96 px, in a box 100 px tall |
-| `noun` | Text box, heading face | 60, 813 | 880 x 150 | One line, 150 px in the file; on the teal page it sits at y 834. On filling: 1350 divided by its characters; at most 150, at least 96 |
-| `card-backing` | Rectangle | 86, 1021 | 828 x 358 | #FFFFFF. Rotated 3. In front of the footer strip |
-| `photo-2` | Picture | 100, 1035 | 800 x 330 | Rotated 3 about the same centre as the backing. Not grouped, so the picture stays easy to swap. Fallback: no rotation on either |
+| Piece | Object | Position x, y | Size | Turn | Fill and notes |
+|---|---|---|---|---|---|
+| `photo-1` | Picture | 0, 0 | 1000 x 900 | 0 |  |
+| `photo-2` | Picture | 0, 912 | 1000 x 588 | 0 |  |
+| `lead-keyline` | Rounded rectangle | -50, 731 | 856 x 172 | 1.5 | #FFFFFF; corners rounded 38 px |
+| `lead-strip` | Rounded rectangle | -40, 741 | 836 x 152 | 1.5 | lead strip colour; corners rounded 28 px |
+| `lead` | Text, heading face, 116 px | -40, 743 | 1000 x 152 | 1.5 | "How to Make", #32373C; words start 100 px in |
+| `noun-keyline` | Rounded rectangle | -50, 894 | 1023 x 220 | -2.5 | #FFFFFF; corners rounded 38 px |
+| `noun-strip` | Rounded rectangle | -40, 904 | 1003 x 200 | -2.5 | noun strip colour; corners rounded 28 px |
+| `noun` | Text, heading face, 167 px | -40, 904 | 1000 x 200 | -2.5 | "Quesadillas", the noun strip's word colour; words start 100 px in |
+| `buddy` | Picture: the fruit | 760, 700 | 230 x 230 | 10 |  |
 
 **`TTK Template - List`**, back to front:
 
-| Piece | Object | Position x, y | Size | Fill and notes |
-|---|---|---|---|---|
-| `photo` | Picture | 0, 410 | 1000 x 970 | Back layer, on the one-photo pages |
-| `grid-backing` | Rectangle | 0, 410 | 1000 x 970 | #FFFFFF, on the grid pages. It shows between the photos as 12 px keylines |
-| `photo-1` | Picture | 0, 410 | 494 x 479 | Grid pages, top left |
-| `photo-2` | Picture | 506, 410 | 494 x 479 | Grid pages, top right |
-| `photo-3` | Picture | 0, 901 | 494 x 479 | Grid pages, lower left |
-| `photo-4` | Picture | 506, 901 | 494 x 479 | Grid pages, lower right |
-| `seam-1` to `seam-10` | Ten circles | x 0 to 900 in steps of 100, y 360 | 100 x 100 each | Band colour; pink on the white pages. Behind `band` |
-| `band` | Rectangle | 0, 0 | 1000 x 410 | Band colour |
-| `number` | Text box, heading face, 180 px | 60, 60 | 352 x 180 | At most 4 characters; 136 px for four |
-| `accent` | Text box, Georgia italic, 60 px | 440, 78 | 500 x 60 | At most 12 characters |
-| `lead` | Text box, heading face, 84 px | 440, 146 | 500 x 87 | At most 8 characters |
-| `noun` | Text box, heading face | 60, 248 | 880 x 124 | One line, 124 px in the file. On filling: 1350 divided by its characters; at most 124, at least 96 |
+| Piece | Object | Position x, y | Size | Turn | Fill and notes |
+|---|---|---|---|---|---|
+| `photo` | Picture | 0, 640 | 1000 x 860 | 0 | photo pages only |
+| `grid-backing` | Rectangle | 0, 640 | 1000 x 860 | 0 | #FFFFFF; grid pages only |
+| `photo-1` | Picture | 0, 640 | 494 x 424 | 0 | grid pages only |
+| `photo-2` | Picture | 506, 640 | 494 x 424 | 0 | grid pages only |
+| `photo-3` | Picture | 0, 1076 | 494 x 424 | 0 | grid pages only |
+| `photo-4` | Picture | 506, 1076 | 494 x 424 | 0 | grid pages only |
+| `seam-1` to `seam-10` | 10 circles | x 0 to 900 in steps of 100, y 590 | 100 x 100 each | 0 | field colour; behind `field`, so half of each circle shows on the photo |
+| `field` | Rectangle | 0, 0 | 1000 x 640 | 0 | field colour |
+| `confetti` | Picture: confetti | 0, 0 | 1000 x 640 | 0 |  |
+| `sticker` | Picture: the sticker | 21, 25 | 350 x 350 | 0 | in `badge-group` |
+| `number` | Text, heading face, 109 px | 31, 120 | 330 x 110 | 0 | "25+", #32373C; centred; in `badge-group` |
+| `accent` | Text, Georgia italic, 42 px | 31, 226 | 330 x 56 | 0 | "easy ideas", #32373C; centred; in `badge-group` |
+| `buddy` | Picture: the fruit | 236, 4 | 220 x 220 | 12 | in `badge-group` |
+| `badge-group` | Group of the 4 pieces above | | | -8 | turned as one |
+| `lead-keyline` | Rounded rectangle | 430, 140 | 520 x 172 | 1.5 | #FFFFFF; corners rounded 38 px |
+| `lead-strip` | Rounded rectangle | 440, 150 | 500 x 152 | 1.5 | lead strip colour; corners rounded 28 px |
+| `lead` | Text, heading face, 116 px | 440, 150 | 520 x 152 | 1.5 | "Healthy", #32373C; words start 46 px in |
+| `noun-keyline` | Rounded rectangle | -50, 352 | 1023 x 220 | -2.5 | #FFFFFF; corners rounded 38 px |
+| `noun-strip` | Rounded rectangle | -40, 362 | 1003 x 200 | -2.5 | noun strip colour; corners rounded 28 px |
+| `noun` | Text, heading face, 122 px | -40, 362 | 1000 x 200 | -2.5 | "Toddler Snacks", the noun strip's word colour; words start 100 px in |
 
 **`TTK Template - Frame`**, back to front:
 
-| Piece | Object | Position x, y | Size | Fill and notes |
-|---|---|---|---|---|
-| `band` | Rectangle | 0, 0 | 1000 x 1380 | Band colour. Back layer |
-| `photo` | Picture | 60, 310 | 880 x 1070 | In front of `band` |
-| `seam-1` to `seam-8` | Eight circles | x 60 to 830 in steps of 110, y 255 | 110 x 110 each | Band colour, in front of `photo`, so the lower half of each circle shows on the photo |
-| `lead` | Text box, heading face, 112 px | 60, 60 | 880 x 116 | One line. On filling: 1350 divided by its characters; at most 112, at least 96 |
-| `noun` | Text box, heading face | 60, 180 | 880 x 124 | One line, 124 px in the file. On filling: 1350 divided by its characters; at most 124, at least 96 |
+| Piece | Object | Position x, y | Size | Turn | Fill and notes |
+|---|---|---|---|---|---|
+| `field` | Rectangle | 0, 0 | 1000 x 1500 | 0 | field colour |
+| `confetti` | Picture: confetti | 0, 0 | 1000 x 1500 | 0 |  |
+| `snapshot-backing` | Rectangle | 76, 350 | 848 x 1010 | 2.5 | #FFFFFF |
+| `photo` | Picture | 96, 370 | 808 x 970 | 2.5 |  |
+| `lead-keyline` | Rounded rectangle | -50, 111 | 856 x 172 | 1.5 | #FFFFFF; corners rounded 38 px |
+| `lead-strip` | Rounded rectangle | -40, 121 | 836 x 152 | 1.5 | lead strip colour; corners rounded 28 px |
+| `lead` | Text, heading face, 116 px | -40, 123 | 1000 x 152 | 1.5 | "Easy Toddler", #32373C; words start 100 px in |
+| `noun-keyline` | Rounded rectangle | -50, 274 | 1019 x 220 | -2.5 | #FFFFFF; corners rounded 38 px |
+| `noun-strip` | Rounded rectangle | -40, 284 | 999 x 200 | -2.5 | noun strip colour; corners rounded 28 px |
+| `noun` | Text, heading face, 117 px | -40, 284 | 1000 x 200 | -2.5 | "Breakfast Bars", the noun strip's word colour; words start 100 px in |
+| `buddy` | Picture: the fruit | 4, 1130 | 240 x 240 | -10 |  |
 
-On every template, in front of the photo:
+On every template, in front of everything else:
 
-| Piece | Object | Position x, y | Size | Fill and notes |
-|---|---|---|---|---|
-| `footer` | Rectangle | 0, 1380 | 1000 x 120 | #D5E4E7 |
-| `address` | Text box, heading face, 36 px | 60, 1404 | 500 x 36 | #32373C. Reads thetoddlerkitchen.com. The box is 500 px wide so a wider face still fits on one line |
-| `fruit-row` | Picture: the fruit row | 572, 1390 | 244 x 50 | The site's own four fruit drawings as one picture with a clear ground (`templates/fruit-row.png`). Fallback: leave it out |
+| Piece | Object | Position x, y | Size | Turn | Fill and notes |
+|---|---|---|---|---|---|
+| `pill` | Rounded rectangle | 36, 1364 | 668 x 80 | 0 | #FFFFFF; corners rounded 40 px |
+| `fruit-row` | Picture: the fruit row | 62, 1384 | 200 x 41 | 0 |  |
+| `address` | Text, heading face, 36 px | 280, 1376 | 400 x 56 | 0 | "thetoddlerkitchen.com", #32373C |
 
 In the files, every shape has a solid fill and no outline, shadow or
-effect, and nothing is drawn by hand: only rectangles, circles, one rounded
-rectangle, pictures and text boxes. Each page is built in its band colour,
-with the seam, the chip and the badge ring already in theirs, so filling a
-copy changes words and photos and nothing else. Words on the band take the
-band's text colour: #32373C, or #FFFFFF on the charcoal pages. Text boxes
-have no inset, do not resize and do not shrink their words, so the limits
-in Specs still hold and the noun's size is set from its length. The
-placeholder words `number` and `badge-number` are longer than the words
-that replace them, so in the template they run past their boxes; they fit
-once filled. The heading face in the files is Archivo Black, a single
-heavy weight that Canva's own font-pairing guide uses
-(canva.com/learn/font-pairs-for-you-to-try, read as a search excerpt on
-2026-12-13). The accent is Georgia italic.
+effect, and nothing is drawn by hand: only rectangles, rounded rectangles,
+circles, pictures and text boxes. The sticker (`sticker-teal.png`,
+`sticker-pink.png`, `sticker-mango.png`, `sticker-red.png`), the fruit
+(`buddy-strawberry.png`, `buddy-peach.png`, `buddy-mango.png`,
+`buddy-avocado.png`), the confetti (`confetti-multi.png`), the fruit row
+(`fruit-row.png`) and the photo placeholder (`photo-placeholder.png`) are
+pictures, kept beside the files. Text boxes do not resize and do not shrink
+their words, and the words in a strip are middle-aligned in a box as tall
+as the strip. The heading face in the files is Lilita One, which has one
+weight: rounded, heavy and friendly, approved by the owner on 2026-12-13
+for the pins only, so they read as food for toddlers. The accent is Georgia italic.
 
 What may need a touch by hand after import. None of this has been run
 against Canva:
 
-- **Heading face.** Swap Archivo Black for the brand kit's heading face on
-  each template. This is the one change that is certain. Then set a
-  14-character noun at 96 px: if it runs past 880 px, lower the 1350; if it
-  leaves room, raise it.
+- **Heading face.** If Canva puts another face in place of Lilita One,
+  pick Lilita One, or the brand kit's heading face, once on each page. For
+  a face wider than Lilita One, lower the 1590 in "Line size" until a
+  15-character noun stays inside its strip.
 - **Georgia.** If Canva puts another serif in its place, choose Georgia,
   uploading it to the brand kit if it is not listed.
 - **Type sizes.** The files give sizes in points, three to every four px
-  (76 px is 57 pt). If an imported size does not match the px in the
+  (116 px is 87 pt). If an imported size does not match the px in the
   tables, set it once.
-- **Where the words sit in their boxes.** An import can move a line a few
-  px up or down and change the spacing of a two-line `lead`. Nudge so the
-  lead starts 60 px from the top and nothing touches the seam.
-- **Layer order.** The seam's circles sit behind `band` (in front of
-  `photo` on Frame), and the snapshot sits in front of the footer.
-- **Rotation.** The badge group -8, the chip and its accent -2, the
-  snapshot's backing and picture 3.
+- **Where the words sit in their strips.** An import can move a line a few
+  px up or down. Nudge so each line sits in the middle of its strip.
+- **Strips that start left of the canvas.** If the import pulls a strip
+  back to the edge, a sliver of photo shows at its left end: move it 40 px
+  left.
+- **Layer order.** Each keyline sits behind its strip, each strip behind
+  its words, the scallops behind the colour field, and the pill in front
+  of everything.
+- **Turns.** In a stack, the noun line -2.5, the line above it 1.5 and
+  the line above that -2.5, each strip, keyline and words alike; the tape
+  and its words -2; the snapshot and its backing 2.5; the sticker group 8
+  on Top band and -8 on List; a fruit outside a group 10 either way.
+- **The sticker group.** If the sticker, its two words and the fruit
+  arrive ungrouped, group them again so they move as one.
+- **Rounded corners.** Strips are rounded 28 px and keylines 38 px. If
+  they arrive square, set the rounding once on each page.
 - **Photo slots.** Each placeholder picture should fill its slot exactly,
   so a photo swapped in is cropped to fill.
-- **The badge.** A plain circle in the file. Swap it for a scalloped circle
-  from Elements, same size and colour, if Ali's plan has one.
 
 A template is filled by copying it and editing the copy; the template
 itself is never edited. That was read from Canva's tool list on 2026-12-13
@@ -497,7 +625,9 @@ or `list-brand-kits` is missing or refused because the brand kit needs Canva
 Pro or above), use these values and say so in the handback: teal #72A6AF,
 pink #E4ACAD, text #32373C, headings #555555, white #FFFFFF, teal light
 #D5E4E7, pink light #FAEEEF. Fonts: a heavy sans for the overlay; Georgia
-italic only as a small accent. No other colour and no other font family.
+italic only as a small accent. The pin templates also use mango #E8C47A
+and, with no words on it, strawberry #E26B6B, both taken from the site's
+own fruit drawings. No other colour and no other font family.
 
 ### Links and tracking
 

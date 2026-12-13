@@ -67,7 +67,18 @@ those sections, and change one thing at a time. It is in
 No text or code from that repository is included. Its licence is MIT,
 "Copyright (c) 2025 Corey Haines".
 
-A review of that repository and of
+The route for filling a pin template by named data field in
+`kitchen-pins` (tag once, read the fields, fill with autofill, check the
+first result alone), its cautions about generated designs redrawing a
+photo, and the value that opens Canva's Pinterest publish screen come from
+Canva's published skills,
+[canva-sdks/canva-skills](https://github.com/canva-sdks/canva-skills)
+(`canva-autofill`, `canva-template-autofill-setup`, `canva-product-ad`,
+`references/publish-links.md`), read 2026-12-13. The publish value is
+copied exactly; the rest is method, restated in our own words. Its licence
+is Apache-2.0.
+
+A review of coreyhaines31/marketingskills and of
 [kostja94/marketing-skills](https://github.com/kostja94/marketing-skills)
 (MIT, "Copyright (c) 2025 kostja94") also pointed us to several platform
 pages. Facts taken from those pages are cited to the platforms themselves

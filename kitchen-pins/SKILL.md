@@ -77,7 +77,7 @@ floor's four.
 | `next` | About five posts worth pinning this week, with a one-line reason and grade each. Makes no pins; answers in chat. |
 | `update <recipe> [pin N \| copy]` | Rework one pin, or the copy only, for a recipe that already has pins. Same page address. |
 | `posted <recipe>` | Record that this recipe's pins are live on Pinterest. Writes a new dated record with the posting dates added; the home page moves the recipe to "pins posted". |
-| `templates [layout] [rebuild]` | Sets the pin templates up in Canva by importing the suite's template files, checks each one, and says what still needs a touch. Run once after installing, and again when a layout changes. |
+| `templates [layout] [rebuild]` | Sets the pin templates up in Canva by importing the suite's template files, checks each one, tags its fields so pins fill by name, and says what still needs a touch. Run once after installing, and again when a layout changes. |
 | `help` | Print this table and stop. Unknown args: print it and ask, never guess. |
 
 ## `<post-url>` - three pins for one post
@@ -163,24 +163,26 @@ On `refuse`, stop and say: "That isn't a Toddler Kitchen post address
   On a repeat run for a post that already has pins records, read them
   first and choose angles, keywords and overlays not used before: a fresh
   pin for an old post is a new idea, not the old pin again.
-- **Assign a layout to each** from the five in `pinterest.md`: the
-  strongest-demand angle gets Top band, or List when the post is a roundup
-  whose title carries a number; an attribute or use that fits a short chip
-  (no added sugar, freezer-friendly, for the lunchbox) gets Label; a
-  use-case or how-to angle gets Pair when the post has a second, different
-  photo, and Frame when it does not. With one usable photo the set is Top
-  band, Label and Frame. No two pins share a layout. The layout also sets
-  how that pin's overlay is laid out - a lead of supporting words and the
-  dish noun, with its number and accent on List - and what one extra fact
-  it may carry: a number and a word in Top band's badge, a phrase on
-  Label's chip. All of it stays inside the limits in `pinterest.md`.
-- **Assign a colour pair to each** from the approved pairs in `pinterest.md`,
-  keeping to the pairs its layout takes: pink band with #32373C text by
-  default; white with #32373C and a pink seam beside a busy photo; teal
-  with #32373C on Pair and Frame only, where every word is large; charcoal
-  with white on one pin at most. The second colour - the badge ring, the
-  chip - comes with the band colour, from the same table. The three pins
-  take three different band colours where the photos allow.
+- **Assign a layout to each** from the five in `pinterest.md`, and let the
+  photo decide between them: the strongest-demand angle gets Top band when
+  the top of its photo is background or plate rim, or List when the post is
+  a roundup whose title carries a number; an attribute or use that fits a
+  short note (no added sugar, freezer-friendly, for the lunchbox) gets
+  Label, which is also where a photo with no clear space goes, because
+  nothing sits on it; a use-case or how-to angle gets Pair when the post
+  has a second, different photo, and Frame when it does not. With one
+  usable photo the set is Top band, Label and Frame. No two pins share a
+  layout. The layout also sets how that pin's overlay is laid out - one or
+  two lead lines and the dish noun, each on its own strip, with the count
+  on List's sticker - and what one extra fact it may carry: a number and a
+  word on Top band's sticker, a phrase on Label's tape. All of it stays
+  inside the limits in `pinterest.md`.
+- **Assign a page colour to each**: pink, teal or mango, the pages every
+  template has (`pinterest.md`, "Page colours"). The page sets every colour
+  on the pin - the strips, the colour field, the sticker - so nothing is
+  recoloured. The three pins take three different page colours. Each
+  layout also carries one of the site's fruit drawings as a sticker; it is
+  decor and stays the same whatever the recipe.
 - **Assign photos**: a different hero per pin where the post has enough; the
   hero shot for the strongest-demand angle; a process or ingredient shot for
   a how-to or "easy" angle. Fewer than three usable photos: reuse with
@@ -239,45 +241,86 @@ change often (read 2026-12-13; two of the tools below arrived in November
 names below are the connector's own. If the chat offers
 `start-editing-transaction` in place of `read-design` and `edit-design`, it
 has Canva's developer tool set: say so and deliver briefs (the fallback at
-the end), because those steps differ.
+the end), because those steps differ. If it offers `read-design-v2` and
+`edit-design-v2`, use that pair as their own descriptions say: the steps
+below hold either way. Where a tool's schema takes `user_intent`, give it
+one plain sentence about the goal.
 
 **There are two routes. Use route A whenever its template exists.** A
 generator is not promised to use only the photo it is given, to follow a
-layout or to keep a font. A copied template keeps all three, which is why
-Canva's own guidance for repeatable work is a template.
+layout or to keep a font. A template keeps all three, and a template whose
+fields are tagged is filled by name, so the layout, the fonts and anything
+Ali has added to it in Canva arrive exactly as designed. That is Canva's
+own route for repeatable work.
 
 **Photos first, for either route.** Upload each chosen photo with
 `upload-asset-from-url`: `url` is its blog address, `name` is the recipe and
 what the photo shows. Keep the id that comes back. `fetch_failed` means the
 address did not answer as a public image: check it and try once more.
 
-**Route A - copy a template (the default).** The templates are designs in
+**Route A - fill a template (the default).** The templates are designs in
 Ali's Canva named exactly `TTK Template - <layout name>`, one per layout,
-built once from "As Canva templates" in `pinterest.md`.
+set up once by this skill's `templates` mode, which also tags each text
+field and photo slot as a named data field.
 
 1. **Find the template** for this pin's layout: `search-designs` with its
    exact name. None found: use route B for this pin, and say in the
    handback that a template for that layout would make it repeatable.
-2. **Copy it** with `copy-design`, with `page_numbers` for the one page
-   that fits: each template has a page per band colour, and List has a
-   one-photo page and a four-photo page for each. The copy is this run's
-   draft; never edit the template itself.
-3. **Open it**: `read-design` on the copy with `open_transaction: true`, and
-   find each text field by its placeholder words and the photo frame by its
-   placeholder photo, as the template spec names them.
-4. **Fill it** with `edit-design` and `finalize: "keep_open"`: this pin's
-   words into the fields its layout has (`lead`, `noun`, and where the
-   layout has them `accent`, `number`, `badge-number` and `badge-word`),
-   with `find_and_replace_text` or `replace_text`, and each uploaded photo
-   into its frame (`update_fill` with the photo's id). Set the `noun` size
-   as the template spec gives it for the word's length (`format_text`). A
-   pin with no fact for its badge has the badge group removed
-   (`delete_element`). The colour comes from the page that was copied, so
-   change no colour. Touch nothing else: the fonts, the seam, the footer
-   and the layout are the template's.
-5. Go to "Check, save and export" below.
+2. **Read its data fields** with `get-design-dataset`. The names that come
+   back are the only valid keys, exact and case-sensitive. They are the
+   field names in `pinterest.md` with underscores for hyphens (`lead_top`,
+   `badge_number`, `photo_1`). An empty answer means the template has not
+   been tagged: use "By hand" below, and say in the handback that
+   `/kitchen pins templates` tags it.
+3. **Fill it** with `autofill-design`: `design_id` is the template, `title`
+   is `TTK Pin - <post-slug> - <angle>`, and `data` holds every field this
+   pin has, `{"type": "text", "text": "..."}` for words and `{"type":
+   "image", "asset_id": "..."}` for an uploaded photo. Leave out a field
+   the pin does not have. This makes a new design and leaves the template
+   untouched; never pass `update_in_place`. Fill the first pin alone and
+   look at it before the other two: a mapping mistake repeated is three
+   designs to remove.
+4. **Open the new design**: `read-design` with `open_transaction: true`. It
+   holds every page of the template, all filled. The pin is the page for
+   its colour (`pinterest.md` lists the page order); the other pages stay
+   as spare colourways and are not edited.
+5. **Finish the pin's page** with `edit-design` and `finalize:
+   "keep_open"`, in the order `pinterest.md` gives under "Filling a copy".
+   Autofill does not size a line, so:
+   - each line's size from its letters ("Line size"), with `format_text`;
+   - each strip, and the keyline behind it, to the width that line needs
+     ("Strip width"), with `resize_element`, positions left alone;
+   - a line the pin does not have removed with its strip and keyline; a
+     pin with no fact has its sticker group removed, fruit and all; and
+     on Pair a lead past 11 characters has the fruit removed
+     (`delete_element`);
+   - each photo looked at in its slot: the dish fills the slot as the
+     placeholder did. A photo that arrived small or off-centre is cropped
+     or moved inside its slot until it does.
+   The colour comes from the page, so change no colour. Touch nothing
+   else: the fonts, the tilts, the fruit, the confetti, the pill, the
+   layout and anything Ali added to the template are the template's.
+6. Go to "Check, save and export" below.
+
+**By hand, when the template has no data fields.** Copy the template with
+`copy-design`, with `page_numbers` for the one page that fits (each
+template has a page per colour, and List has a one-photo page and a
+four-photo page for each). Open the copy with `read-design` and
+`open_transaction: true`, find each text field by its sample words and each
+photo slot by its placeholder picture, as the template spec lists them, and
+put in this pin's words (`find_and_replace_text` or `replace_text`) and
+photos (`update_fill` with the photo's id). Then finish the page as in
+step 5. The copy is this run's draft; never edit the template itself.
 
 **Route B - generate (only when no template exists for the layout).**
+
+Canva's own published guidance (its skills for this connector, read
+2026-12-13) says `create-design` tends to redraw a lifestyle photo and
+change the scene around it, and a food photo is a lifestyle photo. So on
+this route the uploaded photo is always put back by hand and compared at
+full size. Use `create-design` only: never `generate-design`,
+`generate-design-structured` or `create-design-from-candidate`, which
+redrew the referenced photo in Canva's own testing.
 
 1. **Brand kit.** `list-brand-kits` and pick the Toddler Kitchen kit by
    name (it returns names and ids only). None or several match: ask once;
@@ -299,11 +342,15 @@ built once from "As Canva templates" in `pinterest.md`.
    wrong, `resize-design` to a custom 1000 x 1500 (Canva Pro or above; it
    makes a new design, so use the new id), or deliver that pin as a brief.
 4. **Open it** with `read-design` and `open_transaction: true`. Check the
-   wording against the gated copy, and check with `get-assets` that the
-   only photo on the pin is the one uploaded. Fix what is wrong with
-   `edit-design` and `finalize: "keep_open"`: wording
-   (`find_and_replace_text`), the photo (`update_fill`), an extra image
-   (`delete_element`), size and colour (`format_text`), placement
+   wording against the gated copy. Put the uploaded photo into the pin's
+   photo frame with `update_fill`, whatever the pin already shows: a
+   different asset id on the generated photo proves nothing either way,
+   because generation places a new image made from the one uploaded. Then
+   compare the photo with the original at full size, exporting the page if
+   the thumbnail is too small to tell, and check with `get-assets` that no
+   other image is on the pin. Fix what is wrong with `edit-design` and
+   `finalize: "keep_open"`: wording (`find_and_replace_text`), an extra
+   image (`delete_element`), size and colour (`format_text`), placement
    (`position_element`, `resize_element`).
 5. **Fonts.** The tools cannot change a font family. A pin whose overlay is
    in a script face after one regeneration is kept and flagged for a
@@ -312,42 +359,68 @@ built once from "As Canva templates" in `pinterest.md`.
 **Check, save and export (both routes).**
 
 1. **Look at each pin's preview** (the thumbnail the edit returns) against
-   this checklist: the real recipe photo is used, unaltered, and nothing
-   covers the food - the only things that touch the photo are the scalloped
-   seam along the band and, on Top band, the badge on a corner that shows
-   background or plate rim; the photo fills at least 60 percent; only the
-   given words appear, spelled as given, with no line added; every word
-   sits on a solid fill - a band, the chip or the badge centre - 60 px or
-   more from each edge; the dish noun is on one line and reads at 236 px
-   wide; contrast holds; the bottom-right corner is clear; colours are from
-   the TTK palette, the band uses an approved colour pair that its layout
-   takes, and no white text sits on teal or pink; the type is one heavy
-   sans, with Georgia italic once at most (the badge word, the chip or the
-   List accent), not a script face and not all capitals, with no shadow or
-   outline; the address is in the footer strip at the bottom left; the
-   layout is the one assigned to that pin, with its pieces where
-   `pinterest.md` puts them; there is at most one badge or chip, and
-   nothing is added to the template's pieces - no invented logo, extra
-   sticker or gradient; on route B the pin is the plain build, with
-   straight band edges and nothing tilted.
+   this checklist: the real recipe photo is used, unaltered, and is the
+   largest thing on the pin, filling its slot with the dish not left
+   small; on Top band and Pair the strips and the
+   sticker sit on background or plate rim, not on the food, and on Label,
+   List and Frame nothing sits on the photo but the scalloped join and the
+   tape; only the given words appear, spelled as given, with no line
+   added; every word sits on a solid fill - a strip, the tape, the
+   sticker's centre or the pill - 60 px or more from each edge, and no
+   word runs past the end of its strip; each line is on one line and reads
+   at 236 px wide; contrast holds; the bottom-right corner is clear;
+   colours are from the TTK palette, exactly as the copied page had them,
+   and no white text sits on teal, pink or mango; the type is one heavy
+   rounded face, with Georgia italic once at most (the sticker's word or
+   the tape), not a script face and not all capitals, with no shadow or
+   outline; the fruit covers no word and no food; the
+   address is in the white pill at the bottom left; the layout is the one
+   assigned to that pin, with its pieces where `pinterest.md` puts them;
+   there is at most one sticker or tape and one fruit, and nothing is
+   added to the template's pieces - no invented logo, extra sticker or
+   gradient; on
+   route B the pin is the plain build, with flat bands, straight edges and
+   nothing tilted.
    Fix or, on route B, regenerate once.
 2. **Save.** Canva asks for the user's approval before an edit is saved.
    Show the three previews together and ask once. Approved: `edit-design`
-   with `finalize: "commit"` and no operations, for each pin. A commit
-   that fails because the design changed in the meantime: `finalize:
-   "cancel"`, open it again, re-apply, commit. Declined: `finalize:
-   "cancel"` and deliver the pins as briefs.
+   with `finalize: "commit"` and no operations, for each pin. Canva's
+   layout check may list overlaps. The strips, the sticker and the fruit
+   overlap on purpose: where the same overlap is in the template, commit
+   despite the warning (`commit_despite_warnings: true` where the tool
+   takes it), and fix first any warning the fill caused, such as words
+   past the end of a strip. A commit that fails because the design changed
+   in the meantime: `finalize: "cancel"`, open it again, re-apply, commit.
+   Declined: `finalize: "cancel"` and deliver the pins as briefs. A tool
+   call that succeeds is not a visual check: look at the saved page again.
 3. **Name** each saved design `TTK Pin - <post-slug> - <angle>` (H5), in the
-   copy or the generation step when the tool takes a title, otherwise note
+   fill, the copy or the generation step when the tool takes a title, otherwise note
    the name for Ali in the handback.
-4. **Export** each with `export-design`, `format: {"type": "png", "width":
-   1000}`. `license_required`: the design holds a paid element; replace it
-   or hand over the edit link. **Download the file at once**: the link
-   Canva returns expires within a day, so it never goes on the page or into
-   the record.
-5. **Edit links.** Every pin's Canva edit link (from the copy or the
-   generation reply) goes on the review page and into the record, so each
-   design stays editable in Canva.
+4. **Export** each pin's own page, and only that page, with
+   `export-design`, `format: {"type": "png", "width": 1000}` (where
+   `get-export-formats` is offered, it shows how a page is chosen).
+   `license_required`: the design holds a paid element; replace it or hand
+   over the edit link. **Download the file at once**: the link Canva
+   returns expires within a day, so it never goes on the page or into the
+   record.
+5. **Edit links.** Every pin's Canva edit link (from the fill, the copy or
+   the generation reply) goes on the review page and into the record, so
+   each design stays editable in Canva, with the pin's page number when
+   the design holds spare pages.
+   **A link that opens Canva ready to post.** Take the design's plain edit
+   link (`https://www.canva.com/design/<id>/<ext>/edit`) and add
+   `ui=eyJBIjp7IkQiOnsiRSI6eyJBIjoiQUFIQUFBbFFXcVkifX19fQ`, after `?`, or
+   after `&` when the link already has a query. It opens the saved design
+   on Canva's own Pinterest publish screen, where Ali connects her
+   account if needed, reviews the pin and posts it herself. Paste the
+   value exactly; never build or change it. Never add it to a link that
+   carries a token such as `_sat`, and never show such a link: give the
+   plain edit link and say the publish link was not available. Only for a
+   saved, checked design. The value is from Canva's published skills
+   (`references/publish-links.md`, last verified by Canva 2026-12-08,
+   production Canva only) and has not been run here; if it stops landing
+   on Pinterest's publish screen, drop it. The skill still never posts or
+   schedules.
 6. **Previews.** Embed each downloaded image in the page. If Canva's file
    host cannot be reached, show the pin as a card with its overlay words
    and an "Open in Canva" button, and say once that adding
@@ -358,7 +431,9 @@ built once from "As Canva templates" in `pinterest.md`.
    disconnecting and reconnecting: say so once.
 
 These tool names and settings were read from the connector's published
-tool list on 2026-12-13, not from a live run. If a named tool is missing or
+tool list on 2026-12-13, and the fill by data field from Canva's published
+skills (github.com/canva-sdks/canva-skills) the same day, not from a live
+run. The live tool list and each tool's own description win over this file. If a named tool is missing or
 takes different settings, name it in the handback, use what the tool's own
 description says, and carry on where the step allows.
 
@@ -407,7 +482,9 @@ from the home page template, `../kitchen/references/home-page.html` (its
    - **Board**: the board to save this pin to, or "No board fits yet" with
      the suggested board name and description;
    - a closed "Other overlay options" disclosure holding the two alternates;
-   - "Edit in Canva".
+   - "Edit in Canva";
+   - "Post from Canva", the publish link from step 8, when one could be
+     built. It opens Canva's publish screen; nothing is posted by the page.
 4. **Suggested posting days**: three dates, days apart.
 5. **Research notes**, a native disclosure element, closed by default: the
    keyword cluster, what the winning pins looked like, the evidence files used.
@@ -554,15 +631,18 @@ record was saved; what was skipped and why. Then rebuild the home page
 ## `templates [layout] [rebuild]` - set the pin templates up in Canva
 
 The five layouts ship as PowerPoint files in this skill's `templates/`
-folder, one file per layout and one slide per band colour, built by
-`scripts/build_templates.py` from the measurements in `pinterest.md` ("As
-Canva templates"). Canva turns a file like that into an editable design, so
-nobody has to build a template by hand. Read from Canva's developer pages
-on 2026-12-13; not yet run against a live account.
+folder, one file per layout and one slide per page colour, built by
+`scripts/build_templates.py`, whose measurements are listed in
+`pinterest.md` ("As Canva templates"). Canva turns a file like that into
+an editable design, so nobody has to build a template by hand. This mode
+imports them, repairs what the import moved, and tags each text field and
+photo slot as a named data field, which is what lets a pin be filled by
+name. Read from Canva's developer pages and its published skills on
+2026-12-13; not yet run against a live account.
 
 1. **Canva connected, and the import tool present?** Look for
    `import-design-from-url` in the chat's tools. No Canva: say which
-   connector to switch on and stop. Canva without that tool: go to step 6.
+   connector to switch on and stop. Canva without that tool: go to step 8.
 2. **Which templates.** All five, or the `layout` named. For each, look
    for an existing design named exactly `TTK Template - <Layout name>` with
    `search-designs`. One exists and `rebuild` was not given: leave it,
@@ -578,38 +658,70 @@ on 2026-12-13; not yet run against a live account.
 4. **Check what arrived.** `get-design-pages`: the page count the spec
    lists for that template, each page 1000 x 1500 px. `read-design` with
    `open_transaction: true`: on every page, each field the spec names is
-   there as text holding its own name (`lead`, `noun`, `accent`, `number`,
-   `badge-number`, `badge-word`), and each photo slot holds its placeholder
-   picture. Look at the page thumbnails beside the mock pins on the "Pin
-   layouts" page.
-5. **Repair once, then save.** Anything the import moved, dropped or
-   resized is put back from the piece tables in `pinterest.md` with
-   `edit-design` and `finalize: "keep_open"` (`position_element`,
-   `resize_element`, `rotate_element`, `recolor_element`, `insert_shape`,
-   `add_text`, `group_elements`). One pass, not a loop. Show the
-   thumbnails, ask once, then `finalize: "commit"`. A page that is still
-   wrong after one pass is reported, not fought with.
-6. **No import tool, or an import that fails twice.** Build the template
+   there as text holding its sample words (the fields table in
+   `pinterest.md` lists them: "Quesadillas", "28", "for the lunchbox" and
+   so on), each rounded strip sits behind its line at the tilt the tables
+   give, the fruit and the confetti are in place, and each photo slot
+   holds the placeholder picture. Look at the page
+   thumbnails beside the pins on the "Pin layouts" page.
+5. **Repair once.** Anything the import moved, dropped or resized is put
+   back from the piece tables in `pinterest.md` with `edit-design` and
+   `finalize: "keep_open"` (`position_element`, `resize_element`,
+   `rotate_element`, `recolor_element`, `insert_shape`, `add_text`,
+   `group_elements`). One pass, not a loop.
+6. **Tag the fields.** First `get-design-dataset`: fields already there
+   are kept and added to, never overwritten. Then, in the same
+   transaction, tag each text field and each photo slot the spec names as
+   a data field, `text` for words and `image` for photos, named as the
+   field with underscores for hyphens: `lead_top`, `lead`, `noun`,
+   `accent`, `number`, `badge_number`, `badge_word`, `photo`, `photo_1`
+   to `photo_4`. The same field takes the same name on every page, so one
+   value fills every colour page. Use the tagging operation the live
+   editor offers (`update_autofill_field` in `edit-design`,
+   `set_autofill_field` in `edit-design-v2`), on one page first, then the
+   rest. Tagging only sets names: nothing is moved, resized or restyled
+   in this step. The address, the strips, the sticker picture, the fruit
+   and the confetti stay untagged: they are what keeps every pin on
+   brand. No tagging operation in the chat's tools, or it fails: say so
+   and leave the template untagged; the pins run then fills it by hand.
+7. **Save and read back.** Show the page thumbnails beside the list of
+   fields and ask once, then `finalize: "commit"`. Canva's layout check
+   may list overlaps: the strips, the sticker and the fruit overlap on
+   purpose, so commit despite those (`commit_despite_warnings: true`
+   where the tool takes it) and fix only what the repair or the tagging
+   caused. Then `get-design-dataset` again: the names and types match the
+   list in step 6 for that template. A page that is still wrong after one
+   pass is reported, not fought with.
+8. **No import tool, or an import that fails twice.** Build the template
    inside Canva instead: generate any pin-shaped design with
    `create-design`, open it, add a page of 1000 x 1500 px (`add_page`) and
    place each piece from the tables with the operations in step 5 and
-   `insert_fill` for the placeholder photo. Keep only that page by copying
+   `insert_fill` for the placeholder photo, then tag and save as in steps
+   6 and 7. Keep only that page by copying
    it into a new design (`copy-design` with `page_numbers`) under the
    template's name. If those operations are missing too, hand Ali the
    piece tables and the mock pins, and say plainly that this one is built
    by hand.
-7. **What a person still has to do.** The tools cannot set a font family.
-   If the headings did not arrive in the brand's heading face, say so for
-   each template: in Canva, select the heading text on each page and pick
-   the brand face once. The round badge can be swapped for Canva's
-   scalloped circle from Elements; that is optional.
-8. **Record and hand back.** Save `data/templates-<YYYY-MM-DD>-<HHMMSS>.md`
-   (each template's name, page count, what was repaired, what still needs
-   a touch, its edit link), upload it to the evidence home's `kitchen-pins`
-   sub-folder, and give one table in chat: template, pages, state (ready,
-   needs the font set, needs a hand), edit link. End with one line: pins
-   now build from these templates; run `/kitchen pins <post-url>` to try
-   one.
+9. **What a person still has to do.** The tools cannot set a font family.
+   The files name Lilita One for the title and Georgia italic for the
+   accent. If a page arrived in another face, say so for each template: in
+   Canva, select that text on each page and pick Lilita One, or the brand
+   kit's heading face, once.
+   **What a person may do.** A template can be dressed further in Canva's
+   editor: its own elements, effects, anything a file import cannot carry.
+   By Canva's description of autofill, only the tagged fields change on a
+   fill, so what Ali adds arrives on every pin. The tagged text boxes and
+   photo slots must not be deleted or replaced, and the template keeps its
+   exact name. Run this mode again afterwards (without `rebuild`) to read
+   the fields back.
+10. **Record and hand back.** Save `data/templates-<YYYY-MM-DD>-<HHMMSS>.md`
+   (each template's name, page count, what was repaired, its data fields
+   or that it is untagged, what still needs a touch, its edit link),
+   upload it to the evidence home's `kitchen-pins` sub-folder, and give
+   one table in chat: template, pages, state (ready and tagged, ready but
+   untagged, needs the font set, needs a hand), edit link. End with one
+   line: pins now build from these templates; run `/kitchen pins
+   <post-url>` to try one.
 
 ## The link register
 

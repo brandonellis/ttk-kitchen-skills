@@ -35,21 +35,42 @@ audit of all seven skills.
   reliably.
 - **`/kitchen setup`** gains a ninth check, WordPress.
 - **Five pin layouts** (Top band, Label, Pair, List, Frame) replace the
-  three. One signature runs through all of them: a scalloped seam where the
-  colour band meets the photo. The dish's key word is set very large, one
-  short phrase may sit in Georgia italic on a tilted chip or a round badge,
-  and every pin has a footer strip with the site address. Nothing covers
-  the food. Each layout has exact measurements, a generator brief with
-  explicit "do not" lines, and a piece-by-piece spec for building it as a
-  Canva template from standard elements. A roundup now has its own layout.
+  three, as one family of labels made to read as food for toddlers. The
+  photo runs as large as it can, and each line of the title sits on its own
+  rounded strip of colour with a white keyline, in a chunky rounded face,
+  the lines tilting opposite ways like stickers put on by hand. Lead lines
+  are 116 px and the dish noun up to 170. One extra fact may ride on a
+  scalloped sticker or on a strip of white tape in Georgia italic. Each
+  layout carries one of the site's own fruit drawings as a cut-out sticker,
+  each colour field is scattered with confetti, a scalloped join marks
+  where a field meets a photo, and a white pill carries the site address
+  and the fruit row. Pages are pink, teal and mango yellow; the yellow and
+  the red of the sticker ring come from the fruit drawings. Each line's
+  size and each strip's width are set from a letter count, so a copy can
+  be filled without measuring. Each layout has a generator brief with
+  explicit "do not" lines for when no template exists. A roundup now has
+  its own layout.
 - **Pin templates ship as files.** The five layouts are PowerPoint files in
-  `kitchen-pins/templates/`, built by a script from the measurements.
-  `/kitchen pins templates` imports them into Canva as editable designs,
-  checks each, repairs once, and reports what still needs a touch.
-- **Pins built from templates.** The Canva step copies a saved template
-  and swaps the words and the photo, and generates from a brief only when
-  no template exists. It checks the size, asks once before saving, and
-  downloads each export instead of linking it.
+  `kitchen-pins/templates/`, one slide per page colour, built by a script
+  that holds the measurements and prints the piece tables for the
+  Pinterest profile. Each file holds sample words and a placeholder photo,
+  so it opens looking like a finished pin. `/kitchen pins templates`
+  imports them into Canva as editable designs, checks each, repairs once,
+  and reports what still needs a touch. The files name Lilita One for the
+  title.
+- **Pins built from templates, filled by name.** `/kitchen pins templates`
+  tags each template's text fields and photo slots as Canva data fields,
+  and a pin is filled with Canva's autofill, which makes a new design and
+  keeps the template exactly as designed, including anything added to it
+  in Canva's editor. The skill then sizes each line and strip, checks the
+  photo sits well in its slot, asks once before saving, and downloads the
+  pin's page instead of linking it. An untagged template is filled by
+  finding its sample words, and a brief is generated only when no
+  template exists. Generation never stands in for the photo: Canva's own
+  guidance says it tends to redraw a lifestyle photo, so the real photo is
+  put back and compared at full size.
+- **A "Post from Canva" link on each pin card**, which opens the saved
+  design on Canva's Pinterest publish screen. The person still posts.
 - **A suggested board for each pin**, the keyword inside the first 40
   characters of every title, new angles on a repeat run for a post, and a
   note that the three pins can be scheduled in one sitting.

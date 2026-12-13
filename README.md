@@ -94,10 +94,10 @@ kitchen-evidence/scripts/
   test_gates.py                         writing-floor gate tests (real grep), run by hand
   fixtures/                             synthetic CSVs and the gate fixture
 kitchen-pins/SKILL.md                   Pinterest pins in Canva, next, update, posted, templates
-kitchen-pins/templates/                 the five pin layouts as PowerPoint files, imported into Canva
+kitchen-pins/templates/                 the five pin layouts as PowerPoint files, imported into Canva, with the sticker, fruit, confetti and placeholder pictures they use
 kitchen-pins/scripts/
-  build_templates.py                    builds those files from the measurements (needs python-pptx)
-  test_build_templates.py               checks sizes, fields and margins; skips without python-pptx
+  build_templates.py                    holds the measurements and builds those files (needs python-pptx); --spec prints the piece tables
+  test_build_templates.py               checks sizes, colours, sample words, margins and the tables in the Pinterest profile; skips the file checks without python-pptx
 kitchen-analytics/SKILL.md              week, month, pages, funnel, ideas, tracking
 kitchen-analytics/references/
   sources.md                            where each number comes from: the connected analytics and social platforms
@@ -143,8 +143,10 @@ one is available and degrade gracefully when it isn't.
 pin in Canva and puts each design's edit link on the review page. The
 reliable route is the suite's five pin templates, one per layout. They ship
 as PowerPoint files in `kitchen-pins/templates/`, and `/kitchen pins
-templates` imports them into Ali's Canva as editable designs; after that the
-skill copies a template and swaps in the words and the photo. Until they
+templates` imports them into Ali's Canva as editable designs and tags their
+fields; after that the skill fills a template by field name with Canva's
+autofill, then sizes each line. A template can be dressed further in Canva
+and still fills the same way. Until they
 are set up it generates each pin from a written brief on the
 Toddler Kitchen brand kit, which needs Canva Pro or above; without the
 kit, pins use the palette written in the Pinterest profile. Saving an
@@ -232,9 +234,10 @@ No analytics, brand kit id or Drive id is ever written into this repo.
    offers to add them.
 3. **Pin templates, once.** Run `/kitchen pins templates` with Canva
    connected. It imports the five template files, checks each against the
-   measurements in the Pinterest profile, and says what still needs a
-   touch (most likely setting the brand's heading face, which Canva's
-   tools cannot do). The mock pins on the "Pin layouts" page show what each
+   measurements in the Pinterest profile, tags the fields so pins fill by
+   name, and says what still needs a
+   touch (most likely a font that did not arrive as Lilita One, which Canva's
+   tools cannot change). The pins on the "Pin layouts" page show what each
    should look like.
 4. **Tracking, once.** Run `/kitchen analytics tracking` and work through
    its fix list. The two that matter most: switch on Kit's automatic tags
