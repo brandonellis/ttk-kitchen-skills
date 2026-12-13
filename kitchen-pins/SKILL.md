@@ -1,7 +1,7 @@
 ---
 name: kitchen-pins
-description: Turn a live Toddler Kitchen recipe post into 3 researched, on-brand Pinterest pins built in Canva on the Toddler Kitchen brand kit, each with a title, SEO description, alt text and a tracked link, on one review page per recipe. Also plans which posts to pin this week (next), reworks one pin or its copy (update), and records when pins went live (posted). Use for any Pinterest or pin request about a recipe, "pin this post", "make pins", "what should we pin this week". Never posts to Pinterest.
-argument-hint: "[<post-url> · next · update <recipe> [pin N | copy] · posted <recipe> · help]"
+description: Turn a live Toddler Kitchen recipe post into 3 researched, on-brand Pinterest pins built in Canva from the suite's own pin templates, each with a title, SEO description, alt text, a suggested board and a tracked link, on one review page per recipe. Also plans which posts to pin this week (next), reworks one pin or its copy (update), records when pins went live (posted), and sets the pin templates up in Canva (templates). Use for any Pinterest or pin request about a recipe, "pin this post", "make pins", "what should we pin this week". Never posts to Pinterest.
+argument-hint: "[<post-url> · next · update <recipe> [pin N | copy] · posted <recipe> · templates [layout] [rebuild] · help]"
 disable-model-invocation: false
 ---
 
@@ -77,6 +77,7 @@ floor's four.
 | `next` | About five posts worth pinning this week, with a one-line reason and grade each. Makes no pins; answers in chat. |
 | `update <recipe> [pin N \| copy]` | Rework one pin, or the copy only, for a recipe that already has pins. Same page address. |
 | `posted <recipe>` | Record that this recipe's pins are live on Pinterest. Writes a new dated record with the posting dates added; the home page moves the recipe to "pins posted". |
+| `templates [layout] [rebuild]` | Sets the pin templates up in Canva by importing the suite's template files, checks each one, and says what still needs a touch. Run once after installing, and again when a layout changes. |
 | `help` | Print this table and stop. Unknown args: print it and ask, never guess. |
 
 ## `<post-url>` - three pins for one post
@@ -549,6 +550,66 @@ record was saved; what was skipped and why. Then rebuild the home page
    "what this run changed: marked posted". Upload it.
 4. Rebuild the home page, which now shows the recipe at "pins posted", and
    end with its link.
+
+## `templates [layout] [rebuild]` - set the pin templates up in Canva
+
+The five layouts ship as PowerPoint files in this skill's `templates/`
+folder, one file per layout and one slide per band colour, built by
+`scripts/build_templates.py` from the measurements in `pinterest.md` ("As
+Canva templates"). Canva turns a file like that into an editable design, so
+nobody has to build a template by hand. Read from Canva's developer pages
+on 2026-12-13; not yet run against a live account.
+
+1. **Canva connected, and the import tool present?** Look for
+   `import-design-from-url` in the chat's tools. No Canva: say which
+   connector to switch on and stop. Canva without that tool: go to step 6.
+2. **Which templates.** All five, or the `layout` named. For each, look
+   for an existing design named exactly `TTK Template - <Layout name>` with
+   `search-designs`. One exists and `rebuild` was not given: leave it,
+   report it as present. `rebuild`: import a new one all the same, and tell
+   Ali to rename or remove the old one herself, because two designs with
+   the same name stop the pins run. The skill never deletes a design.
+3. **Import.** `import-design-from-url` with `name` set to
+   `TTK Template - <Layout name>` and `url` set to the file's public
+   address in the suite's repository:
+   `https://raw.githubusercontent.com/brandonellis/ttk-kitchen-skills/main/kitchen-pins/templates/ttk-template-<layout>.pptx`
+   (`top-band`, `label`, `pair`, `list`, `frame`). The tool only takes a
+   public address, never a local file. A failed import is retried once.
+4. **Check what arrived.** `get-design-pages`: the page count the spec
+   lists for that template, each page 1000 x 1500 px. `read-design` with
+   `open_transaction: true`: on every page, each field the spec names is
+   there as text holding its own name (`lead`, `noun`, `accent`, `number`,
+   `badge-number`, `badge-word`), and each photo slot holds its placeholder
+   picture. Look at the page thumbnails beside the mock pins on the "Pin
+   layouts" page.
+5. **Repair once, then save.** Anything the import moved, dropped or
+   resized is put back from the piece tables in `pinterest.md` with
+   `edit-design` and `finalize: "keep_open"` (`position_element`,
+   `resize_element`, `rotate_element`, `recolor_element`, `insert_shape`,
+   `add_text`, `group_elements`). One pass, not a loop. Show the
+   thumbnails, ask once, then `finalize: "commit"`. A page that is still
+   wrong after one pass is reported, not fought with.
+6. **No import tool, or an import that fails twice.** Build the template
+   inside Canva instead: generate any pin-shaped design with
+   `create-design`, open it, add a page of 1000 x 1500 px (`add_page`) and
+   place each piece from the tables with the operations in step 5 and
+   `insert_fill` for the placeholder photo. Keep only that page by copying
+   it into a new design (`copy-design` with `page_numbers`) under the
+   template's name. If those operations are missing too, hand Ali the
+   piece tables and the mock pins, and say plainly that this one is built
+   by hand.
+7. **What a person still has to do.** The tools cannot set a font family.
+   If the headings did not arrive in the brand's heading face, say so for
+   each template: in Canva, select the heading text on each page and pick
+   the brand face once. The round badge can be swapped for Canva's
+   scalloped circle from Elements; that is optional.
+8. **Record and hand back.** Save `data/templates-<YYYY-MM-DD>-<HHMMSS>.md`
+   (each template's name, page count, what was repaired, what still needs
+   a touch, its edit link), upload it to the evidence home's `kitchen-pins`
+   sub-folder, and give one table in chat: template, pages, state (ready,
+   needs the font set, needs a hand), edit link. End with one line: pins
+   now build from these templates; run `/kitchen pins <post-url>` to try
+   one.
 
 ## The link register
 

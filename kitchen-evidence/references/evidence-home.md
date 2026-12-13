@@ -63,6 +63,7 @@ is part of the kind. A lookup always names the ending it wants.
 | Post update | `update-<post-slug>-` ending `.md` | kitchen-post |
 | Recipe card data | `recipe-<post-slug>-` ending `.json` (uploaded with its draft, under the draft's stamp) | kitchen-post |
 | Pins record | `pins-<post-slug>-` ending `.md` | kitchen-pins |
+| Templates record | `templates-` ending `.md` (which pin templates were set up in Canva, and their state) | kitchen-pins |
 | Week file | `week-site-general-` ending `.json`, its brief ending `.md`. Only `week` mode writes this kind | kitchen-analytics |
 | Month file | `month-site-general-` ending `.json`, its brief ending `.md` | kitchen-analytics |
 | Pages file | `pages-site-general-` ending `.json`, its brief ending `.md` | kitchen-analytics |

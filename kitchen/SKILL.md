@@ -37,7 +37,7 @@ skill's folder:
 | `instagram` (or `ig`, `hooks`, `reel`) | `kitchen-hooks` | e.g. `/kitchen instagram shoot <path>` → `kitchen-hooks shoot <path>` |
 | `post` (or `blog`) | `kitchen-post` | e.g. `/kitchen post <dish>` → `kitchen-post <dish>` |
 | `email` (or `newsletter`) | `kitchen-email` | e.g. `/kitchen email 2026-11-29 sale "…"` → `kitchen-email 2026-11-29 sale "…"`. Weekly Sunday Kit email: a featured recipe, a seasonal roundup and a dietitian tip; saves an unsent draft and a preview page only. Also `/kitchen email tip approve` (Ali approves the waiting tip), `tip decline` and `tips`. Not part of `full`. |
-| `pins` (or `pinterest`, `pin`) | `kitchen-pins` | e.g. `/kitchen pins <post-url>` → three pins in Canva on a review page; `/kitchen pins next` → five posts to pin this week; `/kitchen pins update <recipe> [pin N\|copy]`; `/kitchen pins posted <recipe>` → records the pins as live and moves the recipe to "pins posted" on the home page. Runs after a post is live; not part of `full`. |
+| `pins` (or `pinterest`, `pin`) | `kitchen-pins` | e.g. `/kitchen pins <post-url>` → three pins in Canva on a review page; `/kitchen pins next` → five posts to pin this week; `/kitchen pins update <recipe> [pin N\|copy]`; `/kitchen pins posted <recipe>` → records the pins as live and moves the recipe to "pins posted" on the home page. `/kitchen pins templates` → sets the five pin templates up in Canva, once. Runs after a post is live; not part of `full`. |
 | `evidence` | `kitchen-evidence` | e.g. `/kitchen evidence scan pinterest banana muffins`. What is working now, graded and cited. |
 | `scan` · `mine` · `teardown` · `results` | `kitchen-evidence` | The first arg is kept: `/kitchen scan pinterest <topic>` → `kitchen-evidence scan pinterest <topic>`. |
 | `analytics` (or `numbers`, `stats`, `dashboard`) | `kitchen-analytics` | e.g. `/kitchen analytics week` → the weekly review; `/kitchen analytics ideas` → the scored ideas list; also `month`, `pages`, `funnel`, `tracking`. With nothing after it, runs `week`. Read-only. |
@@ -148,6 +148,10 @@ Run the checks in order and keep going after a failure, except check 2:
    brand kit needs Canva Pro or above, and that pins then fall back to the
    palette in `kitchen-evidence/references/platforms/pinterest.md`. No Canva
    tools at all: the connector is off, and pins arrive as briefs only.
+   Then count the pin templates: `search-designs` for `TTK Template -` and
+   say how many of the five are there (Top band, Label, Pair, List,
+   Frame). Fewer than five: `/kitchen pins templates` sets them up, and
+   until then pins for a missing layout are generated from a brief.
 4. **Google Drive.** Search for a folder named exactly `TTK Kitchen
    Evidence`. One found: ready. Two found: say so and that skills will stop
    and ask which one. None found: offer to create it, with six sub-folders,

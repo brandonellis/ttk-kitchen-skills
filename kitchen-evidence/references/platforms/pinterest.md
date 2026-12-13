@@ -345,114 +345,150 @@ with the WCAG formula, 2026-11-29; teal light added 2026-12-13.
 
 This is the default route for building a pin (`kitchen-pins`, step 8, route
 A): a copied template keeps the fonts, the layout and the photo it is given,
-which a generator is not promised to do. Build each layout once in Ali's
-Canva as a 1000 x 1500 px design from the pieces listed below. The heading
-face, the footer strip, the address and the fruit row (the site's own
-artwork, uploaded once, beside the address) are fixed in the template. Name
-each design exactly as below. Each text field holds its own name as its
-placeholder words (`lead`, `noun`, `accent`, `number`, `badge-number`,
-`badge-word`), so the skill can find it and replace it; each photo frame
-holds a placeholder photo. Fields:
+which a generator is not promised to do. The templates ship with the skill
+as PowerPoint files in `kitchen-pins/templates/`, one per layout, and the
+skill's `templates` mode imports each into Ali's Canva as an editable
+design, so nobody builds them by hand. Each file is 1000 x 1500 px, with one
+slide per page listed below, and every piece is a separate, named, native
+object at the place the piece tables give. The files are written by
+`kitchen-pins/scripts/build_templates.py` from one table of the same
+numbers, and `test_build_templates.py` fails when that table and the piece
+tables here disagree, so change both together. Name each imported design
+exactly as below. Each text field holds its own name as its placeholder
+words (`lead`, `noun`, `accent`, `number`, `badge-number`, `badge-word`),
+so the skill can find it and replace it; each photo slot holds a pale
+placeholder picture. Fields:
 
-| Template | Fields to fill | Pages |
-|---|---|---|
-| `TTK Template - Top band` | `photo`, `lead`, `noun`, `badge-number`, `badge-word` | One per band colour: pink, white, charcoal. |
-| `TTK Template - Label` | `photo`, `lead`, `noun`, `accent` | One per band colour: white, pink. |
-| `TTK Template - Pair` | `photo-1`, `photo-2`, `lead`, `noun` | One per band colour: teal, pink, charcoal. `photo-1` is the finished dish. |
-| `TTK Template - List` | `number`, `accent`, `lead`, `noun`, `photo` | Two per band colour (pink, white, charcoal): one photo, and the grid with `photo-1` to `photo-4`. |
-| `TTK Template - Frame` | `photo`, `lead`, `noun` | One per band colour: teal, pink, charcoal. |
+| Template | File | Fields to fill | Pages, in order |
+|---|---|---|---|
+| `TTK Template - Top band` | `ttk-template-top-band.pptx` | `photo`, `lead`, `noun`, `badge-number`, `badge-word` | 3: pink, white, charcoal. |
+| `TTK Template - Label` | `ttk-template-label.pptx` | `photo`, `lead`, `noun`, `accent` | 2: white, pink. |
+| `TTK Template - Pair` | `ttk-template-pair.pptx` | `photo-1`, `photo-2`, `lead`, `noun` | 3: teal, pink, charcoal. `photo-1` is the finished dish. |
+| `TTK Template - List` | `ttk-template-list.pptx` | `number`, `accent`, `lead`, `noun`, `photo` | 6: pink, white, charcoal, each first with one photo and then as the grid with `photo-1` to `photo-4`. |
+| `TTK Template - Frame` | `ttk-template-frame.pptx` | `photo`, `lead`, `noun` | 3: teal, pink, charcoal. |
 
-Every piece is a standard Canva element, listed here with its place and
-size so a template can be rebuilt without guessing. Position is the
-piece's top-left corner in px; rotation is in degrees, and a minus sign
-turns it anticlockwise.
+The piece tables are the reference for what each file contains, back to
+front. Position is the piece's top-left corner in px before any rotation;
+rotation is in degrees about the piece's own centre, and a minus sign turns
+it anticlockwise. Every object in a file carries its piece name.
 
 **`TTK Template - Top band`**, back to front:
 
-| Piece | Canva element | Position x, y | Size | Fill and notes |
+| Piece | Object | Position x, y | Size | Fill and notes |
 |---|---|---|---|---|
-| `photo` | Image frame, rectangle | 0, 380 | 1000 x 1000 | Back layer |
-| Seam | Ten circles, 100 x 100 each, side by side from x 0 to x 900 | y 330 | 1000 x 100 in all | Band colour; pink when the band is white. Behind `band`, so the lower half of each circle shows on the photo. Fallback: delete them for a straight edge |
+| `photo` | Picture | 0, 380 | 1000 x 1000 | Back layer |
+| `seam-1` to `seam-10` | Ten circles | x 0 to 900 in steps of 100, y 330 | 100 x 100 each | Band colour; pink on the white page. Behind `band`, so the lower half of each circle shows on the photo. Fallback: delete them for a straight edge |
 | `band` | Rectangle | 0, 0 | 1000 x 380 | Band colour |
-| `lead` | Text box, heading face, heaviest weight, 76 px, line spacing 1.04 | 60, 60 | 880 wide | One or two lines. 64 px when a line runs past 17 characters |
-| `noun` | Text box, heading face, heaviest weight, line spacing 1 | 60, 143 (222 under a two-line lead) | 880 wide | One line. 1350 divided by its characters, in px; at most 170, at least 96 |
-| Fruit row, large | Uploaded image | 660, 76 | 280 x 58 | Optional. Only when every lead line ends left of x 620 |
-| `badge` | Scalloped circle from Elements | 660, 380 | 280 x 280 | Teal; pink on a charcoal band. Fallback: a plain circle the same size |
-| Badge centre | Circle | 694, 414 | 212 x 212 | #FFFFFF |
-| `badge-number` | Text box, heading face, heaviest weight, 110 px (84 px for three characters) | centred on x 800, y 450 | 212 wide | #32373C |
-| `badge-word` | Text box, Georgia italic, 38 px (34 px past 8 characters) | centred on x 800, y 549 | 212 wide | #32373C. Group the four badge pieces and rotate the group -8. Delete the group when the pin has no fact for it |
+| `lead` | Text box, heading face, 76 px | 60, 60 | 880 x 79 | One or two lines. 64 px when a line runs past 17 characters |
+| `noun` | Text box, heading face | 60, 143 | 880 x 170 | One line, 170 px in the file. On filling: 1350 divided by its characters, in px; at most 170, at least 96. Under a two-line lead it moves to y 222 and is at most 150 px |
+| `fruit-row-large` | Picture: the fruit row | 660, 76 | 280 x 58 | Optional. Delete it unless every lead line ends left of x 620 |
+| `badge` | Circle | 660, 380 | 280 x 280 | Teal; pink on the charcoal page. Optional swap in Canva: a scalloped circle from Elements, same size and colour |
+| `badge-centre` | Circle | 694, 414 | 212 x 212 | #FFFFFF |
+| `badge-number` | Text box, heading face, 110 px, centred | 694, 450 | 212 x 99 | #32373C. 84 px for three characters |
+| `badge-word` | Text box, Georgia italic, 38 px, centred | 694, 549 | 212 x 40 | #32373C. 34 px past 8 characters. The four badge pieces are one group, `badge-group`, rotated -8. Delete the group when the pin has no fact for it |
 
 **`TTK Template - Label`**, back to front:
 
-| Piece | Canva element | Position x, y | Size | Fill and notes |
+| Piece | Object | Position x, y | Size | Fill and notes |
 |---|---|---|---|---|
-| `photo` | Image frame, rectangle | 0, 0 | 1000 x 980 | Back layer |
-| Seam | Ten circles, 100 x 100 each, side by side from x 0 to x 900 | y 930 | 1000 x 100 in all | Band colour; pink when the band is white. Behind `band`, so the upper half of each circle shows on the photo |
+| `photo` | Picture | 0, 0 | 1000 x 980 | Back layer |
+| `seam-1` to `seam-10` | Ten circles | x 0 to 900 in steps of 100, y 930 | 100 x 100 each | Band colour; pink on the white page. Behind `band`, so the upper half of each circle shows on the photo |
 | `band` | Rectangle | 0, 980 | 1000 x 400 | Band colour |
-| `lead` | Text box, heading face, heaviest weight, 84 px | 60, 1010 | 880 wide | One line |
-| `noun` | Text box, heading face, heaviest weight, line spacing 1 | 60, 1101 | 880 wide | One line. 1350 divided by its characters; at most 124, at least 96 |
-| `chip` | Rounded rectangle, corner rounding 16 | 60, 1245 | accent width plus 56, x 96; at most 760 wide | Pink on a white band, white on a pink band. Rotated -2 |
-| `accent` | Text box, Georgia italic, 80 px | 88, 1250 | inside the chip | #32373C. Rotated -2 with the chip. Fallback: no rotation |
+| `lead` | Text box, heading face, 84 px | 60, 1010 | 880 x 87 | One line |
+| `noun` | Text box, heading face | 60, 1101 | 880 x 124 | One line, 124 px in the file. On filling: 1350 divided by its characters; at most 124, at least 96 |
+| `chip` | Rounded rectangle, corner rounding 16 | 60, 1245 | 648 x 96 | Pink on the white page, white on the pink page. Rotated -2. 648 px holds 16 characters; for a shorter accent make it 56 px plus 37 for each character |
+| `accent` | Text box, Georgia italic, 80 px, middle-aligned, 28 px left inset | 60, 1245 | 648 x 96 | #32373C. The same box as the chip, rotated -2 with it. Fallback: no rotation on either |
 
 **`TTK Template - Pair`**, back to front:
 
-| Piece | Canva element | Position x, y | Size | Fill and notes |
+| Piece | Object | Position x, y | Size | Fill and notes |
 |---|---|---|---|---|
-| `photo-1` | Image frame, rectangle | 0, 0 | 1000 x 700 | Back layer. The finished dish |
-| Seam | Ten circles, 100 x 100 each, side by side from x 0 to x 900 | y 650 | 1000 x 100 in all | Band colour. Behind `band`, so the upper half of each circle shows on the photo |
+| `photo-1` | Picture | 0, 0 | 1000 x 700 | Back layer. The finished dish |
+| `seam-1` to `seam-10` | Ten circles | x 0 to 900 in steps of 100, y 650 | 100 x 100 each | Band colour. Behind `band`, so the upper half of each circle shows on the photo |
 | `band` | Rectangle | 0, 700 | 1000 x 680 | Band colour |
-| `lead` | Text box, heading face, heaviest weight, 76 px (96 px on teal) | 60, 730 | 880 wide | One line |
-| `noun` | Text box, heading face, heaviest weight, line spacing 1 | 60, 813 (834 on teal) | 880 wide | One line. 1350 divided by its characters; at most 150, at least 96 |
-| Card backing | Rectangle | 86, 1021 | 828 x 358 | #FFFFFF. Rotated 3 |
-| `photo-2` | Image frame, rectangle | 100, 1035 | 800 x 330 | Rotated 3 and grouped with the backing, in front of the footer strip. Fallback: no rotation, same position |
+| `lead` | Text box, heading face, 76 px | 60, 730 | 880 x 79 | One line. On the teal page it is 96 px, in a box 100 px tall |
+| `noun` | Text box, heading face | 60, 813 | 880 x 150 | One line, 150 px in the file; on the teal page it sits at y 834. On filling: 1350 divided by its characters; at most 150, at least 96 |
+| `card-backing` | Rectangle | 86, 1021 | 828 x 358 | #FFFFFF. Rotated 3. In front of the footer strip |
+| `photo-2` | Picture | 100, 1035 | 800 x 330 | Rotated 3 about the same centre as the backing. Not grouped, so the picture stays easy to swap. Fallback: no rotation on either |
 
 **`TTK Template - List`**, back to front:
 
-| Piece | Canva element | Position x, y | Size | Fill and notes |
+| Piece | Object | Position x, y | Size | Fill and notes |
 |---|---|---|---|---|
-| `photo` | Image frame, rectangle; or a 2 x 2 grid with spacing 12 on a white page | 0, 410 | 1000 x 970 | Back layer. The grid's four cells are `photo-1` to `photo-4` |
-| Seam | Ten circles, 100 x 100 each, side by side from x 0 to x 900 | y 360 | 1000 x 100 in all | Band colour; pink when the band is white. Behind `band` |
+| `photo` | Picture | 0, 410 | 1000 x 970 | Back layer, on the one-photo pages |
+| `grid-backing` | Rectangle | 0, 410 | 1000 x 970 | #FFFFFF, on the grid pages. It shows between the photos as 12 px keylines |
+| `photo-1` | Picture | 0, 410 | 494 x 479 | Grid pages, top left |
+| `photo-2` | Picture | 506, 410 | 494 x 479 | Grid pages, top right |
+| `photo-3` | Picture | 0, 901 | 494 x 479 | Grid pages, lower left |
+| `photo-4` | Picture | 506, 901 | 494 x 479 | Grid pages, lower right |
+| `seam-1` to `seam-10` | Ten circles | x 0 to 900 in steps of 100, y 360 | 100 x 100 each | Band colour; pink on the white pages. Behind `band` |
 | `band` | Rectangle | 0, 0 | 1000 x 410 | Band colour |
-| `number` | Text box, heading face, heaviest weight, 180 px, line spacing 1 | 60, 60 | as wide as its characters | At most 4 characters |
-| `accent` | Text box, Georgia italic, 60 px | 28 px right of the number, y 78 | one line | At most 12 characters |
-| `lead` | Text box, heading face, heaviest weight, 84 px | under the accent, y 146 | one line | At most 8 characters; 64 px beside a four-character number |
-| `noun` | Text box, heading face, heaviest weight, line spacing 1 | 60, 248 | 880 wide | One line. 1350 divided by its characters; at most 124, at least 96 |
+| `number` | Text box, heading face, 180 px | 60, 60 | 352 x 180 | At most 4 characters; 136 px for four |
+| `accent` | Text box, Georgia italic, 60 px | 440, 78 | 500 x 60 | At most 12 characters |
+| `lead` | Text box, heading face, 84 px | 440, 146 | 500 x 87 | At most 8 characters |
+| `noun` | Text box, heading face | 60, 248 | 880 x 124 | One line, 124 px in the file. On filling: 1350 divided by its characters; at most 124, at least 96 |
 
 **`TTK Template - Frame`**, back to front:
 
-| Piece | Canva element | Position x, y | Size | Fill and notes |
+| Piece | Object | Position x, y | Size | Fill and notes |
 |---|---|---|---|---|
 | `band` | Rectangle | 0, 0 | 1000 x 1380 | Band colour. Back layer |
-| `photo` | Image frame, rectangle | 60, 310 | 880 x 1070 | In front of `band` |
-| Seam | Eight circles, 110 x 110 each, side by side from x 60 to x 830 | y 255 | 880 x 110 in all | Band colour, in front of `photo`, so the lower half of each circle shows on the photo |
-| `lead` | Text box, heading face, heaviest weight, 112 px | 60, 60 | 880 wide | One line. 1350 divided by its characters; at most 112, at least 96 |
-| `noun` | Text box, heading face, heaviest weight, line spacing 1 | 60, 180 | 880 wide | One line. 1350 divided by its characters; at most 124, at least 96 |
+| `photo` | Picture | 60, 310 | 880 x 1070 | In front of `band` |
+| `seam-1` to `seam-8` | Eight circles | x 60 to 830 in steps of 110, y 255 | 110 x 110 each | Band colour, in front of `photo`, so the lower half of each circle shows on the photo |
+| `lead` | Text box, heading face, 112 px | 60, 60 | 880 x 116 | One line. On filling: 1350 divided by its characters; at most 112, at least 96 |
+| `noun` | Text box, heading face | 60, 180 | 880 x 124 | One line, 124 px in the file. On filling: 1350 divided by its characters; at most 124, at least 96 |
 
 On every template, in front of the photo:
 
-| Piece | Canva element | Position x, y | Size | Fill and notes |
+| Piece | Object | Position x, y | Size | Fill and notes |
 |---|---|---|---|---|
-| Footer strip | Rectangle | 0, 1380 | 1000 x 120 | #D5E4E7 |
-| `address` | Text box, heading face, bold, 36 px | 60, 1404 | 400 x 36 | #32373C. Reads thetoddlerkitchen.com |
-| Fruit row | Uploaded image: the site's fruit artwork | 480, 1390 | 244 x 50 | Fallback: leave it out |
+| `footer` | Rectangle | 0, 1380 | 1000 x 120 | #D5E4E7 |
+| `address` | Text box, heading face, 36 px | 60, 1404 | 500 x 36 | #32373C. Reads thetoddlerkitchen.com. The box is 500 px wide so a wider face still fits on one line |
+| `fruit-row` | Picture: the fruit row | 572, 1390 | 244 x 50 | The site's own four fruit drawings as one picture with a clear ground (`templates/fruit-row.png`). Fallback: leave it out |
 
-Each page is built in its band colour, with the seam, the chip and the
-badge ring already in theirs, so filling a copy changes words and photos
-and nothing else. Text boxes are left-aligned with automatic resizing off.
-Words on the band take the band's text colour: #32373C, or #FFFFFF on
-charcoal. Image fields are frames, so a photo dropped in is cropped to
-fill. A template does not stretch its bands, and a text box does not
-shrink to fit, so the limits in Specs still hold and the noun's size is
-set from its length. Once the brand kit's heading face is in a template,
-set a 14-character noun at 96 px: if it runs past 880 px, lower the 1350;
-if it leaves room, raise it. Not confirmed here: that Canva's Elements
-list has a scalloped circle on Ali's plan (the fallback is a plain
-circle), and that Georgia is in its font list (if not, upload it to the
-brand kit, and set the accent in the heading face until then). A template
-is filled by copying it and editing the copy; the template itself is never
-edited. That was read from Canva's tool list on 2026-12-13 and has not
-been run live. Until the templates exist, pins are generated from the
-brief (route B).
+In the files, every shape has a solid fill and no outline, shadow or
+effect, and nothing is drawn by hand: only rectangles, circles, one rounded
+rectangle, pictures and text boxes. Each page is built in its band colour,
+with the seam, the chip and the badge ring already in theirs, so filling a
+copy changes words and photos and nothing else. Words on the band take the
+band's text colour: #32373C, or #FFFFFF on the charcoal pages. Text boxes
+have no inset, do not resize and do not shrink their words, so the limits
+in Specs still hold and the noun's size is set from its length. The
+placeholder words `number` and `badge-number` are longer than the words
+that replace them, so in the template they run past their boxes; they fit
+once filled. The heading face in the files is Archivo Black, a single
+heavy weight that Canva's own font-pairing guide uses
+(canva.com/learn/font-pairs-for-you-to-try, read as a search excerpt on
+2026-12-13). The accent is Georgia italic.
+
+What may need a touch by hand after import. None of this has been run
+against Canva:
+
+- **Heading face.** Swap Archivo Black for the brand kit's heading face on
+  each template. This is the one change that is certain. Then set a
+  14-character noun at 96 px: if it runs past 880 px, lower the 1350; if it
+  leaves room, raise it.
+- **Georgia.** If Canva puts another serif in its place, choose Georgia,
+  uploading it to the brand kit if it is not listed.
+- **Type sizes.** The files give sizes in points, three to every four px
+  (76 px is 57 pt). If an imported size does not match the px in the
+  tables, set it once.
+- **Where the words sit in their boxes.** An import can move a line a few
+  px up or down and change the spacing of a two-line `lead`. Nudge so the
+  lead starts 60 px from the top and nothing touches the seam.
+- **Layer order.** The seam's circles sit behind `band` (in front of
+  `photo` on Frame), and the snapshot sits in front of the footer.
+- **Rotation.** The badge group -8, the chip and its accent -2, the
+  snapshot's backing and picture 3.
+- **Photo slots.** Each placeholder picture should fill its slot exactly,
+  so a photo swapped in is cropped to fill.
+- **The badge.** A plain circle in the file. Swap it for a scalloped circle
+  from Elements, same size and colour, if Ali's plan has one.
+
+A template is filled by copying it and editing the copy; the template
+itself is never edited. That was read from Canva's tool list on 2026-12-13
+and has not been run live. Until the templates are in Canva, pins are
+generated from the brief (route B).
 
 ### Brand palette fallback
 

@@ -42,6 +42,10 @@ audit of all seven skills.
   the food. Each layout has exact measurements, a generator brief with
   explicit "do not" lines, and a piece-by-piece spec for building it as a
   Canva template from standard elements. A roundup now has its own layout.
+- **Pin templates ship as files.** The five layouts are PowerPoint files in
+  `kitchen-pins/templates/`, built by a script from the measurements.
+  `/kitchen pins templates` imports them into Canva as editable designs,
+  checks each, repairs once, and reports what still needs a touch.
 - **Pins built from templates.** The Canva step copies a saved template
   and swaps the words and the photo, and generates from a brief only when
   no template exists. It checks the size, asks once before saving, and

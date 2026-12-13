@@ -93,7 +93,11 @@ kitchen-evidence/scripts/
   test_mine.py                          script tests, run by hand
   test_gates.py                         writing-floor gate tests (real grep), run by hand
   fixtures/                             synthetic CSVs and the gate fixture
-kitchen-pins/SKILL.md                   Pinterest pins in Canva, next, update, posted
+kitchen-pins/SKILL.md                   Pinterest pins in Canva, next, update, posted, templates
+kitchen-pins/templates/                 the five pin layouts as PowerPoint files, imported into Canva
+kitchen-pins/scripts/
+  build_templates.py                    builds those files from the measurements (needs python-pptx)
+  test_build_templates.py               checks sizes, fields and margins; skips without python-pptx
 kitchen-analytics/SKILL.md              week, month, pages, funnel, ideas, tracking
 kitchen-analytics/references/
   sources.md                            where each number comes from: the connected analytics and social platforms
@@ -137,10 +141,11 @@ one is available and degrade gracefully when it isn't.
 
 **Canva connector - required for finished pins.** `kitchen-pins` builds every
 pin in Canva and puts each design's edit link on the review page. The
-reliable route is five templates built once in Ali's Canva, one per layout
-(`kitchen-evidence/references/platforms/pinterest.md`, "As Canva
-templates"); the skill copies a template and swaps in the words and the
-photo. Until they exist it generates each pin from a written brief on the
+reliable route is the suite's five pin templates, one per layout. They ship
+as PowerPoint files in `kitchen-pins/templates/`, and `/kitchen pins
+templates` imports them into Ali's Canva as editable designs; after that the
+skill copies a template and swaps in the words and the photo. Until they
+are set up it generates each pin from a written brief on the
 Toddler Kitchen brand kit, which needs Canva Pro or above; without the
 kit, pins use the palette written in the Pinterest profile. Saving an
 edited design asks for approval once per run. Without the connector,
@@ -225,10 +230,12 @@ No analytics, brand kit id or Drive id is ever written into this repo.
    folder made earlier needs the newer sub-folders: `kitchen-analytics`
    (0.4.0), `kitchen-email` and `kitchen-post` (0.5.0). `/kitchen setup`
    offers to add them.
-3. **Pin templates, once.** Build the five pin templates in Canva from
-   "As Canva templates" in the Pinterest profile, named exactly as listed
-   there. The mock pins on the "Pin layouts" page show what each should
-   look like.
+3. **Pin templates, once.** Run `/kitchen pins templates` with Canva
+   connected. It imports the five template files, checks each against the
+   measurements in the Pinterest profile, and says what still needs a
+   touch (most likely setting the brand's heading face, which Canva's
+   tools cannot do). The mock pins on the "Pin layouts" page show what each
+   should look like.
 4. **Tracking, once.** Run `/kitchen analytics tracking` and work through
    its fix list. The two that matter most: switch on Kit's automatic tags
    for email links (Ali), and make the buy-button click a key event in
